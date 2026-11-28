@@ -45,22 +45,22 @@ export function revealOrder(size, random = Math.random) {
     return out;
   };
 
-  const keep = size >= 24 ? 4 : 3;
-  const face3 = tiles.slice(0, keep);
-  const rest = tiles.slice(keep);
-  const half = Math.ceil(rest.length / 2);
-  const middle = shuffle(rest.slice(0, half));
-  const edge = shuffle(rest.slice(half));
-
+  // Players complained the centre opened only at the very end, so every round was a wait for the
+  // last tiles. Now the face area opens gradually from the first third on: after two outer tiles,
+  // inner and outer tiles alternate. Only the single most central tile is kept for last.
+  const innerCount = size >= 24 ? 8 : 6;
+  const core = tiles[0];
+  const inner = shuffle(tiles.slice(1, innerCount));
+  const outer = shuffle(tiles.slice(innerCount));
   const order = [];
-  let fromEdge = random() < 0.65;
-  while (edge.length || middle.length) {
-    const src = (fromEdge && edge.length) || !middle.length ? edge : middle;
+  for (let k = 0; k < 2 && outer.length; k++) order.push(outer.shift().i);
+  let takeInner = true;
+  while (inner.length || outer.length) {
+    const src = (takeInner && inner.length) || !outer.length ? inner : outer;
     order.push(src.shift().i);
-    fromEdge = !fromEdge;
+    takeInner = !takeInner;
   }
-  const tail = shuffle(face3.slice(1)).map((t) => t.i);
-  return [...order, ...tail, face3[0].i];
+  return [...order, core.i];
 }
 
 export const pointsFor = (size, opened) => Math.max(1, size - opened + 1);

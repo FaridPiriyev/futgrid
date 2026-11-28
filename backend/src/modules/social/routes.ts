@@ -5,6 +5,7 @@ import { config } from "../../config.js";
 import { requireUser } from "../../lib/auth.js";
 import { sendPushToUser } from "../../lib/push.js";
 import { prisma } from "../../lib/prisma.js";
+import { emitToUser } from "../duel/socket.js";
 import { getPublicProfile, listFriends, removeFriend, requestFriend } from "./service.js";
 
 const usernameParams = z.object({ username: z.string().min(1).max(40) });
@@ -35,14 +36,25 @@ export async function registerSocialRoutes(fastify: FastifyInstance): Promise<vo
       if (result.notifyUserId) {
         const me = await prisma.user.findUnique({
           where: { id: user.id },
-          select: { username: true, displayName: true },
+          select: { username: true, displayName: true, avatarUrl: true },
         });
-        void sendPushToUser(
-          result.notifyUserId,
-          "FutGrid",
-          `${me?.displayName ?? me?.username ?? "?"} səni dost əlavə etmək istəyir`,
-          { type: "friend_request", username: me?.username ?? "" },
-        ).catch(() => {});
+        const from = {
+          username: me?.username ?? "",
+          displayName: me?.displayName ?? me?.username ?? "?",
+          avatarUrl: me?.avatarUrl ?? null,
+        };
+        // Live notice in every open tab of the other player; push for when they are away.
+        if (result.status === "friends") {
+          emitToUser(result.notifyUserId, "friend:accepted", from);
+        } else {
+          emitToUser(result.notifyUserId, "friend:request", from);
+          void sendPushToUser(
+            result.notifyUserId,
+            "FutGrid",
+            `${from.displayName} səni dost əlavə etmək istəyir`,
+            { type: "friend_request", username: from.username },
+          ).catch(() => {});
+        }
       }
       return { status: result.status };
     },

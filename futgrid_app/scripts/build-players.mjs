@@ -183,19 +183,19 @@ const isReserveName = (ourName, otherName) => {
 
 const TM_ALIASES = {
   // Azerbaijani clubs: Transfermarkt spells them in English transliteration.
-  "qarabag-fk": ["Qarabag FK", "Qarabag Agdam", "FK Qarabag", "Karabakh Agdam"],
-  "neftci-pfk": ["Neftchi Baku", "Neftci Baku", "Neftchi PFK", "Neftci PFK"],
+  "qarabag-fk": ["Qarabağ", "Qarabag FK", "Qarabag Agdam", "FK Qarabag", "Karabakh Agdam"],
+  "neftci-pfk": ["Neftchi", "Neftchi Baku", "Neftci Baku", "Neftchi PFK", "Neftci PFK"],
   "sabah-fk": ["Sabah FK", "Sabah Baku", "Sabah FC"],
-  "zire-fk": ["Zira FK", "Zira IK", "FK Zira"],
+  "zire-fk": ["Zira FC", "Zira FK", "Zira IK", "FK Zira"],
   "sumqayit-fk": ["Sumqayit FK", "Sumgayit FK", "FK Sumqayit", "Sumqayit", "Sumgayit"],
   "turan-tovuz": ["Turan Tovuz", "Turan-Tovuz", "Turan Tovuz IK"],
   "araz-naxcivan": ["Araz-Naxcivan", "Araz Nakhchivan", "Araz-Nakhchivan PFK", "Araz Naxcivan"],
-  "qebele-fk": ["Qabala FK", "Gabala FC", "FK Qabala", "Gabala", "Qabala"],
+  "qebele-fk": ["FK Gabala", "Qabala FK", "Gabala FC", "FK Qabala", "Gabala", "Qabala"],
   "samaxi-fk": ["Shamakhi FK", "Samaxi FK", "Shamakhi"],
   "kapaz-pfk": ["Kapaz Ganja", "Kapaz PFK", "Kapaz"],
   "kesla-fk": ["Keshla FK", "Kesla FK", "Keshla"],
   "inter-baku-pik": ["Inter Baku", "Inter Baku PIK"],
-  "sabail-fk": ["Sabail FK", "Sabail Baku", "Sebail"],
+  "sabail-fk": ["FK Sabail", "Sabail FK", "Sabail Baku", "Sebail"],
   "shamkir-fk": ["Shamkir FK", "FK Shamkir"],
   "khazar-lankaran-fk": ["Khazar Lankaran", "Khazar Lenkoran"],
   "bayern-munich": ["Bayern Munich", "fc-bayern-munchen"],
@@ -1480,7 +1480,8 @@ export async function build({
       (p && countryCode(p.country_of_citizenship)) ||
       (ap.nationality && countryCode(ap.nationality));
     if (nat) o.nationality_code = nat;
-    const pos = POS_API[ap.position] || (p && POS_TM[p.position]);
+    // Transfermarkt first: API-Football calls most wingers "Midfielder" (Salah, Saka, Yamal, Firmino).
+    const pos = (p && POS_TM[p.position]) || POS_API[ap.position];
     if (pos) o.position = pos;
     o.is_active = !retired;
     if (p?.date_of_birth) o.birth_date = p.date_of_birth.slice(0, 10);

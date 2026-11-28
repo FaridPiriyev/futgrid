@@ -1575,5 +1575,11 @@
   "Sən {l} seçdin. Rəqib onu görmür, ikinci hərfi seçir.": "Ты выбрал {l}. Соперник её не видит и выбирает вторую букву.",
   "seçdi": "выбрал",
   "{name} hərfini seçdi, amma gizlidir. İndi ikinci hərfi sən seç.": "{name} выбрал букву, но она скрыта. Теперь выбери вторую.",
-  "“{text}” tanınmadı. Soyadını düzgün yaz.": "«{text}» не найден. Проверь фамилию."
+  "“{text}” tanınmadı. Soyadını düzgün yaz.": "«{text}» не найден. Проверь фамилию.",
+  "{name} dostluq istəyir": "{name} хочет добавить тебя в друзья",
+  "{name} dostluğu qəbul etdi": "{name} принял заявку в друзья",
+  "{n} dostluq istəyi": "Заявок в друзья: {n}",
+  "{opp} tapa bilmir — sən də təslim ol?": "{opp} не может угадать — тоже сдаёшься?",
+  "Çox istək göndərdin, bir az sonra yenə yoxla.": "Слишком много запросов, попробуй чуть позже.",
+  "İstək göndərilmədi ({code}). Səhifəni yenilə və yenə yoxla.": "Заявка не отправлена ({code}). Обнови страницу и попробуй снова."
 }

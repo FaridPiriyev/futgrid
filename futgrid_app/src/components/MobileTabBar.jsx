@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { Gamepad2, Home, Swords, Trophy, UserRound } from "lucide-react";
 import { useAuth } from "../lib/auth";
+import { useSocial } from "../lib/social";
 import { tr } from "../i18n";
 
 const FONT = "font-['Roboto_Condensed',sans-serif]";
@@ -12,6 +13,7 @@ export const showTabBar = (pathname) => !pathname.startsWith("/oyunlar/") && !pa
 export default function MobileTabBar() {
   const { pathname, hash, search } = useLocation();
   const { user } = useAuth();
+  const { incomingCount } = useSocial();
   if (!showTabBar(pathname)) return null;
 
   const items = [
@@ -46,6 +48,14 @@ export default function MobileTabBar() {
                   <Icon className="h-5.5 w-5.5" strokeWidth={active ? 2.4 : 1.8} />
                 )}
                 {label}
+                {user && to === "/hesab" && incomingCount > 0 ? (
+                  <span
+                    aria-label={tr("{n} dostluq istəyi", { n: incomingCount })}
+                    className="absolute right-[calc(50%-20px)] top-2 grid h-4 min-w-4 place-items-center rounded-full bg-bad px-1 text-[10px] font-bold leading-none text-white"
+                  >
+                    {incomingCount}
+                  </span>
+                ) : null}
               </Link>
             </li>
           ))}

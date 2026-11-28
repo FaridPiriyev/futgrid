@@ -1,9 +1,38 @@
 {
-  "_note": "Hand-made corrections the sources get wrong. stints: missing club spells [club name exactly as in clubs.json, from, to]. merge: duplicate slug -> slug to keep. Apply with: node scripts/apply-player-fixes.mjs (from futgrid_app/); build-players.mjs applies it too.",
+  "_note": "Hand-made corrections the sources get wrong. stints: missing club spells [club name exactly as in clubs.json, from, to]. merge: duplicate slug -> slug to keep. Apply with: node scripts/apply-player-fixes.mjs (from futgrid_app/); build-players.mjs applies it too. Azerbaijani spells recovered from Transfermarkt transfers whose club names were not mapped (2026-11-29).",
   "stints": {
-    "elvin-cafarquliyev": [["Sumqayıt FK", "2019-07-02", "2020-06-29"]]
+    "elvin-cafarquliyev": [["Sumqayıt FK", "2019-07-02", "2020-06-29"]],
+    "anatoliy-nuriyev": [["Sumqayıt FK", "2022-04-15", "2022-06-30"]],
+    "joel-kojo": [["Neftçi PFK", "2025-07-25", "2025-12-31"]],
+    "amin-seydiyev": [["Qəbələ FK", "2019-02-01", "2020-07-01"]],
+    "rufat-abbasov": [["Şamaxı FK", "2024-07-01", "2026-07-01"]],
+    "pedro-gomes": [["Kapaz PFK", "2025-07-05", "2026-01-28"]],
+    "lucas-africo": [["Qəbələ FK", "2023-07-02", "2024-07-01"]],
+    "samet-karakoc": [["Qəbələ FK", "2022-01-31", "2022-08-06"]],
+    "aleksey-isayev": [["Sumqayıt FK", "2018-07-01", "2019-09-01"], ["Sumqayıt FK", "2019-11-01", "2020-07-09"]],
+    "masaki-murata": [["Sumqayıt FK", "2023-01-14", "2024-07-06"], ["Sumqayıt FK", "2025-08-09", null]],
+    "dion-malone": [["Qəbələ FK", "2017-07-01", "2018-07-27"]],
+    "manuchekhr-safarov": [["Neftçi PFK", "2024-01-01", "2025-01-13"]],
+    "nika-kvekveskiri": [["Inter Baku PIK", "2015-07-01", "2016-07-01"], ["Qəbələ FK", "2016-07-01", "2017-05-25"]],
+    "elvin-badalov": [["Sumqayıt FK", "2019-02-13", "2025-07-01"]],
+    "murad-khachayev": [["Sumqayıt FK", "2018-07-01", "2019-06-30"], ["Sumqayıt FK", "2019-07-01", "2025-07-01"]],
+    "hamidou-keyta": [["Araz-Naxçıvan", "2025-07-01", null]],
+    "elvin-camalov": [["Qəbələ FK", "2013-07-01", "2019-07-01"]],
+    "jamshid-iskanderov": [["Neftçi PFK", "2025-01-08", null]],
+    "farrukh-sayfiev": [["Neftçi PFK", "2025-01-04", null]],
+    "vladimir-nazarov": [["Neftçi PFK", "2023-01-27", "2023-12-31"]],
+    "salahat-agayev": [["Inter Baku PIK", "2008-07-01", "2011-01-01"], ["Inter Baku PIK", "2011-06-01", "2012-07-01"], ["Sumqayıt FK", "2012-07-01", "2013-06-01"], ["Inter Baku PIK", "2013-06-01", "2016-01-13"], ["Sumqayıt FK", "2016-01-13", "2016-06-30"], ["Inter Baku PIK", "2016-06-30", "2017-07-01"], ["Qəbələ FK", "2022-07-01", "2023-07-01"], ["Sabail FK", "2023-07-01", "2024-08-01"], ["Qəbələ FK", "2024-08-01", null]],
+    "shahrudin-mahammadaliyev": [["Sumqayıt FK", "2014-07-01", "2016-01-17"]],
+    "davit-volkovi": [["Qəbələ FK", "2019-01-11", "2020-01-01"]],
+    "aydyn-bayramov": [["Sumqayıt FK", "2019-01-04", "2023-07-01"]],
+    "shahin-shahniyarov": [["Qəbələ FK", "2024-04-01", null]],
+    "nicholas-hagen": [["Sabail FK", "2020-09-04", "2021-08-01"]],
+    "rahman-dashdamirov": [["Şamaxı FK", "2022-01-01", "2023-07-01"]],
+    "bahlul-mustafazada": [["Sumqayıt FK", "2017-01-01", "2017-06-30"], ["Sumqayıt FK", "2017-07-01", "2017-12-31"], ["Sumqayıt FK", "2018-01-30", "2018-07-01"], ["Qəbələ FK", "2018-07-01", "2019-07-01"]],
+    "faiq-haciyev": [["Qəbələ FK", "2018-07-01", "2019-01-01"], ["Qəbələ FK", "2019-06-30", "2021-07-01"]],
+    "qismat-aliyev": [["Qəbələ FK", "2015-07-01", "2020-10-05"]],
+    "abbas-huseynov": [["Inter Baku PIK", "2015-01-01", "2017-07-01"]],
+    "badavi-huseynov": [["Sumqayıt FK", "2011-07-01", "2012-08-31"]]
   },
-  "merge": {
-    "e-ceferquliyev": "elvin-cafarquliyev"
-  }
+  "merge": {"e-ceferquliyev": "elvin-cafarquliyev"}
 }

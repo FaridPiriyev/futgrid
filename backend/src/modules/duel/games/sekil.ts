@@ -83,21 +83,21 @@ export function revealOrder(size: number, random: () => number): number[] {
     }
     return out;
   };
-  const keep = size >= 24 ? 4 : 3;
-  const face3 = tiles.slice(0, keep);
-  const rest = tiles.slice(keep);
-  const half = Math.ceil(rest.length / 2);
-  const middle = shuffle(rest.slice(0, half));
-  const edge = shuffle(rest.slice(half));
+  // The face area opens gradually from the first third on (same rule as the web app's
+  // lib/games/pixel.js): two outer tiles, then inner and outer alternate; the most central tile last.
+  const innerCount = size >= 24 ? 8 : 6;
+  const core = tiles[0] as { i: number };
+  const inner = shuffle(tiles.slice(1, innerCount));
+  const outer = shuffle(tiles.slice(innerCount));
   const order: number[] = [];
-  let fromEdge = random() < 0.65;
-  while (edge.length || middle.length) {
-    const src = (fromEdge && edge.length) || !middle.length ? edge : middle;
+  for (let k = 0; k < 2 && outer.length; k++) order.push((outer.shift() as { i: number }).i);
+  let takeInner = true;
+  while (inner.length || outer.length) {
+    const src = (takeInner && inner.length) || !outer.length ? inner : outer;
     order.push((src.shift() as { i: number }).i);
-    fromEdge = !fromEdge;
+    takeInner = !takeInner;
   }
-  const tail = shuffle(face3.slice(1)).map((t) => t.i);
-  return [...order, ...tail, (face3[0] as { i: number }).i];
+  return [...order, core.i];
 }
 
 function schedule(room: Room) {
@@ -133,6 +133,7 @@ function startRound(room: Room, ctx: Ctx) {
   state.phase = "play";
   state.result = null;
   state.ready = [];
+  state.skip = [];
   schedule(room);
 }
 
@@ -198,6 +199,16 @@ export const sekil: GameModule = {
       return null;
     }
     if (state.phase !== "play") return "ROUND_OVER";
+
+    // "Tapa bilmədik": the round ends without a point once both players give up.
+    if (payload.action === "skip") {
+      const votes = new Set<string>(state.skip ?? []);
+      votes.add(seat);
+      state.skip = [...votes];
+      state.lastEvent = event(ctx, "skip", seat);
+      if (seats(room).every((entry) => votes.has(entry))) endRound(room, ctx, null);
+      return null;
+    }
 
     if (payload.action === "buzz") {
       if (ctx.now < state.startAt) return "NOT_STARTED";
@@ -268,6 +279,7 @@ export const sekil: GameModule = {
       paused,
       result,
       ready,
+      skip,
       deadline,
       lastEvent,
     } = room.state;
@@ -289,6 +301,7 @@ export const sekil: GameModule = {
       paused,
       result,
       ready,
+      skip: skip ?? [],
       deadline,
       lastEvent,
       lockTiles: LOCK_TILES,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { GRIDS } from "../../../lib/games/pixel";
 import { FONT } from "../common/ui";
@@ -14,12 +14,12 @@ export const PIXEL_KEYFRAMES = `
 
 export default function PixelBoard({ player, size, order, opened, all = false, onReady, onBroken, className = "" }) {
   const { cols, rows } = GRIDS[size] ?? GRIDS[16];
-  const [state, setState] = useState("loading");
+  // The load state belongs to one photo. A plain "ready" flag stayed true for one paint after the
+  // next player was set, so the new photo flashed uncovered before the tiles came back.
+  const [loaded, setLoaded] = useState({ id: null, state: "loading" });
+  const state = loaded.id === player?.id ? loaded.state : "loading";
+  const setState = (next) => setLoaded({ id: player?.id ?? null, state: next });
   const open = useMemo(() => new Set(order.slice(0, all ? order.length : opened)), [order, opened, all]);
-
-  useEffect(() => {
-    setState("loading");
-  }, [player?.id]);
 
   return (
     <div
@@ -40,7 +40,7 @@ export default function PixelBoard({ player, size, order, opened, all = false, o
             setState("broken");
             onBroken?.();
           }}
-          className="absolute inset-0 h-full w-full select-none object-cover object-top"
+          className={`absolute inset-0 h-full w-full select-none object-cover object-top ${state === "ready" ? "" : "invisible"}`}
         />
       )}
       <div
@@ -52,8 +52,9 @@ export default function PixelBoard({ player, size, order, opened, all = false, o
           return (
             <span
               key={i}
-              className={`relative grid place-items-center border-[1.5px] border-[#08102a] bg-[linear-gradient(140deg,#1a2b63_0%,#0f1b45_55%,#0a1333_100%)] transition-[opacity,transform] duration-500 ease-out ${
-                shown ? "scale-90 opacity-0" : "scale-100 opacity-100"
+              className={`relative grid place-items-center border-[1.5px] border-[#08102a] bg-[linear-gradient(140deg,#1a2b63_0%,#0f1b45_55%,#0a1333_100%)] ${
+                // Only opening is animated; covering is instant, so a new photo is never seen.
+                shown ? "scale-90 opacity-0 transition-[opacity,transform] duration-500 ease-out" : "scale-100 opacity-100"
               }`}
             >
               <span aria-hidden="true" className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle,white_1px,transparent_1.5px)] [background-size:10px_10px]" />

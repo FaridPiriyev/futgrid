@@ -1577,5 +1577,11 @@
   "Sən {l} seçdin. Rəqib onu görmür, ikinci hərfi seçir.": "You picked {l}. Your opponent can't see it and is picking the second letter.",
   "seçdi": "picked",
   "{name} hərfini seçdi, amma gizlidir. İndi ikinci hərfi sən seç.": "{name} picked a letter, but it's hidden. Now you pick the second one.",
-  "“{text}” tanınmadı. Soyadını düzgün yaz.": "“{text}” wasn't recognised. Check the surname."
+  "“{text}” tanınmadı. Soyadını düzgün yaz.": "“{text}” wasn't recognised. Check the surname.",
+  "{name} dostluq istəyir": "{name} wants to be friends",
+  "{name} dostluğu qəbul etdi": "{name} accepted your friend request",
+  "{n} dostluq istəyi": "{n} friend requests",
+  "{opp} tapa bilmir — sən də təslim ol?": "{opp} can't find it — give up too?",
+  "Çox istək göndərdin, bir az sonra yenə yoxla.": "Too many requests, try again a bit later.",
+  "İstək göndərilmədi ({code}). Səhifəni yenilə və yenə yoxla.": "The request wasn't sent ({code}). Refresh the page and try again."
 }

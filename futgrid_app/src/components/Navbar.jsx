@@ -7,6 +7,7 @@ import SoundToggle from "./SoundToggle";
 import logoUrl from "../assets/futgrid-logo.webp";
 import { LANGS, useLang } from "../i18n";
 import { initialsOf, useAuth } from "../lib/auth";
+import { useSocial } from "../lib/social";
 
 
 import { tr } from "../i18n";
@@ -114,6 +115,14 @@ function NavLink({ link, active, onGo }) {
       }`}
     >
       {link.label}
+      {link.badge > 0 ? (
+        <span
+          aria-label={tr("{n} dostluq istəyi", { n: link.badge })}
+          className="ml-1 inline-grid h-4 min-w-4 place-items-center rounded-full bg-bad px-1 align-top text-[10px] leading-none text-white"
+        >
+          {link.badge}
+        </span>
+      ) : null}
     </a>
   );
 }
@@ -314,12 +323,13 @@ export default function Navbar() {
   const active = useActiveSection(pathname);
   const { lang, setLang } = useLang();
   const { user } = useAuth();
+  const { incomingCount } = useSocial();
   const links = useMemo(
     () =>
       ALL_LINKS.map((link) =>
-        link.key === "login" && user ? { ...link, label: initialsOf(user) } : link,
+        link.key === "login" && user ? { ...link, label: initialsOf(user), badge: incomingCount } : link,
       ),
-    [user],
+    [user, incomingCount],
   );
   const language = LANGS.find((l) => l.code === lang)?.label ?? "AZ";
   const setLanguage = (label) =>

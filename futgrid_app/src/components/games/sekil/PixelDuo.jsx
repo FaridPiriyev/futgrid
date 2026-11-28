@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, BellRing, Lock, RotateCcw, Trophy } from "lucide-react";
+import { ArrowRight, BellRing, Flag, Lock, RotateCcw, Trophy } from "lucide-react";
 import { pickPhoto, revealOrder } from "../../../lib/games/pixel";
 import { SIDES } from "../ortaq/settings";
 import PlayerSearch from "../common/PlayerSearch";
@@ -237,6 +237,15 @@ export default function PixelDuo({ data, settings, names }) {
                     {tr("Masaüstündə {a} və {b} düymələri ilə də basmaq olar.", { a: "A", b: "L" })}
                   </p>
                 )}
+                <button
+                  type="button"
+                  onClick={() => finishRound(null)}
+                  disabled={!ready}
+                  className={`mt-3 inline-flex items-center gap-1.5 ${FONT} text-sm font-bold uppercase text-muted hover:text-ink disabled:opacity-40`}
+                >
+                  <Flag className="h-4 w-4" />
+                  {tr("Tapa bilmədik")}
+                </button>
               </>
             )
           ) : (

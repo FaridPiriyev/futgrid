@@ -182,7 +182,7 @@ export async function requestFriend(
   if (status === "friends" || status === "outgoing") return { status };
   if (status === "incoming" && row) {
     await prisma.friendship.update({ where: { id: row.id }, data: { status: "accepted" } });
-    return { status: "friends" };
+    return { status: "friends", notifyUserId: other.id };
   }
   const count = await prisma.friendship.count({
     where: { OR: [{ requesterId: userId }, { addresseeId: userId }] },

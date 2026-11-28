@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, BellRing, Lock } from "lucide-react";
+import { ArrowRight, BellRing, Flag, Lock } from "lucide-react";
 import { useDuelRoom, duelErrorText } from "../../../lib/games/useDuelRoom";
 import { SIDES } from "../ortaq/settings";
 import PlayerSearch from "../common/PlayerSearch";
@@ -374,6 +374,20 @@ function Match({ duel, data }) {
                     })}
                   </p>
                 ) : null}
+                {/* Both players have to press it; then the round ends without a point. */}
+                <button
+                  type="button"
+                  onClick={() => void send({ action: "skip" })}
+                  disabled={!started || (state.skip ?? []).includes(me)}
+                  className={`mt-3 inline-flex items-center gap-1.5 ${FONT} text-sm font-bold uppercase text-muted hover:text-ink disabled:opacity-50`}
+                >
+                  <Flag className="h-4 w-4" />
+                  {(state.skip ?? []).includes(me)
+                    ? tr("Rəqib gözlənilir…")
+                    : (state.skip ?? []).includes(opp)
+                      ? tr("{opp} tapa bilmir — sən də təslim ol?", { opp: names.B })
+                      : tr("Tapa bilmədik")}
+                </button>
               </>
             )
           ) : (

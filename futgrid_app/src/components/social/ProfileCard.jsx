@@ -34,6 +34,7 @@ function FriendButton({ profile, onChange }) {
   const { user } = useAuth();
   const { setFriend } = useSocial();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   if (!user) {
     return (
       <Link to="/hesab" className={`${BTN} border border-line/20 text-ink hover:border-accent hover:text-accent`}>
@@ -45,16 +46,26 @@ function FriendButton({ profile, onChange }) {
   if (profile.friendStatus === "self") return null;
   const run = async (action) => {
     setBusy(true);
+    setError("");
     try {
       const res = await setFriend(profile.username, action);
       onChange(res.status);
+    } catch (err) {
+      // Used to fail silently, so the button looked dead.
+      setError(
+        err?.status === 429
+          ? tr("Çox istək göndərdin, bir az sonra yenə yoxla.")
+          : tr("İstək göndərilmədi ({code}). Səhifəni yenilə və yenə yoxla.", { code: err?.status ?? "şəbəkə" }),
+      );
     } finally {
       setBusy(false);
     }
   };
+  const errorLine = error ? <p className={`mt-2 ${FONT} text-xs text-bad-hi`}>{error}</p> : null;
   const status = profile.friendStatus;
+  let button;
   if (status === "friends")
-    return (
+    button = (
       <button type="button" disabled={busy} onClick={() => void run("remove")} className={`${BTN} group border border-good/40 text-good-hi hover:border-bad/50 hover:text-bad-hi`}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 group-hover:hidden" />}
         <UserMinus className="hidden h-4 w-4 group-hover:block" />
@@ -62,18 +73,25 @@ function FriendButton({ profile, onChange }) {
         <span className="hidden group-hover:inline">{tr("Dostluqdan çıxar")}</span>
       </button>
     );
-  if (status === "outgoing")
-    return (
+  else if (status === "outgoing")
+    button = (
       <button type="button" disabled={busy} onClick={() => void run("remove")} className={`${BTN} border border-line/20 text-muted hover:text-ink`}>
         <Clock className="h-4 w-4" />
         {tr("İstək göndərildi · ləğv et")}
       </button>
     );
+  else
+    button = (
+      <button type="button" disabled={busy} onClick={() => void run("add")} className={`${BTN} bg-accent-lo text-white hover:bg-accent`}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+        {status === "incoming" ? tr("İstəyi qəbul et") : tr("Dost əlavə et")}
+      </button>
+    );
   return (
-    <button type="button" disabled={busy} onClick={() => void run("add")} className={`${BTN} bg-accent-lo text-white hover:bg-accent`}>
-      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-      {status === "incoming" ? tr("İstəyi qəbul et") : tr("Dost əlavə et")}
-    </button>
+    <div>
+      {button}
+      {errorLine}
+    </div>
   );
 }
 

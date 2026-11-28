@@ -338,6 +338,11 @@ function newPlayer(identity: SocketIdentity, socket: Socket): DuelPlayer {
 
 let activeIo: Server | null = null;
 
+/** Sends an event to every open tab of a signed-in user (friend requests, ...). */
+export function emitToUser(userId: string, event: string, payload: unknown): void {
+  activeIo?.to(`user:${userId}`).emit(event, payload);
+}
+
 /** Disconnects every socket of a user (e.g. right after an admin blocks them). */
 export function kickUser(userId: string): void {
   activeIo?.in(`user:${userId}`).disconnectSockets(true);
