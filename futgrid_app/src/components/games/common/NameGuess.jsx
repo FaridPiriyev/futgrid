@@ -36,7 +36,7 @@ export default function NameGuess({ data, onGuess, onUnknown, disabled = false, 
           value={text}
           disabled={disabled}
           onChange={(e) => setText(e.target.value)}
-          placeholder={placeholder ?? tr("Futbolçunun tam adını yaz...")}
+          placeholder={placeholder ?? tr("Futbolçunun soyadını və ya tam adını yaz...")}
           autoComplete="off"
           autoCorrect="off"
           autoCapitalize="words"

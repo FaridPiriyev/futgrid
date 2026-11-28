@@ -1564,5 +1564,16 @@
   "kimya": "химия",
   "Sonda sistem hər oyunçuya reytinq verir və güclü komanda qalib olur.": "В конце каждый игрок получает рейтинг, и побеждает более сильная команда.",
   "Kimya: hər cüt oyunçu üçün eyni klub +{club}, eyni ölkə +{country}, eyni liqa +{league} (maksimum +{cap}).": "Химия: за каждую пару игроков — один клуб +{club}, одна страна +{country}, одна лига +{league} (максимум +{cap}).",
-  "Saytın versiyası": "Версия сайта"
+  "Saytın versiyası": "Версия сайта",
+  "Birinci hərfi seç. Rəqib onu görməyəcək, ikinci hərfi o seçəcək.": "Выбери первую букву. Соперник её не увидит и выберет вторую.",
+  "Bu hərfi seçmək olmur.": "Эту букву выбрать нельзя.",
+  "Futbolçunun soyadını və ya tam adını yaz...": "Напиши фамилию или полное имя игрока...",
+  "Rəqib ikinci hərfi seçir.": "Соперник выбирает вторую букву.",
+  "Rəqibin hərfi ilə bu cütlükdə çox az futbolçu var. Başqa hərf seç.": "С буквой соперника для этой пары слишком мало игроков. Выбери другую букву.",
+  "Rəqibin hərfi ilə çox az futbolçu çıxan hərfi seçsən, başqasını seçməyin istəniləcək.": "Если с буквой соперника получится слишком мало игроков, тебя попросят выбрать другую.",
+  "Soyadı yazmaq kifayətdir, təklif çıxmayacaq": "Достаточно фамилии, подсказок не будет",
+  "Sən {l} seçdin. Rəqib onu görmür, ikinci hərfi seçir.": "Ты выбрал {l}. Соперник её не видит и выбирает вторую букву.",
+  "seçdi": "выбрал",
+  "{name} hərfini seçdi, amma gizlidir. İndi ikinci hərfi sən seç.": "{name} выбрал букву, но она скрыта. Теперь выбери вторую.",
+  "“{text}” tanınmadı. Soyadını düzgün yaz.": "«{text}» не найден. Проверь фамилию."
 }

@@ -129,9 +129,12 @@ export const twoLetters: GameModule = {
       if (state.phase !== "pick") return "ROUND_OVER";
       if (pickerOf(room) !== seat) return "NOT_YOUR_TURN";
       const letter = String(payload.letter ?? "").toUpperCase();
-      const options = letterOptions(ctx.data, state.letters[0] ?? null, settings.difficulty);
-      if (!options[letter]) return "INVALID_LETTER";
-      state.lastEvent = event(ctx, "letter", seat, { letter });
+      // The second picker does not see the first letter, so they choose from the full list and
+      // only learn "this pair has too few players" if it does not work.
+      if (!letterOptions(ctx.data, null, settings.difficulty)[letter]) return "INVALID_LETTER";
+      const first = state.letters[0] ?? null;
+      if (first && !letterOptions(ctx.data, first, settings.difficulty)[letter]) return "LETTER_NO_MATCH";
+      state.lastEvent = event(ctx, "letter", seat);
       addLetter(room, ctx, letter);
       return null;
     }
@@ -187,7 +190,7 @@ export const twoLetters: GameModule = {
           TWO_LETTERS.filter((l) => options[l]),
           random,
         ) ?? "A";
-      state.lastEvent = event(ctx, "autoletter", pickerOf(room), { letter });
+      state.lastEvent = event(ctx, "autoletter", pickerOf(room));
       addLetter(room, ctx, letter);
       return;
     }
@@ -219,7 +222,9 @@ export const twoLetters: GameModule = {
     return {
       round,
       starter,
-      letters,
+      // Hidden until both are chosen: otherwise the second picker sees the first letter and can
+      // pick the hardest partner for it. The client remembers its own pick.
+      letters: phase === "pick" ? (letters as string[]).map(() => null) : letters,
       used,
       turn,
       phase,

@@ -1,0 +1,9 @@
+{
+  "_note": "Hand-made corrections the sources get wrong. stints: missing club spells [club name exactly as in clubs.json, from, to]. merge: duplicate slug -> slug to keep. Apply with: node scripts/apply-player-fixes.mjs (from futgrid_app/); build-players.mjs applies it too.",
+  "stints": {
+    "elvin-cafarquliyev": [["Sumqayıt FK", "2019-07-02", "2020-06-29"]]
+  },
+  "merge": {
+    "e-ceferquliyev": "elvin-cafarquliyev"
+  }
+}

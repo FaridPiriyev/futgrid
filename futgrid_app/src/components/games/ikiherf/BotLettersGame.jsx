@@ -135,7 +135,7 @@ export default function BotLettersGame({ data, settings, name }) {
   };
 
   const unknown = (text) => {
-    setMessage({ bad: true, text: tr("“{text}” tanınmadı. Futbolçunun adını tam yaz.", { text }) });
+    setMessage({ bad: true, text: tr("“{text}” tanınmadı. Soyadını düzgün yaz.", { text }) });
     setShake((s) => s + 1);
   };
 
@@ -254,7 +254,7 @@ export default function BotLettersGame({ data, settings, name }) {
                 <p className={`${FONT} text-sm font-bold ${message.bad ? "text-bad" : "text-good"}`}>{message.text}</p>
               ) : (
                 <span className={`${FONT} text-xs text-faint`}>
-                  {tr("Adı tam yaz, təklif çıxmayacaq")} · {tr("Səhv cavab: −{n} saniyə", { n: PENALTY })}
+                  {tr("Soyadı yazmaq kifayətdir, təklif çıxmayacaq")} · {tr("Səhv cavab: −{n} saniyə", { n: PENALTY })}
                 </span>
               )}
               <button

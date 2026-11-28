@@ -245,7 +245,7 @@ export default function X0XSolo({ data, settings, onSettings }) {
           board={board}
           activeCell={activeCell}
           locked={over}
-          reveal={reveal}
+          reveal={reveal && over}
           canPick={(cell) => !board[cell]}
           onPick={pickCell}
           corner={corner}

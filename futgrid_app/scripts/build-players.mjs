@@ -5,6 +5,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { applyCoachHistory } from "./apply-coach-history.mjs";
 import { applyPlayerRatings } from "./apply-player-ratings.mjs";
+import { applyPlayerFixes } from "./apply-player-fixes.mjs";
 
 const exists = (p) =>
   access(p).then(
@@ -181,6 +182,22 @@ const isReserveName = (ourName, otherName) => {
 };
 
 const TM_ALIASES = {
+  // Azerbaijani clubs: Transfermarkt spells them in English transliteration.
+  "qarabag-fk": ["Qarabag FK", "Qarabag Agdam", "FK Qarabag", "Karabakh Agdam"],
+  "neftci-pfk": ["Neftchi Baku", "Neftci Baku", "Neftchi PFK", "Neftci PFK"],
+  "sabah-fk": ["Sabah FK", "Sabah Baku", "Sabah FC"],
+  "zire-fk": ["Zira FK", "Zira IK", "FK Zira"],
+  "sumqayit-fk": ["Sumqayit FK", "Sumgayit FK", "FK Sumqayit", "Sumqayit", "Sumgayit"],
+  "turan-tovuz": ["Turan Tovuz", "Turan-Tovuz", "Turan Tovuz IK"],
+  "araz-naxcivan": ["Araz-Naxcivan", "Araz Nakhchivan", "Araz-Nakhchivan PFK", "Araz Naxcivan"],
+  "qebele-fk": ["Qabala FK", "Gabala FC", "FK Qabala", "Gabala", "Qabala"],
+  "samaxi-fk": ["Shamakhi FK", "Samaxi FK", "Shamakhi"],
+  "kapaz-pfk": ["Kapaz Ganja", "Kapaz PFK", "Kapaz"],
+  "kesla-fk": ["Keshla FK", "Kesla FK", "Keshla"],
+  "inter-baku-pik": ["Inter Baku", "Inter Baku PIK"],
+  "sabail-fk": ["Sabail FK", "Sabail Baku", "Sebail"],
+  "shamkir-fk": ["Shamkir FK", "FK Shamkir"],
+  "khazar-lankaran-fk": ["Khazar Lankaran", "Khazar Lenkoran"],
   "bayern-munich": ["Bayern Munich", "fc-bayern-munchen"],
   "inter-milan": ["Inter", "inter-mailand"],
   "ac-milan": ["AC Milan", "ac-mailand"],
@@ -787,6 +804,47 @@ export async function build({
     RU: "Russia",
     IL: "Israel",
     CY: "Cyprus",
+    // Without these, a Transfermarkt club with a known country never matched our club in that
+    // country (the check below compared against undefined), so e.g. loans to Azerbaijani clubs
+    // were dropped.
+    AZ: "Azerbaijan",
+    US: "United States",
+    BR: "Brazil",
+    AR: "Argentina",
+    JP: "Japan",
+    MX: "Mexico",
+    SA: "Saudi Arabia",
+    IR: "Iran",
+    AU: "Australia",
+    CO: "Colombia",
+    AE: "United Arab Emirates",
+    CL: "Chile",
+    KR: "Korea, South",
+    QA: "Qatar",
+    CN: "China",
+    FI: "Finland",
+    EG: "Egypt",
+    MA: "Morocco",
+    IN: "India",
+    UY: "Uruguay",
+    ZA: "South Africa",
+    EC: "Ecuador",
+    PY: "Paraguay",
+    PE: "Peru",
+    CA: "Canada",
+    DZ: "Algeria",
+    SI: "Slovenia",
+    KZ: "Kazakhstan",
+    GE: "Georgia",
+    SK: "Slovakia",
+    IE: "Ireland",
+    MD: "Moldova",
+    UZ: "Uzbekistan",
+    TN: "Tunisia",
+    BY: "Belarus",
+    AL: "Albania",
+    AM: "Armenia",
+    ME: "Montenegro",
   };
   const ourNames = (c) => [c.name, ...(TM_ALIASES[c.slug] ?? [])];
   const tokenIndex = new Map();
@@ -1637,6 +1695,13 @@ export async function build({
       (squadSize.get(x.current_club_id) ?? 0) + 1,
     );
   const thin = clubs.filter((c) => (squadSize.get(c.id) ?? 0) < 15);
+
+  // Hand-made spell fixes and duplicate merges (see apply-player-fixes.mjs).
+  const fixesPath = "../packages/game-core/data/player-fixes.json";
+  if (await exists(fixesPath)) {
+    const r = applyPlayerFixes({ players, clubs, fixes: await readJson(fixesPath) });
+    log(`Əl ilə düzəlişlər: +${r.added} klub dövrü, ${r.merged} dublikat`);
+  }
 
   // Pre-2012 head-coach spells the match data doesn't cover (see apply-coach-history.mjs).
   const historyPath = "../packages/game-core/data/coach-history.json";

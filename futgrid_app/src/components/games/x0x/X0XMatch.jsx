@@ -260,7 +260,7 @@ export default function X0XMatch({ data, settings, onSettings }) {
           activeCell={activeCell}
           winLine={roundResult?.line ?? []}
           locked={roundOver}
-          reveal={reveal}
+          reveal={reveal && roundOver}
           canPick={canPick}
           onPick={pickCell}
           corner={corner}

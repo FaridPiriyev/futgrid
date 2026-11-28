@@ -408036,6 +408036,8 @@
     "preferred_foot": "left",
     "current_club_name": "Azerbaijan men's national football team",
     "club_history": [
+      216,
+      387,
       216
     ],
     "club_stints": [
@@ -408045,9 +408047,14 @@
         "to": "2019-07-02"
       },
       {
+        "club_id": 387,
+        "from": "2019-07-02",
+        "to": "2020-06-29",
+        "source": "manual"
+      },
+      {
         "club_id": 216,
-        "from": "2020-06-30",
-        "to": "2025-12-23"
+        "from": "2020-06-30"
       }
     ],
     "international": {
@@ -408081,7 +408088,8 @@
         "red_cards": 0
       }
     },
-    "data_as_of": "2026-10"
+    "data_as_of": "2026-10",
+    "current_club_id": 216
   },
   {
     "id": 3993,
@@ -880624,25 +880632,6 @@
     ],
     "data_as_of": "2026-10",
     "photo_url": "/images/players/s-mehemmedeliyev.png"
-  },
-  {
-    "id": 15575,
-    "name": "E. Cəfərquliyev",
-    "slug": "e-ceferquliyev",
-    "position": "DF",
-    "is_active": true,
-    "current_club_id": 216,
-    "club_history": [
-      216
-    ],
-    "club_stints": [
-      {
-        "club_id": 216,
-        "from": "2026-10-23"
-      }
-    ],
-    "data_as_of": "2026-10",
-    "photo_url": "/images/players/e-ceferquliyev.png"
   },
   {
     "id": 15576,

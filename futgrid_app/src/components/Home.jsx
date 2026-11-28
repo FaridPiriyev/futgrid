@@ -28,6 +28,7 @@ import heroPhoto from "../assets/slider2.webp";
 
 import { tr } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/contact";
+import { BUILD_ID } from "../lib/buildId";
 const FONT = "font-['Roboto_Condensed',sans-serif]";
 const BODY = "font-['Roboto',sans-serif]";
 const HERO_FONT = "font-['Tektur',sans-serif]";
@@ -585,7 +586,7 @@ function HowItWorks({ signedIn }) {
   const more = GAME_CATALOG.length - 4;
   const steps = [
     {
-      image: "/images/card2.webp",
+      image: `/images/card2.webp?v=${BUILD_ID}`,
       alt: tr("Soyunma otağında taktika lövhəsi"),
       title: tr("Oyununu seç"),
       text: tr(
@@ -599,7 +600,7 @@ function HowItWorks({ signedIn }) {
       href: "/oyunlar",
     },
     {
-      image: "/images/card3.webp",
+      image: `/images/card3.webp?v=${BUILD_ID}`,
       alt: tr("Stadiona çıxan tunel"),
       title: tr("Xal topla, reytinqə qalx"),
       text: tr(
@@ -609,7 +610,7 @@ function HowItWorks({ signedIn }) {
       href: "#leaderboard",
     },
     {
-      image: "/images/card1.webp",
+      image: `/images/card1.webp?v=${BUILD_ID}`,
       alt: tr("Divanda telefonla oynayan iki dost"),
       title: tr("Tək və ya dostla oyna"),
       text: tr(

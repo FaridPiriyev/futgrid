@@ -250,27 +250,63 @@ function fullNameIndex(data) {
   return map;
 }
 
-export function findByFullName(data, text) {
-  const q = norm(text);
-  if (q.length < 3) return [];
-  const map = fullNameIndex(data);
-  const value = (p) =>
-    Math.max(p.market_value?.amount_eur ?? 0, p.market_value?.highest_eur ?? 0);
-  const exact = map.get(q);
-  if (exact) return [...exact].sort((a, b) => value(b) - value(a));
-  const max = q.length >= 12 ? 2 : q.length >= 6 ? 1 : 0;
-  if (!max) return [];
+// Surnames ("messi", "de bruyne", "van dijk"), so a player can be named without the first name.
+// "ronaldo" is both a full name (R9) and a surname (Cristiano), so both lists are kept.
+function surnameIndex(data) {
+  if (data._surnames) return data._surnames;
+  const full = fullNameIndex(data);
+  const map = new Map();
+  const add = (key, p) => {
+    if (!key || key.length < 3) return;
+    if (!map.has(key)) map.set(key, []);
+    if (!map.get(key).includes(p)) map.get(key).push(p);
+  };
+  for (const p of data.players) {
+    for (const name of [p._name ?? norm(p.name), ...(p._aka ?? [])]) {
+      const t = name.split(" ");
+      if (t.length < 2) continue;
+      add(t[t.length - 1], p);
+      if (t.length > 2) add(t.slice(-2).join(" "), p);
+    }
+  }
+  data._surnames = map;
+  return map;
+}
+
+const marketValue = (p) =>
+  Math.max(p.market_value?.amount_eur ?? 0, p.market_value?.highest_eur ?? 0);
+
+function fuzzyHits(map, q, max) {
   let best = max + 1;
   let hits = [];
+  const words = q.split(" ").length;
   for (const [key, list] of map) {
-    if (key.split(" ").length !== q.split(" ").length) continue;
+    if (key.split(" ").length !== words) continue;
     const d = editDistance(q, key, Math.min(max, best));
     if (d < best) {
       best = d;
       hits = [...list];
     } else if (d === best && d <= max) hits.push(...list);
   }
-  return best <= max
-    ? [...new Set(hits)].sort((a, b) => value(b) - value(a))
-    : [];
+  return best <= max ? hits : [];
+}
+
+/**
+ * Players for a typed name: the full name ("Lionel Messi"), a known short name, or just the
+ * surname ("Messi"). Full names win over surnames; small typos are forgiven. Most valuable first,
+ * so a common surname ("Silva") resolves to the best-known players — callers pick among them.
+ */
+export function findByFullName(data, text) {
+  const q = norm(text);
+  if (q.length < 3) return [];
+  const byValue = (list) => [...new Set(list)].sort((a, b) => marketValue(b) - marketValue(a));
+  const full = fullNameIndex(data);
+  const surnames = surnameIndex(data);
+  const exact = full.get(q) ?? [];
+  const bySurname = surnames.get(q) ?? [];
+  if (exact.length || bySurname.length) return [...new Set([...byValue(exact), ...byValue(bySurname)])];
+  const max = q.length >= 12 ? 2 : q.length >= 6 ? 1 : 0;
+  if (!max) return [];
+  const hits = fuzzyHits(full, q, max);
+  return byValue(hits.length ? hits : fuzzyHits(surnames, q, max));
 }

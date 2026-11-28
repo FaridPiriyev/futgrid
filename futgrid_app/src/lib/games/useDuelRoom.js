@@ -98,6 +98,12 @@ const ERRORS = {
   get NOT_ENOUGH_PLAYERS() {
     return tr("Oyun üçün iki oyunçu lazımdır.");
   },
+  get INVALID_LETTER() {
+    return tr("Bu hərfi seçmək olmur.");
+  },
+  get LETTER_NO_MATCH() {
+    return tr("Rəqibin hərfi ilə bu cütlükdə çox az futbolçu var. Başqa hərf seç.");
+  },
 };
 
 

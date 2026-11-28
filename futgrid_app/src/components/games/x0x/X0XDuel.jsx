@@ -57,7 +57,9 @@ function Match({ duel, data, settings }) {
   const now = useDuelClock(duel, playing);
   const [feedbackError, setFeedbackError] = useStepFeedback(stepKeyOf(state));
   const [pick, setPick] = useState({ key: "", cell: null });
-  const [reveal, setReveal] = useState(false);
+  // Remembers WHICH round's answers were opened: a plain boolean stayed on into the next
+  // round and showed its answers to both players.
+  const [revealRound, setRevealRound] = useState(0);
   const [closedRound, setClosedRound] = useState(0);
 
   const marks = state.marks ?? {};
@@ -126,6 +128,8 @@ function Match({ duel, data, settings }) {
     ? { X: steals[seatOf("X")] === -1 ? Infinity : steals[seatOf("X")] ?? 0, O: steals[seatOf("O")] === -1 ? Infinity : steals[seatOf("O")] ?? 0 }
     : null;
   const roundOver = state.phase === "round" || !playing;
+  const reveal = roundOver && revealRound === round;
+  const setReveal = (on) => setRevealRound((prev) => ((typeof on === "function" ? on(prev === round) : on) ? round : 0));
   const result = state.result;
   const winnerName = result?.seat ? names[markOfSeat(result.seat)] : "";
   const iReady = (state.ready ?? []).includes(duel.myId);

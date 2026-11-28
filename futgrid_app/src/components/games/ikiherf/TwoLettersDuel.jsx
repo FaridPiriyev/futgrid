@@ -90,6 +90,8 @@ function Match({ duel, data }) {
   const now = useDuelClock(duel, playing, 250);
   const [error, setError] = useStepFeedback(stepKeyOf(state));
   const [picked, setPicked] = useState({ key: "", letter: null });
+  // The server hides letters until both are chosen; remember our own pick to show it.
+  const [sent, setSent] = useState({ key: "", letter: null });
 
   const me = duel.myId;
   const opp = duel.opponent?.id;
@@ -97,6 +99,7 @@ function Match({ duel, data }) {
   const names = { A: nameOf(duel.me), B: nameOf(duel.opponent) };
   const phase = state.phase;
   const letters = useMemo(() => state.letters ?? [], [state.letters]);
+  const hiddenCount = phase === "pick" ? letters.length : 0;
   const difficulty = settings.difficulty ?? "normal";
   const seconds = state.seconds ?? settings.seconds ?? 15;
   const starter = state.starter;
@@ -104,10 +107,9 @@ function Match({ duel, data }) {
   const myPick = playing && phase === "pick" && state.picker === me;
   const pickKey = `${state.round}-${letters.length}`;
   const chosen = picked.key === pickKey ? picked.letter : null;
-  const options = useMemo(
-    () => letterOptions(data, letters[0] ?? null, difficulty),
-    [data, letters, difficulty],
-  );
+  // Both pickers choose from the full list: the second one does not know the first letter.
+  const options = useMemo(() => letterOptions(data, null, difficulty), [data, difficulty]);
+  const myLetter = sent.key === `${state.round}` ? sent.letter : null;
   const myTurn = playing && phase === "play" && state.turn === me;
   const left =
     playing && state.deadline
@@ -150,7 +152,7 @@ function Match({ duel, data }) {
     const seat = side === "A" ? me : opp;
     if (phase === "pick") {
       const i = [starter, starter === me ? opp : me].indexOf(seat);
-      if (letters[i]) return tr("{l} seçdi", { l: letters[i] });
+      if (i < hiddenCount) return seat === me && myLetter ? tr("{l} seçdi", { l: myLetter }) : tr("seçdi");
       return state.picker === seat ? tr("seçir...") : tr("gözləyir");
     }
     if (phase === "play") {
@@ -200,13 +202,12 @@ function Match({ duel, data }) {
                 {tr("{name}, hərfini seç", { name: names.A })}
               </h2>
               <p className={`mt-1 ${FONT} text-[13px] text-muted md:text-base`}>
-                {letters.length
-                  ? tr("{name} {l} seçdi. İndi ikinci hərfi sən seç.", {
+                {hiddenCount
+                  ? tr("{name} hərfini seçdi, amma gizlidir. İndi ikinci hərfi sən seç.", {
                       name: names.B,
-                      l: letters[0],
                     })
                   : tr(
-                      "Birinci hərfi seç. Sonra rəqibin ikinci hərfi seçəcək.",
+                      "Birinci hərfi seç. Rəqib onu görməyəcək, ikinci hərfi o seçəcək.",
                     )}
               </p>
             </>
@@ -218,10 +219,10 @@ function Match({ duel, data }) {
                 {tr("{name} hərf seçir…", { name: names.B })}
               </h2>
               <p className={`mt-1 ${FONT} text-[13px] text-muted md:text-base`}>
-                {letters.length
-                  ? tr("Sən {l} seçdin. Rəqib ikinci hərfi seçir.", {
-                      l: letters[0],
-                    })
+                {hiddenCount
+                  ? myLetter
+                    ? tr("Sən {l} seçdin. Rəqib onu görmür, ikinci hərfi seçir.", { l: myLetter })
+                    : tr("Rəqib ikinci hərfi seçir.")
                   : tr("Birinci hərfi rəqib seçir, ikincini sən seçəcəksən.")}
               </p>
             </>
@@ -229,8 +230,8 @@ function Match({ duel, data }) {
           <div className="mt-4">
             <Tiles
               letters={[
-                letters[0] ?? (letters.length === 0 ? chosen : null),
-                letters.length === 1 ? chosen : null,
+                hiddenCount >= 1 ? (state.starter === me ? myLetter ?? "?" : "?") : chosen,
+                hiddenCount === 1 ? (state.starter === me ? null : chosen) : null,
               ]}
               sides={tileSides}
               size="lg"
@@ -241,24 +242,24 @@ function Match({ duel, data }) {
               <div className="mt-5">
                 <LetterGrid
                   options={options}
-                  taken={letters[0]}
+                  taken={null}
                   picked={chosen}
                   onPick={(l) => setPicked({ key: pickKey, letter: l })}
                   side="A"
                 />
               </div>
-              {letters.length === 1 && (
+              {hiddenCount === 1 && (
                 <p className={`mt-3 ${FONT} text-xs text-faint`}>
-                  {tr(
-                    "Sönük hərflərlə çox az futbolçu var, onları seçmək olmur.",
-                  )}
+                  {tr("Rəqibin hərfi ilə çox az futbolçu çıxan hərfi seçsən, başqasını seçməyin istəniləcək.")}
                 </p>
               )}
               <button
                 type="button"
-                onClick={() =>
-                  chosen && void send({ action: "letter", letter: chosen })
-                }
+                onClick={async () => {
+                  if (!chosen) return;
+                  const res = await send({ action: "letter", letter: chosen });
+                  if (!res?.error) setSent({ key: `${state.round}`, letter: chosen });
+                }}
                 disabled={!chosen}
                 className={`mt-4 w-full rounded-xl py-3 ${FONT} text-base font-black uppercase tracking-wider transition-opacity duration-200 disabled:opacity-40 ${SIDES.A.solid}`}
               >
@@ -335,7 +336,7 @@ function Match({ duel, data }) {
                 }
                 onUnknown={(text) =>
                   setError(
-                    tr("“{text}” tanınmadı. Futbolçunun adını tam yaz.", {
+                    tr("“{text}” tanınmadı. Soyadını düzgün yaz.", {
                       text,
                     }),
                   )
@@ -360,7 +361,7 @@ function Match({ duel, data }) {
                 </p>
               ) : (
                 <span className={`${FONT} text-xs text-faint`}>
-                  {tr("Adı tam yaz, təklif çıxmayacaq")} ·{" "}
+                  {tr("Soyadı yazmaq kifayətdir, təklif çıxmayacaq")} ·{" "}
                   {tr("Səhv cavab: −{n} saniyə", { n: PENALTY })}
                 </span>
               )}
