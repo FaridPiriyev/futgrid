@@ -86,9 +86,9 @@ function Pitch({ team, side, hideRating = false, perPlayer }) {
 function Bar({ label, value, width, color }) {
   return (
     <div>
-      <div className={`flex justify-between ${FONT} text-sm text-soft`}>
-        <span>{label}</span>
-        <span className="font-bold text-ink">{value}</span>
+      <div className={`flex justify-between gap-2 ${FONT} text-sm text-soft`}>
+        <span className="min-w-0 truncate">{label}</span>
+        <span className="shrink-0 font-bold text-ink">{value}</span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden bg-line/8">
         <span
@@ -142,19 +142,22 @@ function TeamCard({ data, side, name, team, res, place, delay }) {
   const total = useCount(res.total, true);
 
   return (
+    // Lays itself out by its own width (container query), not the screen's: in the online duel
+    // two cards sit side by side in a narrower column, where pitch + stats in a row don't fit.
     <div
-      className={`grid grid-cols-1 gap-5 border bg-surface/85 p-4 animate-[auIn_0.6s_ease-out_both] md:grid-cols-[240px_1fr] md:p-5 ${
+      className={`@container min-w-0 border bg-surface/85 p-4 animate-[auIn_0.6s_ease-out_both] md:p-5 ${
         place === 1 ? `border-transparent ${SIDES[side].shadow}` : "border-line/10"
       }`}
       style={{ animationDelay: delay }}
     >
+     <div className="grid grid-cols-1 gap-5 @xl:grid-cols-[240px_minmax(0,1fr)]">
       <Pitch team={team} side={side} perPlayer={res.perPlayer} />
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <span className={`${FONT} text-xl font-bold uppercase ${SIDES[side].text}`}>{name}</span>
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-2">
+          <span className={`min-w-0 break-words ${FONT} text-xl font-bold uppercase ${SIDES[side].text}`}>{name}</span>
           {place === 1 && (
             <span
-              className={`inline-flex items-center gap-1.5 bg-gold/15 px-2.5 py-1 ${FONT} text-xs font-bold uppercase tracking-[0.15em] text-gold-hi`}
+              className={`inline-flex shrink-0 items-center gap-1.5 bg-gold/15 px-2.5 py-1 ${FONT} text-xs font-bold uppercase tracking-[0.15em] text-gold-hi`}
             >
               <Trophy className="h-3.5 w-3.5" />
               {tr("Qalib")}
@@ -206,6 +209,7 @@ function TeamCard({ data, side, name, team, res, place, delay }) {
           )}
         </div>
       </div>
+     </div>
     </div>
   );
 }
