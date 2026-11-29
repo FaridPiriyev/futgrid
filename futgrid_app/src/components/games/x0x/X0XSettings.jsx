@@ -97,11 +97,11 @@ export default function X0XSettings({
         step={online ? ONLINE_STEP() : undefined}
       />
 
-      <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 lg:grid-cols-2">
         <div className="space-y-6">
           {versus && (
             <Field label={tr("Oyunçuların adları")}>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <NameInput
                   mark="X"
                   value={settings.names?.X ?? ""}

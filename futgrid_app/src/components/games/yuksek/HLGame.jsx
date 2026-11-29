@@ -315,7 +315,7 @@ export default function HLGame({ data, settings, onSettings }) {
         {METRIC.question}
       </h2>
 
-      <div className="mt-5 grid items-stretch gap-3 md:mt-7 md:grid-cols-[1fr_auto_1fr] md:gap-6">
+      <div className="mt-5 grid grid-cols-1 items-stretch gap-3 md:mt-7 md:grid-cols-[1fr_auto_1fr] md:gap-6">
         <PlayerCard
           key={`a-${game.a.id}-${game.round}`}
           data={data}

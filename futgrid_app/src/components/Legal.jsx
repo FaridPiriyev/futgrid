@@ -443,7 +443,7 @@ export default function Legal({ page, lang }) {
           </span>
         </header>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[240px_1fr]">
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[240px_1fr]">
           <nav className="hidden lg:block">
             <ol className="sticky top-28 space-y-1 border-l-2 border-edge">
               {doc.sections.map((s, i) => (

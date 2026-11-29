@@ -297,7 +297,7 @@ export default function TwoLettersGame({ data, settings, names }) {
       )}
 
       {phase === "play" && (
-        <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <section className="rounded-2xl border border-edge bg-surface p-4 md:p-5">
             <Tiles letters={letters} sides={tileSides} size="sm" />
             <p className={`mt-2 text-center ${FONT} text-[13px] text-muted md:text-sm`}>

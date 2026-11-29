@@ -248,7 +248,7 @@ function RegisterForm({ onDone }) {
           required
         />
       </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label={tr("İstifadəçi adı")} icon={AtSign}>
           <TextInput
             icon
@@ -561,7 +561,7 @@ export default function Account() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(60%_100%_at_50%_0%,color-mix(in_oklab,var(--fg-accent)_16%,transparent),transparent)]"
       />
-      <div className="relative mx-auto grid w-full max-w-275 overflow-hidden rounded-[22px] border border-line/10 bg-surface shadow-[0_40px_80px_-50px_var(--fg-shadow)] lg:grid-cols-[1fr_1.05fr]">
+      <div className="relative mx-auto grid grid-cols-1 w-full max-w-275 overflow-hidden rounded-[22px] border border-line/10 bg-surface shadow-[0_40px_80px_-50px_var(--fg-shadow)] lg:grid-cols-[1fr_1.05fr]">
         <aside className="relative isolate overflow-hidden bg-navy text-white">
           <img
             src={heroPhoto}

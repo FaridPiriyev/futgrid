@@ -242,7 +242,7 @@ function Result({ lineup, onAgain, onSettings }) {
   const worst = picks.reduce((b, p) => (!b || p.rating < b.rating ? p : b), null);
   const legends = picks.filter((p) => p.legend).length;
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px]">
       <div className="min-w-0 animate-[u11In_0.5s_ease-out_both]">
         <p className={`${FONT} text-sm font-bold uppercase tracking-[0.28em] text-gold`}>{tr("Heyət hazırdır — reytinqlər açıldı")}</p>
         <div className="mt-4 flex items-center gap-5">
@@ -258,7 +258,7 @@ function Result({ lineup, onAgain, onSettings }) {
           </div>
         </div>
 
-        <div className={`mt-5 grid gap-2 sm:grid-cols-2 ${FONT} text-sm`}>
+        <div className={`mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 ${FONT} text-sm`}>
           {best && (
             <p className="flex items-center gap-2 rounded-xl border border-edge bg-surface px-3 py-2 text-ink-soft">
               <Trophy className="h-4 w-4 shrink-0 text-gold" />
@@ -285,7 +285,7 @@ function Result({ lineup, onAgain, onSettings }) {
           </p>
         </div>
 
-        <ol className="mt-4 grid gap-1.5 sm:grid-cols-2">
+        <ol className="mt-4 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
           {picks.map((p, i) => (
             <li
               key={p.player.id}
@@ -403,7 +403,7 @@ export default function UltimateGame({ data, formation, difficulty, onAgain, onS
   if (!combos.length) return <p className={`${FONT} text-center text-muted`}>{tr("Bu səviyyə üçün kifayət qədər data yoxdur.")}</p>;
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_480px]">
       <div className="min-w-0">
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className={`shrink-0 ${FONT} text-xs font-bold uppercase tracking-[0.12em] text-muted sm:text-sm sm:tracking-[0.18em]`}>

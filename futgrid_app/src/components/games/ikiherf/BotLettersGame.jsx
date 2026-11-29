@@ -215,7 +215,7 @@ export default function BotLettersGame({ data, settings, name }) {
       )}
 
       {phase === "play" && (
-        <div className="mt-3 grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <section className="rounded-2xl border border-edge bg-surface p-4 md:p-5">
             <Tiles letters={letters} sides={sides} size="sm" />
             <p className={`mt-2 text-center ${FONT} text-[13px] text-muted md:text-sm`}>

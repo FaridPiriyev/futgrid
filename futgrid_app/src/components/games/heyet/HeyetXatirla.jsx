@@ -82,7 +82,7 @@ function SidePicker({ match, onPick }) {
     ...sides.map((s) => ({ key: s, label: tr(match[s].name), sub: tr("11 oyunçu"), sides: [s] })),
   ];
   return (
-    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
       {options.map((o) => (
         <button
           key={o.key}
@@ -115,7 +115,7 @@ function MatchList({ list, onPick, onRandom }) {
           {tr("Təsadüfi oyun")}
         </button>
       </div>
-      <div className="mx-auto grid max-w-5xl gap-3 md:grid-cols-2">
+      <div className="mx-auto grid grid-cols-1 max-w-5xl gap-3 md:grid-cols-2">
         {list.map((m, i) => (
           <div
             key={m.id}

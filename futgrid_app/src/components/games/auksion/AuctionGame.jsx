@@ -230,7 +230,7 @@ export default function AuctionGame({ data, mode, settings, onSettings }) {
         <MiniTeam side="B" name={names.B} state={state} isBot={solo} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)_minmax(0,290px)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)_minmax(0,290px)]">
         <div className="hidden space-y-4 lg:block">
           <TeamPanel data={data} side="A" name={names.A} state={state} />
           {!solo && !lot?.decider && controls("A")}

@@ -100,7 +100,7 @@ export default function IkiHerf() {
           sub={tr("Hər raundda bir hərfi sən seçirsən, digərini bot təsadüfi verir. Vaxt bitənə qədər adında hər iki hərf olan bacardığın qədər futbolçu yaz.")}
           step={tr("Tək oyunçu")}
         />
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label={tr("Adın")}>
             <NameInput side="A" value={settings.names.A} onChange={setName("A")} />
           </Field>
@@ -137,7 +137,7 @@ export default function IkiHerf() {
           sub={tr("Hər oyunçu bir hərf seçir. Sonra növbə ilə adında hər iki hərf olan futbolçu yazırsınız. Vaxtında tapa bilməyən raundu uduzur.")}
           step={tr("2 oyunçu")}
         />
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label={tr("Oyunçular")}>
             <div className="space-y-2">
               <NameInput side="A" value={settings.names.A} onChange={setName("A")} />

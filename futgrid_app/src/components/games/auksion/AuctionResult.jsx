@@ -143,7 +143,7 @@ function TeamCard({ data, side, name, team, res, place, delay }) {
 
   return (
     <div
-      className={`grid gap-5 border bg-surface/85 p-4 animate-[auIn_0.6s_ease-out_both] md:grid-cols-[240px_1fr] md:p-5 ${
+      className={`grid grid-cols-1 gap-5 border bg-surface/85 p-4 animate-[auIn_0.6s_ease-out_both] md:grid-cols-[240px_1fr] md:p-5 ${
         place === 1 ? `border-transparent ${SIDES[side].shadow}` : "border-line/10"
       }`}
       style={{ animationDelay: delay }}
@@ -254,7 +254,7 @@ function RatedResult({ data, state, names, solo, onAgain, onSettings, header = t
       </div>
       )}
 
-      <div className="mt-8 grid gap-5 xl:grid-cols-2">
+      <div className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <TeamCard
           data={data}
           side="A"

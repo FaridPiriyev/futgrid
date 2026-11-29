@@ -178,7 +178,7 @@ export default function MatchHeader({ duel }) {
         <Side player={others[0]} game={room.game} align="right" ratingVersion={ratingVersion} />
       </div>
       {others.length > 1 ? (
-        <div className="relative mt-3 grid gap-3 border-t border-line/8 pt-3 sm:grid-cols-2">
+        <div className="relative mt-3 grid grid-cols-1 gap-3 border-t border-line/8 pt-3 sm:grid-cols-2">
           {others.slice(1).map((player) => (
             <Side key={player.id} player={player} game={room.game} ratingVersion={ratingVersion} />
           ))}

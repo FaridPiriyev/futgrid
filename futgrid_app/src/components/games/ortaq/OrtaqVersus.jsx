@@ -87,7 +87,7 @@ function Curtain({ picker, other, step, round, onReady }) {
           {picker.name}
         </p>
 
-        <div className="mt-5 grid w-full gap-3 sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 w-full gap-3 sm:grid-cols-2">
           <div
             className={`rounded-2xl border-2 p-4 text-left ${picker.side.border} ${picker.side.bg}`}
           >

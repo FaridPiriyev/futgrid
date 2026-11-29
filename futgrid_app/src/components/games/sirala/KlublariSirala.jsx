@@ -86,7 +86,7 @@ export default function KlublariSirala() {
           accent={tr("parametrlər")}
           sub={tr("Ekrana futbolçu gəlir, qutular onun klublarının sayı qədərdir. Qutuya toxun və o sıradakı klubu yaz. 10 futbolçu, hər düzgün klub 1 xal.")}
         />
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label={tr("Çətinlik")}>
             <Segmented label={tr("Çətinlik")} options={LEVELS} value={settings.difficulty} onChange={change("difficulty")} />
           </Field>

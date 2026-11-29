@@ -406,7 +406,7 @@ function Hero({ stats }) {
   const visitors = live?.visitors ?? live?.online ?? 0;
   return (
     <section aria-label={tr("FutGrid oyunları")} className="relative bg-page">
-      <div className="mx-auto grid w-full max-w-330 items-center gap-10 px-4 pb-12 pt-8 sm:pb-14 md:px-6 md:pt-12 lg:grid-cols-2 lg:gap-14 lg:pb-16 lg:pt-14">
+      <div className="mx-auto grid grid-cols-1 w-full max-w-330 items-center gap-10 px-4 pb-12 pt-8 sm:pb-14 md:px-6 md:pt-12 lg:grid-cols-2 lg:gap-14 lg:pb-16 lg:pt-14">
         <div className="flex min-w-0 flex-col items-start">
           <p
             className={`fg-fade inline-flex items-center gap-2.5 rounded-full border border-yellow/35 px-3.5 py-2 ${FONT} text-xs font-bold uppercase tracking-[0.14em] light:border-gold/40 sm:text-[13px] ${HIGHLIGHT}`}
@@ -654,7 +654,7 @@ function HowItWorks({ signedIn }) {
           )}
         </SectionIntro>
 
-        <ol className="mt-9 grid gap-3 p-0 sm:grid-cols-3 sm:gap-5 md:mt-14 lg:gap-6">
+        <ol className="mt-9 grid grid-cols-1 gap-3 p-0 sm:grid-cols-3 sm:gap-5 md:mt-14 lg:gap-6">
           {steps.map((step, i) => (
             <StepCard key={step.title} step={step} index={i} />
           ))}
@@ -774,7 +774,7 @@ function DuelBanner() {
   return (
     <div
       data-reveal
-      className={`${REVEAL.up} relative mt-6 grid items-center gap-8 overflow-hidden rounded-[22px] border border-accent/20 bg-navy p-6 text-white sm:p-8 md:mt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-11 lg:py-10`}
+      className={`${REVEAL.up} relative mt-6 grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[22px] border border-accent/20 bg-navy p-6 text-white sm:p-8 md:mt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-11 lg:py-10`}
     >
       <span
         aria-hidden="true"
@@ -1139,9 +1139,9 @@ function TopCard({ player, rank, run, onOpen }) {
           >
             {player.name}
           </span>
-          <span className={`flex min-w-0 items-center gap-2 ${BODY} text-[13px] text-muted`}>
+          <span className={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 ${BODY} text-[13px] text-muted`}>
             {player.tierRating ? <TierBadge rating={player.tierRating} /> : null}
-            <span className="truncate">
+            <span className="whitespace-nowrap">
               {player.team} · {player.winRate}
               {tr("% qələbə")}
             </span>
@@ -1619,7 +1619,7 @@ export default function Home() {
             <div
               ref={panelRef}
               data-reveal
-              className={`${REVEAL.up} mt-8 grid gap-4 md:mt-10 lg:grid-cols-[1.1fr_1fr] lg:gap-6`}
+              className={`${REVEAL.up} mt-8 grid grid-cols-1 gap-4 md:mt-10 lg:grid-cols-[1.1fr_1fr] lg:gap-6`}
             >
               <EmptyPodium period={period} />
               <HowToScore signedIn={signedIn} />
@@ -1627,7 +1627,7 @@ export default function Home() {
           ) : (
             <div
               ref={panelRef}
-              className="mt-10 grid gap-6 md:mt-11 lg:grid-cols-[1fr_1.3fr] lg:items-start"
+              className="mt-10 grid grid-cols-1 gap-6 md:mt-11 lg:grid-cols-[1fr_1.3fr] lg:items-start"
             >
               <div className="flex flex-col gap-4">
                 {rows.slice(0, 3).map((player, rank) => (
@@ -1760,7 +1760,7 @@ export default function Home() {
             className={`${REVEAL.up} mt-10 md:mt-11`}
             style={{ transitionDelay: "150ms" }}
           >
-            <div className="grid bg-surface shadow-[0_40px_80px_-50px_var(--fg-shadow)] lg:grid-cols-[0.85fr_1.4fr]">
+            <div className="grid grid-cols-1 bg-surface shadow-[0_40px_80px_-50px_var(--fg-shadow)] lg:grid-cols-[0.85fr_1.4fr]">
               <aside className="relative flex flex-col overflow-hidden bg-accent p-7 text-white md:p-10 lg:pr-16 lg:[clip-path:polygon(0_0,100%_0,92%_100%,0_100%)]">
                 <span
                   aria-hidden="true"

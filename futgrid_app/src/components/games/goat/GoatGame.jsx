@@ -52,7 +52,7 @@ function Result({ result, size, photos, data, onAgain, onSettings }) {
 
   return (
     <div className="mx-auto max-w-5xl animate-[gtIn_0.5s_ease-out_both]">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center">
         <div className="relative mx-auto w-full max-w-sm">
           <span className="absolute -top-7 left-1/2 z-10 -translate-x-1/2 animate-[gtCrown_2.4s_ease-in-out_infinite]">
             <span className="grid h-14 w-14 place-items-center rounded-full bg-yellow text-on-yellow shadow-xl">
@@ -83,7 +83,7 @@ function Result({ result, size, photos, data, onAgain, onSettings }) {
           {semi.length > 0 && (
             <>
               <p className={`mt-6 ${FONT} text-xs font-black uppercase tracking-[0.2em] text-faint`}>{tr("Final və yarımfinal")}</p>
-              <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {[...final, ...semi].map((p) => (
                   <Chip key={p.id} player={p} photos={photos} data={data} tone={final.includes(p) ? "gold" : "default"} />
                 ))}
@@ -93,7 +93,7 @@ function Result({ result, size, photos, data, onAgain, onSettings }) {
           {quarter.length > 0 && (
             <>
               <p className={`mt-5 ${FONT} text-xs font-black uppercase tracking-[0.2em] text-faint`}>{tr("Çeyrək final")}</p>
-              <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {quarter.map((p) => (
                   <Chip key={p.id} player={p} photos={photos} data={data} />
                 ))}

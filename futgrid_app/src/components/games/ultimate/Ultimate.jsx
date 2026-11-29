@@ -60,7 +60,7 @@ export default function Ultimate() {
           accent={tr("parametrlər")}
           sub={tr("11 raund. Hər raundda KOMANDA və DÖVR barabanı fırlanır, o komandada o illərdə oynamış futbolçulardan birini heyətinə götürürsən. Reytinqlər gizlidir — yalnız sonda açılır. Əfsanəvi komandalar da düşür: 2005 Milan, 2002 Braziliya, 2009 Barselona...")}
         />
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label={tr("Sxem")}>
             <Segmented label={tr("Sxem")} options={FORMATION_OPTS} value={settings.formation} onChange={change("formation")} />
           </Field>

@@ -281,7 +281,7 @@ function Match({ duel, data }) {
       )}
 
       {phase === "play" && (
-        <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <section
             className={`rounded-2xl border bg-surface p-4 md:p-5 ${myTurn ? "border-accent/50" : "border-edge"}`}
           >

@@ -163,7 +163,7 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
       <style>{AUCTION_KEYFRAMES}</style>
       {state && !finished ? (
         <div className="space-y-4">
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {(duel.room?.players ?? []).map((player) => {
               const team = raw?.teams?.[player.id];
               return (
@@ -189,7 +189,7 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
             <MiniTeam side="B" name={names.B} state={state} />
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)_minmax(0,290px)]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,290px)_minmax(0,1fr)_minmax(0,290px)]">
             <div className="hidden lg:block">
               <TeamPanel data={data} side="A" name={names.A} state={state} />
             </div>

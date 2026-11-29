@@ -309,7 +309,7 @@ export default function PyramidGame({ data, difficulty, seconds }) {
   );
 
   return (
-    <div key={round} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
+    <div key={round} className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
       <div className="lg:col-start-2 lg:row-start-1">{panel}</div>
       <div className="flex flex-col-reverse gap-3 rounded-2xl border border-edge bg-surface/60 px-2 py-5 sm:px-4 md:py-7 lg:col-start-1 lg:row-start-1">
         {levels.map((lv, i) => (

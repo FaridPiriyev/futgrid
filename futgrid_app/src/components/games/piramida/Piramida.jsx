@@ -86,7 +86,7 @@ export default function Piramida() {
           accent={tr("parametrlər")}
           sub={tr("Piramida aşağıdan yuxarı qurulur: 5, 4, 3, 2, 1 futbolçu. Hər səviyyədə iki şərt var, məsələn Liverpool × İngiltərə. Vaxt bitməmiş hər iki şərtə uyğun futbolçuları yaz, səviyyəni tamamla və yuxarı qalx.")}
         />
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label={tr("Çətinlik")}>
             <Segmented label={tr("Çətinlik")} options={LEVELS} value={settings.difficulty} onChange={change("difficulty")} />
           </Field>

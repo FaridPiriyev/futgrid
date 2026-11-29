@@ -193,7 +193,7 @@ export default function X0XSolo({ data, settings, onSettings }) {
   if (!grid) return null;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:gap-6">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:gap-6">
       <div className="flex flex-col gap-3 lg:col-start-2 lg:row-start-1">
         <div className="grid grid-cols-3 gap-2">
           <Stat

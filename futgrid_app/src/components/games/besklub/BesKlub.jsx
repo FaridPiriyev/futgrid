@@ -79,7 +79,7 @@ export default function BesKlub() {
           accent={tr("parametrlər")}
           sub={tr("Ekrana 5 klub gəlir. Əvvəl futbolçunun oynadığı klubları seç (ən azı 2), sonra adını yaz. Seçdiyin klubların hamısında oynayıbsa, seçdiyin klub sayı qədər xal alırsan: 2 klub = 2 xal, 3 klub = 3 xal.")}
         />
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <Field label={tr("Çətinlik")}>
             <Segmented label={tr("Çətinlik")} options={LEVELS} value={settings.difficulty} onChange={change("difficulty")} />
           </Field>

@@ -186,7 +186,7 @@ function FormationEditor({ value, onChange }) {
   const ok = total === TEAM_SIZE;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_150px]">
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">
           {FORMATION_PRESETS.map((p) => {
@@ -287,7 +287,7 @@ export default function AuctionSettings({ mode, settings, onChange, onStart, onB
         sub={online ? tr("Hərracın qaydalarını sən seçirsən — dostun qoşulanda eyni parametrlərlə başlayacaqsınız.") : undefined}
       />
 
-      <ul className="mt-5 grid gap-2 rounded-xl bg-page p-4 sm:grid-cols-2">
+      <ul className="mt-5 grid grid-cols-1 gap-2 rounded-xl bg-page p-4 sm:grid-cols-2">
         {rules(formation, settings.mystery).map((r, i) => (
           <li key={i} className={`flex gap-2.5 ${FONT} text-sm text-ink-soft`}>
             <span
@@ -312,10 +312,10 @@ export default function AuctionSettings({ mode, settings, onChange, onStart, onB
         </Field>
       </div>
 
-      <div className="mt-6 grid gap-x-10 gap-y-6 lg:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 lg:grid-cols-2">
         {versus && (
           <Field label={tr("Oyunçuların adları")}>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <NameInput
                 side="A"
                 value={settings.names?.A ?? ""}

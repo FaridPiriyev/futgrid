@@ -281,7 +281,7 @@ function WaitingRoom({ code, game, onLeave, summary }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.025)_0_80px,transparent_80px_160px)]"
       />
-      <div className="relative grid items-center gap-6 md:grid-cols-[1fr_auto]">
+      <div className="relative grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto]">
         <div className="min-w-0">
           <p className={`inline-flex items-center gap-2 ${FONT} text-xs font-bold uppercase tracking-[0.18em] text-yellow`}>
             <span className="fg-blink h-2 w-2 rounded-full bg-yellow" />
@@ -324,7 +324,7 @@ function SetupStage({ duel, setup, picker }) {
     <div className="space-y-4">
       {setup({ create: (settings) => void duel.createRoom(settings), connected: duel.connected })}
       {picker}
-      <div className="mx-auto grid max-w-5xl items-center gap-4 rounded-2xl border border-edge bg-surface p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:p-6">
+      <div className="mx-auto grid grid-cols-1 max-w-5xl items-center gap-4 rounded-2xl border border-edge bg-surface p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:p-6">
         <div>
           <p className={`${FONT} text-xs font-bold uppercase tracking-[0.18em] text-yellow`}>{tr("Dostun otaq yaradıb?")}</p>
           <p className={`mt-1 ${FONT} text-sm text-muted`}>
@@ -428,7 +428,7 @@ export default function DuelLobby({ duel, children, finishedDetail = null, onBac
                   {duel.connected ? tr("Serverə qoşuldu") : tr("Serverə qoşulur...")}
                 </span>
               </div>
-              <div className="grid md:grid-cols-2">
+              <div className="grid grid-cols-1 md:grid-cols-2">
                 <div className="flex flex-col border-b border-line/8 p-5 sm:p-7 md:border-b-0 md:border-r">
                   <div className="flex items-center gap-3">
                     <span className="grid h-11 w-11 place-items-center rounded-xl bg-accent/15 text-accent">

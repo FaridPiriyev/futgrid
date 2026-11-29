@@ -174,7 +174,7 @@ function UserDetail({ request, id }) {
   if (error) return <p className="text-sm text-bad-hi">{error}</p>;
   if (!data) return <p className="text-sm text-muted">{tr("Yüklənir...")}</p>;
   return (
-    <div className={`grid gap-3 ${BODY} text-sm md:grid-cols-3`}>
+    <div className={`grid grid-cols-1 gap-3 ${BODY} text-sm md:grid-cols-3`}>
       <div>
         <p className={`${FONT} text-xs font-bold uppercase tracking-wide text-muted`}>{tr("Hesab")}</p>
         <p className="mt-1 text-ink">{data.user.email}</p>
@@ -575,7 +575,7 @@ export default function Admin() {
 
           {current && tab === "overview" ? (
             <>
-              <section className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <section className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {METRICS.filter(([key]) => typeof current[key] === "number").map(([key, label, tone]) => (
                   <div key={key} className={card}>
                     <p className={`${FONT} text-xs font-bold uppercase tracking-wide text-muted`}>{label()}</p>
@@ -1055,7 +1055,7 @@ export default function Admin() {
           ) : null}
 
           {current && tab === "goat" ? (
-            <section className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <section className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {rows.map((row) => (
                 <div key={row.id} className={`${card} ${BODY} text-sm text-ink`}>
                   {row.name} · {row.pos} · {row.code}
@@ -1072,7 +1072,7 @@ export default function Admin() {
                     <span className="font-bold text-ink">{row.action}</span> · {row.entity}
                     {row.entityId ? ` · ${row.entityId}` : ""} · {row.adminUsername ? `@${row.adminUsername}` : "—"} · {when(row.createdAt)}
                   </summary>
-                  <div className="mt-2 grid gap-2 md:grid-cols-2">
+                  <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
                     <pre className="max-h-60 overflow-auto rounded-lg bg-page-2 p-2 text-xs text-muted">
                       {tr("Əvvəl")}: {JSON.stringify(row.before, null, 2)}
                     </pre>
@@ -1095,7 +1095,7 @@ export default function Admin() {
 
           {current && tab === "media" ? (
             <section className="mt-4 space-y-2">
-              <div className={`${card} grid gap-2 sm:grid-cols-2`}>
+              <div className={`${card} grid grid-cols-1 gap-2 sm:grid-cols-2`}>
                 <select
                   className={inputClass}
                   value={mediaForm.entityType}
