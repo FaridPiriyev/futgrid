@@ -348,6 +348,140 @@ export const slugify = (s) => norm(s).replace(/ /g, "-");
 const num = (v) => (v === "" || v == null ? null : Number(v));
 
 const days = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+
+// Field order of a player record; setField puts a field the record lacks in its place.
+const PLAYER_FIELDS = [
+  "id", "name", "slug", "photo_url", "nationality_code", "position", "aka", "is_active",
+  "birth_date", "height_cm", "preferred_foot", "current_club_id", "current_club_name",
+  "retired_year", "club_history", "club_stints", "international", "coach_ids",
+  "market_value", "stats", "trophies", "data_as_of", "rating", "source",
+];
+const setField = (o, key, value) => {
+  if (key in o) return { ...o, [key]: value };
+  const rank = PLAYER_FIELDS.indexOf(key);
+  const out = {};
+  let done = false;
+  for (const [k, v] of Object.entries(o)) {
+    const r = PLAYER_FIELDS.indexOf(k);
+    if (!done && rank >= 0 && r > rank) {
+      out[key] = value;
+      done = true;
+    }
+    out[k] = v;
+  }
+  if (!done) out[key] = value;
+  return out;
+};
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// players.json is edited after a build: photos (photos-add, photos-dedupe, photos-prime),
+// market values (tm-sync) and other names (apply-legends). None of that is in data-raw, so a
+// rebuild keeps it for players that were already there.
+async function keepInPlaceEdits({ players, previous, idsBefore, ids, publicDir }) {
+  const prev = new Map(previous.map((p) => [p.id, p]));
+  const fileOk = async (url) =>
+    !url?.startsWith("/") || (await exists(path.join(publicDir, url)));
+  const stats = { photos: 0, values: 0, names: 0, slugs: 0 };
+  for (let i = 0; i < players.length; i++) {
+    let p = players[i];
+    const o = prev.get(p.id);
+    if (!o) {
+      if (p.photo_url && !(await fileOk(p.photo_url))) {
+        p = { ...p };
+        delete p.photo_url;
+      }
+      players[i] = p;
+      continue;
+    }
+    if (o.photo_url !== p.photo_url) {
+      if (o.photo_url) p = setField(p, "photo_url", o.photo_url);
+      else {
+        p = { ...p };
+        delete p.photo_url;
+      }
+      stats.photos++;
+    }
+    const ov = o.market_value,
+      nv = p.market_value;
+    if (ov && !sameJson(ov, nv) && (!nv || (ov.updated_at ?? "") >= (nv.updated_at ?? ""))) {
+      p = setField(p, "market_value", ov);
+      stats.values++;
+    }
+    if (o.aka && !sameJson(o.aka, p.aka)) {
+      p = setField(p, "aka", o.aka);
+      stats.names++;
+    }
+    if (o.slug !== p.slug) {
+      p = { ...p, slug: o.slug };
+      stats.slugs++;
+    }
+    players[i] = p;
+  }
+  // A squad duplicate merged into its Transfermarkt record lends it its photo.
+  const keysOf = new Map();
+  for (const [k, v] of Object.entries(idsBefore)) {
+    if (!keysOf.has(v)) keysOf.set(v, []);
+    keysOf.get(v).push(k);
+  }
+  const at = new Map(players.map((p, i) => [p.id, i]));
+  for (const o of previous) {
+    if (at.has(o.id) || !o.photo_url) continue;
+    const to = (keysOf.get(o.id) ?? []).map((k) => ids[k]).find((id) => at.has(id));
+    const i = at.get(to);
+    if (i === undefined || players[i].photo_url) continue;
+    players[i] = setField(players[i], "photo_url", o.photo_url);
+    stats.photos++;
+  }
+  // Slugs are URLs and photo names: players that were there keep theirs, new ones step aside.
+  const taken = new Map();
+  for (const p of players) if (prev.has(p.id)) taken.set(p.slug, p.id);
+  for (let i = 0; i < players.length; i++) {
+    const p = players[i];
+    if (prev.has(p.id)) continue;
+    if (taken.has(p.slug) && taken.get(p.slug) !== p.id) {
+      const base = p.slug.replace(/-\d{4}$/, "");
+      let slug = p.birth_date ? `${base}-${p.birth_date.slice(0, 4)}` : `${base}-${p.id}`;
+      if (taken.has(slug)) slug = `${base}-${p.id}`;
+      players[i] = { ...p, slug };
+    }
+    taken.set(players[i].slug, players[i].id);
+  }
+  return stats;
+}
+// Wikidata spells of national, youth and Olympic teams. They are not clubs: treating
+// "Spain national team 2006–2018" as Iniesta's club hid Barcelona (and its trophies), and it
+// showed "Brazil men's national football team" as Rodrygo's current club.
+export const NAT_TEAM = /national|under-\d|\bU-?\d{2}\b|olympic|amateur/i;
+// Wikidata often only knows the year ("1998-01-01" = some time in 1998). Transfers happen in
+// summer, so a year-only start counts from July and a year-only end until June.
+const yearStart = (d) => (d?.endsWith("-01-01") ? `${d.slice(0, 4)}-07-01` : d);
+const yearEnd = (d) => (d?.endsWith("-01-01") ? `${d.slice(0, 4)}-06-30` : d);
+const isDate = (d) =>
+  typeof d === "string" &&
+  /^(1[89]|20)\d\d-\d\d-\d\d$/.test(d) &&
+  !Number.isNaN(Date.parse(d));
+// Transfermarkt sometimes files a player under the opponent in one game (Saka "for Vorskla"
+// in 2018), which linked him to the opponent's coach. One or two games for a club against
+// the club he played five or more games for means the label is wrong.
+const realClub = (counts, pid, club, g) => {
+  const opp = club === g?.h ? g.a : club === g?.a ? g.h : null;
+  if (
+    opp &&
+    (counts.get(`${pid}|${club}`) ?? 0) <= 2 &&
+    (counts.get(`${pid}|${opp}`) ?? 0) >= 5
+  )
+    return opp;
+  return club;
+};
+const countRows = async (file, used, clubOf) => {
+  const counts = new Map();
+  await eachRow(file, (r) => {
+    if (!used.has(r.player_id)) return;
+    const k = `${r.player_id}|${clubOf(r)}`;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  });
+  return counts;
+};
 const endDate = (spec = "05-30", S) => {
   const y = Number(S.slice(0, 4));
   if (spec.startsWith("cal:")) return `${S}-${spec.slice(4)}`;
@@ -370,6 +504,8 @@ async function computeTrophies({
   log,
   careerEnd = new Map(),
   careerClubOn = () => undefined,
+  nationalSquads = {},
+  natOf = () => null,
 }) {
   const none = {
     trophiesOf: () => [],
@@ -401,6 +537,45 @@ async function computeTrophies({
     if (!natIdsOf.has(c)) natIdsOf.set(c, []);
     natIdsOf.get(c).push(r.national_team_id);
   });
+  // Winning national squads (national-squads.json, from Wikipedia): Transfermarkt has no
+  // lineups for World Cups, Euros or Copas before 2026, so Iniesta had no 2010 World Cup.
+  // Squad players are found by nationality (or national team) and date of birth.
+  const natTeamCode = new Map();
+  for (const [code, list] of natIdsOf)
+    for (const id of list) natTeamCode.set(id, code);
+  const natWon = new Map();
+  {
+    const byKey = new Map();
+    for (const pid of used) {
+      const p = tmPlayers.get(pid);
+      const dob = p?.date_of_birth?.slice(0, 10);
+      if (!dob) continue;
+      const codes = new Set(
+        [natOf(p), natTeamCode.get(p.current_national_team_id)].filter(Boolean),
+      );
+      for (const code of codes) {
+        const k = `${dob}|${code}`;
+        if (!byKey.has(k)) byKey.set(k, []);
+        byKey.get(k).push(p);
+      }
+    }
+    for (const [tid, seasons] of Object.entries(nationalSquads)) {
+      if (tid.startsWith("_")) continue;
+      for (const [S, info] of Object.entries(seasons))
+        for (const [name, dob] of info.squad ?? []) {
+          let cands = byKey.get(`${dob}|${info.team}`) ?? [];
+          if (cands.length > 1) {
+            const last = norm(name).split(" ").at(-1);
+            const narrowed = cands.filter((p) => norm(p.name).includes(last));
+            if (narrowed.length) cands = narrowed;
+          }
+          if (cands.length !== 1) continue;
+          const id = cands[0].player_id;
+          if (!natWon.has(id)) natWon.set(id, new Set());
+          natWon.get(id).add(`${tid}|${S}`);
+        }
+    }
+  }
   const tmIdsOf = new Map();
   for (const [tmId, our] of tmToOur) {
     if (!tmIdsOf.has(our)) tmIdsOf.set(our, []);
@@ -417,15 +592,23 @@ async function computeTrophies({
       if (!clubLast.has(k) || g.d > clubLast.get(k)) clubLast.set(k, g.d);
     }
   }
+  const lineupCount = await countRows(
+    tm("game_lineups.csv.gz"),
+    used,
+    (r) => r.club_id,
+  );
   const hasData = new Set(),
     playerLast = new Map();
   await eachRow(tm("game_lineups.csv.gz"), (r) => {
     const g = games.get(r.game_id);
     if (!g || !compOf.has(g.c)) return;
     const per = periodOf(g);
-    hasData.add(`${r.club_id}|${g.c}|${per}`);
+    const club = used.has(r.player_id)
+      ? realClub(lineupCount, r.player_id, r.club_id, g)
+      : r.club_id;
+    hasData.add(`${club}|${g.c}|${per}`);
     if (!used.has(r.player_id)) return;
-    const k = `${r.player_id}|${r.club_id}|${g.c}|${per}`;
+    const k = `${r.player_id}|${club}|${g.c}|${per}`;
     if (!playerLast.has(k) || g.d > playerLast.get(k)) playerLast.set(k, g.d);
   });
   log("oyun heyətləri oxundu");
@@ -459,6 +642,7 @@ async function computeTrophies({
     const out = [];
     for (const [tid, t] of Object.entries(W)) {
       let n = 0;
+      const won = [];
       for (const [S, v] of Object.entries(t.seasons)) {
         if (t.type === "individual") {
           if (
@@ -466,15 +650,22 @@ async function computeTrophies({
               ([nm, by]) =>
                 norm(nm) === pname && Number(dob.slice(0, 4)) === by,
             )
-          )
+          ) {
             n++;
+            won.push(S);
+          }
           continue;
         }
         if (t.type === "national") {
-          const ok = (natIdsOf.get(v) ?? []).some((id) =>
-            t.resolved.some((c) => playerLast.has(`${pid}|${id}|${c}|${S}`)),
-          );
-          if (ok) n++;
+          const ok =
+            natWon.get(pid)?.has(`${tid}|${S}`) ||
+            (natIdsOf.get(v) ?? []).some((id) =>
+              t.resolved.some((c) => playerLast.has(`${pid}|${id}|${c}|${S}`)),
+            );
+          if (ok) {
+            n++;
+            won.push(S);
+          }
           continue;
         }
         const slug = typeof v === "string" ? v : v.club;
@@ -495,18 +686,33 @@ async function computeTrophies({
             }),
           );
         } else {
-          const date = (typeof v === "object" && v.date) || endDate(t.end, S);
+          const exact = typeof v === "object" && v.date;
+          const date = exact || endDate(t.end, S);
+          // Before Transfermarkt's lineups (2012) only the club is known, and Wikidata often
+          // counts academy years as the club's: 17-year-olds (Busquets in 2006) get titles
+          // they never played for, so these seasons need 18. Real exceptions (Messi
+          // 2004-05) are in player-fixes.json.
+          // Without an exact date the season end is a guess ("05-30"); moves are often
+          // announced in the last days of May (Piqué joined Barcelona on 27 May 2008), so
+          // check two weeks earlier.
+          const on = exact
+            ? date
+            : new Date(Date.parse(date) - 14 * 864e5).toISOString().slice(0, 10);
           const end = careerEnd.get(pid);
           ok =
             date <= today &&
             (!end || date <= end) &&
             dob &&
-            ageOn(dob, date) >= 17 &&
-            clubOn(pid, date) === our;
+            ageOn(dob, date) >= 18 &&
+            clubOn(pid, on) === our;
         }
-        if (ok) n++;
+        if (ok) {
+          n++;
+          won.push(S);
+        }
       }
-      if (n) out.push([tid, n]);
+      // Third element (the seasons) is ignored by new Map(); TROPHY_DEBUG prints it.
+      if (n) out.push([tid, n, won]);
     }
     cache.set(pid, out);
     return out;
@@ -668,6 +874,7 @@ export async function build({
   tmDir = "data-raw/transfermarkt",
   manualPath = "src/data/players-manual.json",
   winnersPath = "src/data/trophy-winners.json",
+  nationalSquadsPath = "src/data/national-squads.json",
   coachesManualPath = "src/data/coaches-manual.json",
   outPath = "public/data/players.json",
   coachesPath = "public/data/coaches.json",
@@ -967,32 +1174,70 @@ export async function build({
     if (careerCache.has(pid)) return careerCache.get(pid);
     const out = (careers[pid]?.s ?? []).map(
       ([clubTm, , label, from, to, cc]) => {
-        const id =
-          (clubTm && tmToOur.get(String(clubTm))) ||
-          labelCountryMatch(label, cc) ||
-          (label && !isReserveLabel(label) && byLabel.get(labelKey(label))) ||
-          null;
-        if (!id && label)
+        const nat = Boolean(label && NAT_TEAM.test(label));
+        const id = nat
+          ? null
+          : (clubTm && tmToOur.get(String(clubTm))) ||
+            labelCountryMatch(label, cc) ||
+            (label && !isReserveLabel(label) && byLabel.get(labelKey(label))) ||
+            null;
+        if (!id && label && !nat)
           wdUnmapped.set(label, (wdUnmapped.get(label) ?? 0) + 1);
-        return { id, label, from, to };
+        // "Unknown value" ends arrive as "http://www.wikidata.org/.well-known/genid/…".
+        const ended = Boolean(to) && !isDate(to);
+        return {
+          id,
+          label,
+          from: isDate(from) ? from : null,
+          to: isDate(to) ? to : null,
+          nat,
+          ended,
+        };
       },
     );
+    // A spell that ended on an unknown date ends when the next one starts.
+    const starts = out
+      .filter((s) => s.from && !s.nat)
+      .map((s) => s.from)
+      .sort();
+    for (const s of out) {
+      if (!s.ended) continue;
+      s.to = starts.find((d) => s.from && d > s.from) ?? s.from;
+      if (!s.to) s.from = null;
+    }
     careerCache.set(pid, out);
     return out;
   };
   const currentOf = (pid) =>
     careerOf(pid)
-      .filter((s) => s.from && !s.to)
-      .sort((a, b) => a.from.localeCompare(b.from))
+      .filter((s) => s.from && !s.to && !s.nat)
+      .sort((a, b) => a.from.localeCompare(b.from) || !!a.id - !!b.id)
       .at(-1) ?? null;
+  // Club on a date by Wikidata: the latest club spell covering it. National, youth and
+  // reserve teams run alongside the club spell (Spain 2006–2018 hid Iniesta's Barcelona and
+  // its trophies), so they are skipped; a loan to a club we don't have still counts.
   const careerClubOn = (pid, date) => {
     const list = careerOf(pid).filter((s) => s.from);
     if (!list.length) return undefined;
     const d = date.slice(0, 10);
     const here = list
-      .filter((s) => s.from <= d && (!s.to || d <= s.to))
-      .sort((a, b) => a.from.localeCompare(b.from));
+      .filter(
+        (s) =>
+          !s.nat &&
+          !(s.label && !s.id && isReserveLabel(s.label)) &&
+          yearStart(s.from) <= d &&
+          (!s.to || d <= yearEnd(s.to)),
+      )
+      .sort((a, b) => a.from.localeCompare(b.from) || !!a.id - !!b.id);
     return here.at(-1)?.id ?? null;
+  };
+  // Every club spell is over and the last one ended months before the data date: retired
+  // (Busquets, Varane, Jordi Alba) even though Transfermarkt still lists their last club.
+  const careerOverBy = (pid, date) => {
+    const list = careerOf(pid).filter((s) => !s.nat && (s.from || s.to));
+    if (!list.length || list.some((s) => !s.to)) return false;
+    const last = list.map((s) => s.to).sort().at(-1);
+    return last <= date;
   };
   const careerCount = Object.values(careers).filter((c) => c.s?.length).length;
   log(
@@ -1058,7 +1303,20 @@ export async function build({
       !ap.age ||
       !p.date_of_birth ||
       Math.abs(ageOn(p.date_of_birth, day) - ap.age) <= 1;
-    const sameClub = (p) => tmToOur.get(p.current_club_id) === clubId;
+    // Transfermarkt's snapshot is older than the squads, so a summer transfer (Enzo Fernández
+    // to Manchester City) is only in Wikidata. Read it raw: careerOf caches with the club map
+    // as it is now, before the squad vote below adds clubs.
+    const movedHere = (p) =>
+      (careers[p.player_id]?.s ?? []).some(
+        ([clubTm, , label, from, to]) =>
+          clubTm &&
+          isDate(from) &&
+          !to &&
+          !NAT_TEAM.test(label ?? "") &&
+          tmToOur.get(String(clubTm)) === clubId,
+      );
+    const sameClub = (p) =>
+      tmToOur.get(p.current_club_id) === clubId || movedHere(p);
     const pick = (list) => {
       list = list.filter(ageOk);
       if (list.length === 1) return list[0];
@@ -1096,9 +1354,16 @@ export async function build({
     }
   const twice = [],
     claims = new Map();
+  const listed = new Set();
   for (const sq of squads) {
     const day = sq.fetched_at || today;
     for (const ap of sq.players ?? []) {
+      // The API sometimes lists a player twice in one squad (Bolívar's Sagredo): the second
+      // copy took a fresh id on every build.
+      if (ap.id != null && newest.get(ap.id) === sq) {
+        if (listed.has(ap.id)) continue;
+        listed.add(ap.id);
+      }
       if (ap.id != null && newest.get(ap.id) !== sq) {
         twice.push(
           `${ap.name}: ${clubById.get(sq.club_id)?.name} -> ${clubById.get(newest.get(ap.id).club_id)?.name}`,
@@ -1296,11 +1561,52 @@ export async function build({
   }
   log(`${retiredCount} karyerasını bitirmiş tanınmış oyunçu əlavə olundu`);
 
+  // Moved after the Transfermarkt snapshot (Wikidata knows the new club) and listed in that
+  // club's squad under another name: "Pote" is Pedro Gonçalves, "Sávio" is Savinho. One
+  // unmatched squad player of the same age, and only one such mover for him, is a match.
+  let lateCount = 0;
+  {
+    const entriesOf = new Map();
+    for (const p of tmPlayers.values()) {
+      if (used.has(p.player_id) || !active(p) || !p.date_of_birth) continue;
+      const cur = currentOf(p.player_id);
+      if (!cur?.id || !apiClubs.has(cur.id) || !(cur.from > dataDate)) continue;
+      const free = entries.filter(
+        (e) =>
+          !e.tm &&
+          e.clubId === cur.id &&
+          e.ap.age &&
+          (e.day || "") >= cur.from &&
+          Math.abs(ageOn(p.date_of_birth, e.day) - e.ap.age) <= 1,
+      );
+      if (free.length !== 1) continue;
+      entriesOf.set(free[0], [...(entriesOf.get(free[0]) ?? []), p]);
+    }
+    for (const [e, list] of entriesOf) {
+      if (list.length !== 1) continue;
+      e.tm = list[0];
+      used.add(list[0].player_id);
+      lateCount++;
+    }
+    if (lateCount) {
+      const still = unmatched.filter(
+        (u) => !entries.some((e) => e.tm && e.ap.id === u.api_id),
+      );
+      unmatched.length = 0;
+      unmatched.push(...still);
+    }
+  }
+  log(`${lateCount} oyunçu iyundan sonrakı transferinə görə heyətdə başqa adla tapıldı`);
+
   const STAR_MIN_VALUE = 10_000_000,
     STAR_MIN_CAPS = 40;
   let starCount = 0,
     starOutside = 0,
-    leftCount = 0;
+    leftCount = 0,
+    endedCount = 0;
+  const retiredBefore = new Date(Date.parse(dataDate || today) - 150 * 864e5)
+    .toISOString()
+    .slice(0, 10);
   for (const p of tmPlayers.values()) {
     if (used.has(p.player_id) || !active(p)) continue;
     const notable =
@@ -1309,16 +1615,24 @@ export async function build({
     const left = apiClubs.has(tmToOur.get(p.current_club_id));
     if (!(notable || left) || !playedForUs(p)) continue;
     if (!notable) leftCount++;
+    used.add(p.player_id);
+    if (
+      Number(p.last_season) < maxSeason &&
+      careerOverBy(p.player_id, retiredBefore)
+    ) {
+      entries.push({ ap: { name: p.name }, tm: p, clubId: null, retired: true, ended: true });
+      endedCount++;
+      continue;
+    }
     const cur = currentOf(p.player_id);
     const clubId = cur?.id && !apiClubs.has(cur.id) ? cur.id : null;
     const clubLabel = !cur?.id && cur?.label ? cur.label : null;
-    used.add(p.player_id);
     entries.push({ ap: { name: p.name }, tm: p, clubId, clubLabel });
     starCount++;
     if (!clubId) starOutside++;
   }
   log(
-    `${starCount} aktiv oyunçu heyətlərdən kənarda tapılıb əlavə olundu (${leftCount} nəfər iyundan sonra klubumuzun heyətindən çıxıb, ${starOutside} nəfərin hazırkı klubu siyahımızda deyil)`,
+    `${starCount} aktiv oyunçu heyətlərdən kənarda tapılıb əlavə olundu (${leftCount} nəfər iyundan sonra klubumuzun heyətindən çıxıb, ${starOutside} nəfərin hazırkı klubu siyahımızda deyil, ${endedCount} nəfər Wikidata-ya görə karyerasını bitirib)`,
   );
   const careerEnd = new Map();
   for (const e of entries) {
@@ -1356,12 +1670,16 @@ export async function build({
   const career = new Map(),
     season = new Map(),
     playedUnder = new Map();
+  const appCount = await countRows(
+    tm("appearances.csv.gz"),
+    used,
+    (r) => r.player_club_id,
+  );
   await eachRow(tm("appearances.csv.gz"), (r) => {
     if (!used.has(r.player_id)) return;
     const g = games.get(r.game_id);
-    const coach =
-      g &&
-      (r.player_club_id === g.h ? g.hm : r.player_club_id === g.a ? g.am : "");
+    const club = realClub(appCount, r.player_id, r.player_club_id, g);
+    const coach = g && (club === g.h ? g.hm : club === g.a ? g.am : "");
     if (coach) {
       let m = playedUnder.get(r.player_id);
       if (!m) playedUnder.set(r.player_id, (m = new Map()));
@@ -1406,6 +1724,10 @@ export async function build({
     log,
     careerEnd,
     careerClubOn,
+    nationalSquads: (await exists(nationalSquadsPath))
+      ? await readJson(nationalSquadsPath, {})
+      : {},
+    natOf: (p) => countryCode(p.country_of_citizenship),
   });
 
   const imageMap = async (kind) =>
@@ -1433,6 +1755,7 @@ export async function build({
   }
 
   const ids = (await exists(idsPath)) ? await readJson(idsPath, {}) : {};
+  const idsBefore = { ...ids };
   let nextId = Math.max(0, ...Object.values(ids)) + 1;
   const reserved = new Set();
   for (const e of entries) {
@@ -1462,7 +1785,9 @@ export async function build({
   const players = [],
     photos = {},
     slugs = new Set();
-  for (const { ap, tm: p, clubId, clubLabel, retired } of entries) {
+  // TROPHY_DEBUG=1 writes the seasons behind every count to data-raw/trophy-seasons.json.
+  const trophyDebug = process.env.TROPHY_DEBUG ? {} : null;
+  for (const { ap, tm: p, clubId, clubLabel, retired, ended } of entries) {
     const name = p?.name || ap.name;
     let slug = slugify(name);
     if (slugs.has(slug))
@@ -1497,7 +1822,8 @@ export async function build({
         0,
         ...wd.filter((s) => s.to).map((s) => Number(s.to.slice(0, 4))),
       );
-      const year = Math.max(tmYear ?? 0, wdYear);
+      // Retired by Wikidata: the last club spell's end year is the better guess.
+      const year = ended && wdYear ? wdYear : Math.max(tmYear ?? 0, wdYear);
       if (year) o.retired_year = year;
     }
 
@@ -1555,13 +1881,30 @@ export async function build({
     if (tr.length) open(tmToOur.get(tr[0].from_club_id), null);
     for (const t of tr)
       open(tmToOur.get(t.to_club_id) ?? 0, t.transfer_date.slice(0, 10));
-    if (clubId && (stints.at(-1)?.club_id !== clubId || stints.at(-1)?.to))
-      open(clubId, today.slice(0, 10));
+    if (clubId && (stints.at(-1)?.club_id !== clubId || stints.at(-1)?.to)) {
+      // A move after the Transfermarkt snapshot: Wikidata usually knows the date.
+      const after = stints.at(-1)?.from ?? "";
+      const moved = wd
+        .filter((s) => s.id === clubId && !s.to && s.from > after && s.from <= today)
+        .map((s) => s.from)
+        .sort()
+        .at(-1);
+      open(clubId, moved ?? today.slice(0, 10));
+    }
     if (!clubId && stints.at(-1) && !stints.at(-1).to) {
-      const end =
+      const last = stints.at(-1);
+      const wdEnd = wd
+        .filter((s) => s.id === last.club_id && s.to && (!last.from || s.to >= last.from))
+        .map((s) => s.to)
+        .sort()
+        .at(-1);
+      let end =
+        wdEnd ||
         lastVal.get(p?.player_id)?.slice(0, 10) ||
         (o.retired_year ? `${o.retired_year}-06-30` : null);
-      if (end) stints.at(-1).to = end;
+      // The last valuation can predate the move (Rakitić to Hajduk): never end before the start.
+      if (end && last.from && end < last.from) end = last.from;
+      if (end) last.to = end;
     }
     const tmStintClubs = new Set(stints.map((s) => s.club_id));
     for (const s of wd) {
@@ -1571,6 +1914,7 @@ export async function build({
       if (s.to) x.to = s.to;
       stints.push(x);
     }
+    for (const s of stints) if (s.from && s.to && s.to < s.from) s.to = s.from;
     stints.sort((a, b) => (a.from ?? "").localeCompare(b.from ?? ""));
     if (stints.length) o.club_stints = stints;
 
@@ -1606,6 +1950,10 @@ export async function build({
         };
     }
     const tro = new Map(p ? trophiesOf(p.player_id) : []);
+    if (trophyDebug && p)
+      trophyDebug[o.id] = Object.fromEntries(
+        trophiesOf(p.player_id).map(([t, , won]) => [t, won]),
+      );
     for (const t of manual.get(norm(name))?.trophies ?? [])
       tro.set(t.id, Math.max(tro.get(t.id) ?? 0, t.count));
     if (tro.size) o.trophies = [...tro].map(([id, count]) => ({ id, count }));
@@ -1689,6 +2037,42 @@ export async function build({
       `Legendlər: ${legendNew} yeni, ${legendMerged} Transfermarkt-dakı oyunçu ilə birləşdi`,
     );
 
+  // Legends without a Transfermarkt match get their national titles from the same squads.
+  const nationalSquads = (await exists(nationalSquadsPath))
+    ? await readJson(nationalSquadsPath, {})
+    : {};
+  const byDobNat = new Map();
+  for (const x of players) {
+    if (!x.birth_date || !x.nationality_code) continue;
+    const k = `${x.birth_date.slice(0, 10)}|${x.nationality_code}`;
+    if (!byDobNat.has(k)) byDobNat.set(k, []);
+    byDobNat.get(k).push(x);
+  }
+  const legendWins = new Map();
+  for (const [tid, seasons] of Object.entries(nationalSquads)) {
+    if (tid.startsWith("_")) continue;
+    for (const info of Object.values(seasons))
+      for (const [name, dob] of info.squad ?? []) {
+        let cands = byDobNat.get(`${dob}|${info.team}`) ?? [];
+        if (cands.length > 1) {
+          const last = norm(name).split(" ").at(-1);
+          const narrowed = cands.filter((x) => norm(x.name).includes(last));
+          if (narrowed.length) cands = narrowed;
+        }
+        if (cands.length !== 1 || cands[0].source !== "manual") continue;
+        const m = legendWins.get(cands[0]) ?? new Map();
+        m.set(tid, (m.get(tid) ?? 0) + 1);
+        legendWins.set(cands[0], m);
+      }
+  }
+  for (const [x, m] of legendWins) {
+    const tro = new Map((x.trophies ?? []).map((t) => [t.id, t.count]));
+    for (const [tid, n] of m) tro.set(tid, Math.max(tro.get(tid) ?? 0, n));
+    x.trophies = [...tro].map(([id, count]) => ({ id, count }));
+  }
+  if (legendWins.size)
+    log(`${legendWins.size} legendə milli komanda kuboku heyətlərdən əlavə olundu`);
+
   const squadSize = new Map();
   for (const x of players)
     squadSize.set(
@@ -1697,11 +2081,28 @@ export async function build({
     );
   const thin = clubs.filter((c) => (squadSize.get(c.id) ?? 0) < 15);
 
+  // Before the hand-made fixes, which are keyed by the published slugs.
+  if (await exists(outPath)) {
+    const r = await keepInPlaceEdits({
+      players,
+      previous: await readJson(outPath, []),
+      idsBefore,
+      ids,
+      publicDir: path.dirname(path.dirname(outPath)),
+    });
+    log(
+      `Əvvəlki players.json-dan saxlanıldı: ${r.photos} şəkil, ${r.values} bazar dəyəri, ${r.names} ad, ${r.slugs} slug`,
+    );
+  }
+
   // Hand-made spell fixes and duplicate merges (see apply-player-fixes.mjs).
   const fixesPath = "../packages/game-core/data/player-fixes.json";
   if (await exists(fixesPath)) {
     const r = applyPlayerFixes({ players, clubs, fixes: await readJson(fixesPath) });
-    log(`Əl ilə düzəlişlər: +${r.added} klub dövrü, ${r.merged} dublikat`);
+    log(
+      `Əl ilə düzəlişlər: +${r.added} klub dövrü, ${r.merged} dublikat, ${r.trophies} kubok` +
+        (r.unknown.length ? ` · tapılmadı: ${r.unknown.join(", ")}` : ""),
+    );
   }
 
   // Pre-2012 head-coach spells the match data doesn't cover (see apply-coach-history.mjs).
@@ -1716,7 +2117,18 @@ export async function build({
     log(`Əl ilə reytinq: ${r.set} oyunçu`);
   }
 
+  // Coach names and photos fixed by hand in coaches.json.
+  if (await exists(coachesPath)) {
+    const before = new Map((await readJson(coachesPath, [])).map((c) => [c.id, c]));
+    for (const c of coaches) {
+      const o = before.get(c.id);
+      if (o?.name) c.name = o.name;
+      if (o?.photo_url) c.photo_url = o.photo_url;
+    }
+  }
   await writeJson(outPath, players);
+  if (trophyDebug)
+    await writeJson(path.join(path.dirname(reportPath), "trophy-seasons.json"), trophyDebug);
   await writeJson(idsPath, ids);
   await writeJson(coachesPath, coaches);
   await writeJson(photosPath, photos);

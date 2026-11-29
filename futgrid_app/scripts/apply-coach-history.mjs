@@ -91,19 +91,27 @@ export function applyCoachHistory({ players, coaches, clubs, history }) {
 
   // Open spells that clearly ended: the coach started somewhere later, or another coach took
   // over the same club later (ignoring 1–2 match caretakers).
+  // National-team spells have no club_id: key them by country, or every national coach
+  // "takes over" from every other one (Ancelotti's Brazil spell ended the next day).
+  const teamOf = (s) =>
+    s.club_id != null ? `club:${s.club_id}` : s.country_code ? `country:${s.country_code}` : null;
   const laterAtClub = new Map();
   for (const c of coaches)
     for (const s of c.stints ?? []) {
-      if (!s.from || (s.source !== "manual" && (s.games ?? 0) < 3)) continue;
-      if (!laterAtClub.has(s.club_id)) laterAtClub.set(s.club_id, []);
-      laterAtClub.get(s.club_id).push({ coachId: c.id, from: s.from });
+      const team = teamOf(s);
+      if (!team || !s.from || (s.source !== "manual" && (s.games ?? 0) < 3)) continue;
+      if (!laterAtClub.has(team)) laterAtClub.set(team, []);
+      laterAtClub.get(team).push({ coachId: c.id, from: s.from });
     }
   for (const c of coaches) {
     for (const s of c.stints ?? []) {
       if (s.to || !s.from) continue;
+      // A national team job runs alongside club work only rarely, but a club job does not end
+      // because the coach also took a national team (or the other way round).
+      const sameKind = (o) => (o.club_id != null) === (s.club_id != null);
       const ends = [
-        ...(c.stints ?? []).filter((o) => o !== s && o.from > s.from).map((o) => o.from),
-        ...(laterAtClub.get(s.club_id) ?? []).filter((o) => o.coachId !== c.id && o.from > s.from).map((o) => o.from),
+        ...(c.stints ?? []).filter((o) => o !== s && o.from > s.from && sameKind(o)).map((o) => o.from),
+        ...(laterAtClub.get(teamOf(s)) ?? []).filter((o) => o.coachId !== c.id && o.from > s.from).map((o) => o.from),
       ];
       if (ends.length) {
         s.to = ends.sort()[0];
@@ -111,9 +119,13 @@ export function applyCoachHistory({ players, coaches, clubs, history }) {
       }
     }
     c.stints?.sort((a, b) => (a.from ?? "").localeCompare(b.from ?? ""));
-    const open = (c.stints ?? []).filter((s) => !s.to && s.from).at(-1);
-    if (open) c.current_club_id = open.club_id;
+    const open = (c.stints ?? []).filter((s) => !s.to && s.from);
+    const club = open.filter((s) => s.club_id != null).at(-1);
+    const country = open.filter((s) => s.country_code).at(-1);
+    if (club) c.current_club_id = club.club_id;
     else delete c.current_club_id;
+    if (country) c.current_country_code = country.country_code;
+    else delete c.current_country_code;
   }
 
   const spellsByClub = new Map();

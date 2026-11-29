@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-made corrections the sources get wrong. stints: missing club spells [club name exactly as in clubs.json, from, to]. merge: duplicate slug -> slug to keep. Apply with: node scripts/apply-player-fixes.mjs (from futgrid_app/); build-players.mjs applies it too. Azerbaijani spells recovered from Transfermarkt transfers whose club names were not mapped (2026-11-29).",
+  "_note": "Hand-made corrections the sources get wrong. stints: missing club spells [club name exactly as in clubs.json, from, to]. merge: duplicate slug -> slug to keep. trophies: exact counts where the computation is wrong (Messi 2004-05 was still filed under Barcelona B, Balotelli won Serie A at 17). Apply with: node scripts/apply-player-fixes.mjs (from futgrid_app/); build-players.mjs applies it too. Azerbaijani spells recovered from Transfermarkt transfers whose club names were not mapped (2026-11-29).",
   "stints": {
     "elvin-cafarquliyev": [["Sumqayıt FK", "2019-07-02", "2020-06-29"]],
     "anatoliy-nuriyev": [["Sumqayıt FK", "2022-04-15", "2022-06-30"]],
@@ -34,5 +34,9 @@
     "abbas-huseynov": [["Inter Baku PIK", "2015-01-01", "2017-07-01"]],
     "badavi-huseynov": [["Sumqayıt FK", "2011-07-01", "2012-08-31"]]
   },
-  "merge": {"e-ceferquliyev": "elvin-cafarquliyev"}
+  "merge": {"e-ceferquliyev": "elvin-cafarquliyev"},
+  "trophies": {
+    "lionel-messi": {"la_liga": 10},
+    "mario-balotelli": {"serie_a": 3}
+  }
 }

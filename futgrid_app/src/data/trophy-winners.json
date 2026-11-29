@@ -1,6 +1,6 @@
 {
  "version": 1,
- "note": "Qaliblər 2005-06 mövsümündən. Klub dəyərləri clubs.json slug-larıdır, millilər ISO kodlarıdır.",
+ "note": "Qaliblər 1995-96 mövsümündən (ÇL və 5 böyük liqa), qalanları 2005-06-dan. Klub dəyərləri clubs.json slug-larıdır, millilər ISO kodlarıdır. Milli komanda turnirlərinin qalib heyətləri: national-squads.json.",
  "trophies": {
   "ucl": {
    "type": "club",
@@ -13,6 +13,16 @@
    ],
    "end": "05-30",
    "seasons": {
+    "1995-96": "juventus",
+    "1996-97": "borussia-dortmund",
+    "1997-98": "real-madrid",
+    "1998-99": "manchester-united",
+    "1999-00": "real-madrid",
+    "2000-01": "bayern-munich",
+    "2001-02": "real-madrid",
+    "2002-03": "ac-milan",
+    "2003-04": "fc-porto",
+    "2004-05": "liverpool",
     "2005-06": "fc-barcelona",
     "2006-07": "ac-milan",
     "2007-08": "manchester-united",
@@ -199,6 +209,16 @@
    "tm_codes": [],
    "end": "05-30",
    "seasons": {
+    "1995-96": "manchester-united",
+    "1996-97": "manchester-united",
+    "1997-98": "arsenal",
+    "1998-99": "manchester-united",
+    "1999-00": "manchester-united",
+    "2000-01": "manchester-united",
+    "2001-02": "arsenal",
+    "2002-03": "manchester-united",
+    "2003-04": "arsenal",
+    "2004-05": "chelsea",
     "2005-06": "chelsea",
     "2006-07": "manchester-united",
     "2007-08": "manchester-united",
@@ -230,6 +250,16 @@
    "tm_codes": [],
    "end": "05-30",
    "seasons": {
+    "1995-96": "atletico-madrid",
+    "1996-97": "real-madrid",
+    "1997-98": "fc-barcelona",
+    "1998-99": "fc-barcelona",
+    "1999-00": "deportivo-la-coruna",
+    "2000-01": "real-madrid",
+    "2001-02": "valencia-cf",
+    "2002-03": "real-madrid",
+    "2003-04": "valencia-cf",
+    "2004-05": "fc-barcelona",
     "2005-06": "fc-barcelona",
     "2006-07": "real-madrid",
     "2007-08": "real-madrid",
@@ -261,6 +291,16 @@
    "tm_codes": [],
    "end": "05-30",
    "seasons": {
+    "1995-96": "borussia-dortmund",
+    "1996-97": "bayern-munich",
+    "1997-98": "1-fc-kaiserslautern",
+    "1998-99": "bayern-munich",
+    "1999-00": "bayern-munich",
+    "2000-01": "bayern-munich",
+    "2001-02": "borussia-dortmund",
+    "2002-03": "bayern-munich",
+    "2003-04": "werder-bremen",
+    "2004-05": "bayern-munich",
     "2005-06": "bayern-munich",
     "2006-07": "vfb-stuttgart",
     "2007-08": "bayern-munich",
@@ -292,6 +332,15 @@
    "tm_codes": [],
    "end": "05-30",
    "seasons": {
+    "1995-96": "ac-milan",
+    "1996-97": "juventus",
+    "1997-98": "juventus",
+    "1998-99": "ac-milan",
+    "1999-00": "lazio",
+    "2000-01": "as-roma",
+    "2001-02": "juventus",
+    "2002-03": "juventus",
+    "2003-04": "ac-milan",
     "2005-06": "inter-milan",
     "2006-07": "inter-milan",
     "2007-08": "inter-milan",
@@ -323,9 +372,20 @@
    "tm_codes": [],
    "end": "05-30",
    "seasons": {
+    "1995-96": "aj-auxerre",
+    "1996-97": "as-monaco",
+    "1997-98": "rc-lens",
+    "1998-99": "bordeaux",
+    "1999-00": "as-monaco",
+    "2000-01": "nantes",
+    "2001-02": "olympique-lyonnais",
+    "2002-03": "olympique-lyonnais",
+    "2003-04": "olympique-lyonnais",
+    "2004-05": "olympique-lyonnais",
     "2005-06": "olympique-lyonnais",
     "2006-07": "olympique-lyonnais",
     "2007-08": "olympique-lyonnais",
+    "2008-09": "bordeaux",
     "2009-10": "olympique-de-marseille",
     "2010-11": "lille-osc",
     "2011-12": "montpellier",
@@ -502,6 +562,7 @@
    "seasons": {
     "2005-06": "liverpool",
     "2006-07": "chelsea",
+    "2007-08": "portsmouth",
     "2008-09": "chelsea",
     "2009-10": "chelsea",
     "2010-11": "manchester-city",
@@ -668,10 +729,12 @@
    "end": "05-30",
    "seasons": {
     "2005-06": "paris-saint-germain",
+    "2006-07": "sochaux",
     "2007-08": "olympique-lyonnais",
     "2009-10": "paris-saint-germain",
     "2010-11": "lille-osc",
     "2011-12": "olympique-lyonnais",
+    "2012-13": "bordeaux",
     "2014-15": "paris-saint-germain",
     "2015-16": "paris-saint-germain",
     "2016-17": "paris-saint-germain",
@@ -740,6 +803,8 @@
     "weltmeisterschaft"
    ],
    "seasons": {
+    "1998": "FR",
+    "2002": "BR",
     "2006": "IT",
     "2010": "ES",
     "2014": "DE",
@@ -758,6 +823,8 @@
     "euro"
    ],
    "seasons": {
+    "2000": "FR",
+    "2004": "GR",
     "2008": "ES",
     "2012": "ES",
     "2016": "PT",
@@ -772,6 +839,7 @@
     "copa-america"
    ],
    "seasons": {
+    "2004": "BR",
     "2007": "BR",
     "2011": "UY",
     "2015": "CL",
@@ -926,6 +994,12 @@
      [
       "Ousmane Dembélé",
       1997
+     ]
+    ],
+    "2026": [
+     [
+      "Harry Kane",
+      1993
      ]
     ]
    }
@@ -1258,6 +1332,12 @@
       "Désiré Doué",
       2005
      ]
+    ],
+    "2026": [
+     [
+      "Pau Cubarsí",
+      2007
+     ]
     ]
    }
   },
@@ -1305,6 +1385,12 @@
       "Lamine Yamal",
       2007
      ]
+    ],
+    "2026": [
+     [
+      "Lamine Yamal",
+      2007
+     ]
     ]
    }
   },
@@ -1345,6 +1431,12 @@
      [
       "Gianluigi Donnarumma",
       1999
+     ]
+    ],
+    "2026": [
+     [
+      "Unai Simón",
+      1997
      ]
     ]
    }

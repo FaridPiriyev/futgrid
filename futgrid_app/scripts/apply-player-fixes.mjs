@@ -6,6 +6,9 @@
 //    club_history, so the player counts for that club in X0X, Ortaq oyunçu, etc.
 //  - "merge": duplicates, { "<duplicate slug>": "<slug to keep>" }. The duplicate is removed and
 //    its clubs are added to the kept player.
+//  - "trophies": counts the computation gets wrong, { "<slug>": { "<trophy id>": count } }.
+//    The count is set exactly (0 removes the trophy), e.g. Messi's first La Liga (2004-05),
+//    when Transfermarkt still filed him under Barcelona's B team.
 //
 // Fixes are matched by slug, so they survive a full data rebuild (build-players.mjs runs this).
 // Safe to run repeatedly.
@@ -25,7 +28,7 @@ function rebuildHistory(p) {
   p.club_history = order;
 }
 
-/** Mutates `players` (array) in place. Returns { added, merged, unknown } for logging. */
+/** Mutates `players` (array) in place. Returns { added, merged, trophies, unknown } for logging. */
 export function applyPlayerFixes({ players, clubs, fixes }) {
   const bySlug = new Map(players.map((p) => [p.slug, p]));
   const clubId = new Map(clubs.map((c) => [c.name, c.id]));
@@ -76,7 +79,25 @@ export function applyPlayerFixes({ players, clubs, fixes }) {
     merged++;
   }
 
-  return { added, merged, unknown: [...new Set(unknown)] };
+  let trophies = 0;
+  for (const [slug, counts] of Object.entries(fixes.trophies ?? {})) {
+    const p = bySlug.get(slug);
+    if (!p) {
+      unknown.push(`player:${slug}`);
+      continue;
+    }
+    const tro = new Map((p.trophies ?? []).map((t) => [t.id, t.count]));
+    for (const [id, count] of Object.entries(counts)) {
+      if ((tro.get(id) ?? 0) === count) continue;
+      if (count > 0) tro.set(id, count);
+      else tro.delete(id);
+      trophies++;
+    }
+    if (tro.size) p.trophies = [...tro].map(([id, count]) => ({ id, count }));
+    else delete p.trophies;
+  }
+
+  return { added, merged, trophies, unknown: [...new Set(unknown)] };
 }
 
 const readJson = async (p) => JSON.parse((await readFile(p, "utf8")).replace(/^﻿/, ""));
@@ -92,7 +113,7 @@ async function main() {
     const r = applyPlayerFixes({ players, clubs, fixes });
     await writeJson(file, players);
     console.log(
-      `${dir}: +${r.added} klub dövrü, ${r.merged} dublikat silindi` +
+      `${dir}: +${r.added} klub dövrü, ${r.merged} dublikat silindi, ${r.trophies} kubok düzəlişi` +
         (r.unknown.length ? ` · tapılmadı: ${r.unknown.join(", ")}` : ""),
     );
   }
