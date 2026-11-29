@@ -24,9 +24,9 @@ async function loadStats() {
   };
 }
 
-/** Every open tab pings once a minute; a visitor counts as online for 2 minutes after the last ping. */
+/** Every open tab pings every 30 s; a visitor counts as online for 75 s after the last ping. */
 const VISITORS_KEY = "fg:visitors";
-const VISITOR_MS = 2 * 60 * 1000;
+const VISITOR_MS = 75 * 1000;
 
 /** "Who is playing right now": solo sessions started in the last 10 minutes + players in live duel rooms. */
 async function loadLive() {
@@ -70,9 +70,10 @@ async function loadLive() {
 }
 
 export async function registerStatsRoutes(fastify: FastifyInstance): Promise<void> {
-  fastify.get("/stats/live", { schema: { tags: ["stats"] } }, async () =>
-    cachedJson("cache:stats:live", 20, loadLive),
-  );
+  fastify.get("/stats/live", { schema: { tags: ["stats"] } }, async (_request, reply) => {
+    reply.header("Cache-Control", "no-store");
+    return cachedJson("cache:stats:live", 5, loadLive);
+  });
 
   // Anonymous "I'm here" ping, keyed by the browser's guest id (no personal data).
   fastify.post("/stats/ping", { schema: { tags: ["stats"] } }, async (request, reply) => {

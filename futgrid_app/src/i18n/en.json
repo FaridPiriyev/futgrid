@@ -1610,5 +1610,6 @@
   "Çətinlik seçimi olan oyunda “Çətin” səviyyəni seç və oyunu ən azı 80% nəticə ilə bitir.": "In a game with difficulty levels, choose “Hard” and finish with at least an 80% score.",
   "Ümumi reytinqini 1250-yə qaldır. Duellərdə özündən güclü rəqibi udmaq ən çox xal gətirir.": "Raise your overall rating to 1250. Beating stronger opponents in duels gives the most points.",
   "İrəliləyiş": "Progress",
-  "Hazırda saytda {n} nəfər": "{n} people on the site now"
+  "Hazırda saytda {n} nəfər": "{n} people on the site now",
+  "@{u} dəvət ala bilmədi: {why}": "@{u} didn't get the invite: {why}"
 }

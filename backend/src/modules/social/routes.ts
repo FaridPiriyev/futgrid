@@ -5,7 +5,9 @@ import { config } from "../../config.js";
 import { requireUser } from "../../lib/auth.js";
 import { sendPushToUser } from "../../lib/push.js";
 import { prisma } from "../../lib/prisma.js";
-import { emitToUser } from "../duel/socket.js";
+import { emitToUser, INVITE_TTL_S, inviteKey } from "../duel/socket.js";
+import { readRoom } from "../duel/store.js";
+import { getRedis } from "../../lib/redis.js";
 import { getPublicProfile, listFriends, removeFriend, requestFriend } from "./service.js";
 
 const usernameParams = z.object({ username: z.string().min(1).max(40) });
@@ -17,6 +19,44 @@ export async function registerSocialRoutes(fastify: FastifyInstance): Promise<vo
     "/players/:username",
     { schema: { tags: ["social"], params: usernameParams } },
     async (request) => getPublicProfile(request.params.username, request.identity?.userId),
+  );
+
+  // Pending game invites. The socket delivers them live; this is the safety net the page polls
+  // (sleeping phone tabs, a dropped socket, a friend who opened the site a minute later).
+  app.get("/invites", { schema: { tags: ["social"] } }, async (request, reply) => {
+    const user = requireUser(request);
+    reply.header("Cache-Control", "private, no-store");
+    const redis = await getRedis();
+    const stored = await redis.hgetall(inviteKey(user.id));
+    const invites: unknown[] = [];
+    for (const [code, raw] of Object.entries(stored)) {
+      let invite: { at?: number } | null = null;
+      try {
+        invite = JSON.parse(raw);
+      } catch {
+        invite = null;
+      }
+      const room = invite ? await readRoom(redis, code) : null;
+      const fresh = invite && Date.now() - Number(invite.at ?? 0) < INVITE_TTL_S * 1000;
+      if (!room || room.status !== "waiting" || !fresh) {
+        await redis.hdel(inviteKey(user.id), code);
+        continue;
+      }
+      invites.push(invite);
+    }
+    return { invites };
+  });
+
+  app.delete(
+    "/invites/:code",
+    { schema: { tags: ["social"], params: z.object({ code: z.string().regex(/^\d{6}$/) }) } },
+    async (request) => {
+      const user = requireUser(request);
+      const redis = await getRedis();
+      await redis.hdel(inviteKey(user.id), request.params.code);
+      emitToUser(user.id, "invite:gone", { code: request.params.code });
+      return { ok: true };
+    },
   );
 
   app.get("/friends", { schema: { tags: ["social"] } }, async (request) => {

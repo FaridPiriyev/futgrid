@@ -6,6 +6,7 @@ import { FONT } from "./ui";
 import { tr } from "../../../i18n";
 import { useSocial } from "../../../lib/social";
 import { gameName } from "../../../lib/games/names";
+import { duelErrorText } from "../../../lib/games/useDuelRoom";
 import FriendsPanel from "../../social/FriendsPanel";
 import MatchHeader from "./MatchHeader";
 
@@ -351,6 +352,7 @@ export default function DuelLobby({ duel, children, finishedDetail = null, onBac
     }
   });
   const [invited, setInvited] = useState([]);
+  const [inviteNote, setInviteNote] = useState("");
   const roomCode = duel.room?.code ?? null;
   const isHost = Boolean(duel.room && duel.myId && duel.room.hostId === duel.myId);
   useEffect(() => {
@@ -358,7 +360,14 @@ export default function DuelLobby({ duel, children, finishedDetail = null, onBac
     const list = pending;
     setPending([]);
     setInvited(list);
-    for (const username of list) void duel.invite(username);
+    setInviteNote("");
+    for (const username of list)
+      void duel.invite(username).then((res) => {
+        if (!res?.error) return;
+        // Don't show "sent" for a friend who never got it.
+        setInvited((sent) => sent.filter((u) => u !== username));
+        setInviteNote(tr("@{u} dəvət ala bilmədi: {why}", { u: username, why: duelErrorText(res.error.code) }));
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomCode, isHost, pending]);
   useEffect(() => {
@@ -472,6 +481,9 @@ export default function DuelLobby({ duel, children, finishedDetail = null, onBac
       ) : null}
       {waiting ? <VersusBar players={players} myId={duel.myId} live={false} /> : null}
       {waiting ? <WaitingRoom code={duel.room.code} game={duel.room.game} onLeave={() => void duel.leaveRoom()} summary={summary} /> : null}
+      {waiting && inviteNote ? (
+        <p role="alert" className={`rounded-[10px] border border-bad/30 bg-bad/8 px-3 py-2 ${FONT} text-sm font-bold text-bad-hi`}>{inviteNote}</p>
+      ) : null}
       {waiting && duel.canInvite ? <FriendsPanel key={invited.join(",")} onInvite={duel.invite} alreadySent={invited} compact /> : null}
       {waiting && waitingActions ? waitingActions : null}
 

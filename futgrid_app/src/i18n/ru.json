@@ -1608,5 +1608,6 @@
   "Çətinlik seçimi olan oyunda “Çətin” səviyyəni seç və oyunu ən azı 80% nəticə ilə bitir.": "В игре с выбором сложности выберите «Сложно» и завершите её с результатом не ниже 80%.",
   "Ümumi reytinqini 1250-yə qaldır. Duellərdə özündən güclü rəqibi udmaq ən çox xal gətirir.": "Поднимите общий рейтинг до 1250. Больше всего очков дают победы над более сильными соперниками в дуэлях.",
   "İrəliləyiş": "Прогресс",
-  "Hazırda saytda {n} nəfər": "Сейчас на сайте: {n}"
+  "Hazırda saytda {n} nəfər": "Сейчас на сайте: {n}",
+  "@{u} dəvət ala bilmədi: {why}": "@{u} не получил приглашение: {why}"
 }

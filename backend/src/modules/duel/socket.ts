@@ -339,8 +339,8 @@ function newPlayer(identity: SocketIdentity, socket: Socket): DuelPlayer {
 let activeIo: Server | null = null;
 
 /** Game invites stay for 10 minutes so a friend who opens the site a bit later still sees them. */
-const INVITE_TTL_S = 600;
-const inviteKey = (userId: string) => `fg:invites:${userId}`;
+export const INVITE_TTL_S = 600;
+export const inviteKey = (userId: string) => `fg:invites:${userId}`;
 
 /** Sends an event to every open tab of a signed-in user (friend requests, ...). */
 export function emitToUser(userId: string, event: string, payload: unknown): void {

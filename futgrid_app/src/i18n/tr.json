@@ -1610,5 +1610,6 @@
   "Çətinlik seçimi olan oyunda “Çətin” səviyyəni seç və oyunu ən azı 80% nəticə ilə bitir.": "Zorluk seçimi olan bir oyunda “Zor” seviyeyi seç ve oyunu en az %80 sonuçla bitir.",
   "Ümumi reytinqini 1250-yə qaldır. Duellərdə özündən güclü rəqibi udmaq ən çox xal gətirir.": "Genel reytingini 1250'ye çıkar. Düellolarda kendinden güçlü rakibi yenmek en çok puanı getirir.",
   "İrəliləyiş": "İlerleme",
-  "Hazırda saytda {n} nəfər": "Şu an sitede {n} kişi"
+  "Hazırda saytda {n} nəfər": "Şu an sitede {n} kişi",
+  "@{u} dəvət ala bilmədi: {why}": "@{u} daveti alamadı: {why}"
 }

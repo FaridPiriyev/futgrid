@@ -69,6 +69,62 @@ export function SocialProvider({ children }) {
   const [invites, setInvites] = useState([]);
   const [notices, setNotices] = useState([]);
   const socketRef = useRef(null);
+  const knownInvites = useRef(new Set());
+  const dismissedInvites = useRef(new Set());
+
+  const addInvite = useCallback((invite) => {
+    if (!invite?.code || !DUEL_GAME_PATHS[invite.game] || dismissedInvites.current.has(invite.code)) return;
+    const isNew = !knownInvites.current.has(invite.code);
+    knownInvites.current.add(invite.code);
+    setInvites((list) => {
+      if (list.some((i) => i.code === invite.code)) return list;
+      // Timing uses this device's clock: the server's `at` can be off by minutes on some phones.
+      return [...list, { ...invite, receivedAt: Date.now(), toast: true }].slice(-6);
+    });
+    if (!isNew) return;
+    const who = invite.from?.displayName || invite.from?.name || invite.from?.username || "?";
+    play("turn");
+    backgroundNotify(tr("{name} səni çağırır", { name: who }), gameName(invite.game), `invite-${invite.code}`);
+    flashTitle(1);
+    try {
+      navigator.vibrate?.([60, 40, 60]);
+    } catch {
+      // vibration is optional
+    }
+  }, []);
+
+  // Safety net for the live socket: ask the server for pending invites every 15 s while the tab
+  // is visible and right when it becomes visible again (phones put background tabs to sleep).
+  useEffect(() => {
+    if (!user) return undefined;
+    let alive = true;
+    const poll = () => {
+      if (document.visibilityState !== "visible") return;
+      api
+        .get("/invites")
+        .then((res) => {
+          if (!alive) return;
+          const codes = new Set((res?.invites ?? []).map((i) => i.code));
+          for (const invite of res?.invites ?? []) addInvite(invite);
+          // Rooms that started or closed elsewhere drop out of the list.
+          setInvites((list) => {
+            const next = list.filter((i) => codes.has(i.code));
+            return next.length === list.length ? list : next;
+          });
+        })
+        .catch(() => {});
+    };
+    poll();
+    const id = setInterval(poll, 15_000);
+    document.addEventListener("visibilitychange", poll);
+    window.addEventListener("focus", poll);
+    return () => {
+      alive = false;
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", poll);
+      window.removeEventListener("focus", poll);
+    };
+  }, [user, addInvite]);
 
   const refreshFriends = useCallback(async () => {
     if (!user) {
@@ -125,20 +181,15 @@ export function SocialProvider({ children }) {
       };
       socket.on("friend:request", notice("request"));
       socket.on("friend:accepted", notice("accepted"));
-      socket.on("invite:received", (invite) => {
-        if (!invite?.code || !DUEL_GAME_PATHS[invite.game]) return;
-        // Timing uses this device's clock: the server's `at` can be off by minutes on some phones.
-        const entry = { ...invite, receivedAt: Date.now(), toast: true };
-        setInvites((list) => [...list.filter((i) => i.code !== invite.code), entry].slice(-6));
-        const who = invite.from?.displayName || invite.from?.name || invite.from?.username || "?";
-        play("turn");
-        backgroundNotify(tr("{name} səni çağırır", { name: who }), gameName(invite.game), `invite-${invite.code}`);
-        flashTitle(1);
-        try {
-          navigator.vibrate?.([60, 40, 60]);
-        } catch {
-          // vibration is optional
-        }
+      socket.on("invite:received", addInvite);
+      // The server drops sockets it can't authenticate (e.g. an expired token after the laptop slept)
+      // and socket.io does not reconnect those by itself: try again with a fresh token.
+      const retry = () => setTimeout(() => !cancelled && !socket.connected && socket.connect(), 4_000);
+      socket.on("disconnect", (reason) => {
+        if (reason === "io server disconnect") retry();
+      });
+      socket.on("error", (payload) => {
+        if (payload?.error?.code === "UNAUTHENTICATED") retry();
       });
       socket.on("invite:gone", ({ code } = {}) => setInvites((list) => list.filter((i) => i.code !== code)));
     });
@@ -149,7 +200,7 @@ export function SocialProvider({ children }) {
       socket?.disconnect();
       socketRef.current = null;
     };
-  }, [user, refreshFriends]);
+  }, [user, refreshFriends, addInvite]);
 
   // "Accepted" notices fade after 12 s; requests stay a minute (they are also on the account page).
   useEffect(() => {
@@ -188,8 +239,9 @@ export function SocialProvider({ children }) {
   );
 
   const dismissInvite = useCallback((code) => {
+    dismissedInvites.current.add(code);
     setInvites((list) => list.filter((i) => i.code !== code));
-    socketRef.current?.emit("invite:dismiss", { code });
+    api.delete(`/invites/${code}`).catch(() => socketRef.current?.emit("invite:dismiss", { code }));
   }, []);
 
   const hideInviteToast = useCallback(
