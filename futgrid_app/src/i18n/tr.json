@@ -1611,5 +1611,9 @@
   "Ümumi reytinqini 1250-yə qaldır. Duellərdə özündən güclü rəqibi udmaq ən çox xal gətirir.": "Genel reytingini 1250'ye çıkar. Düellolarda kendinden güçlü rakibi yenmek en çok puanı getirir.",
   "İrəliləyiş": "İlerleme",
   "Hazırda saytda {n} nəfər": "Şu an sitede {n} kişi",
-  "@{u} dəvət ala bilmədi: {why}": "@{u} daveti alamadı: {why}"
+  "@{u} dəvət ala bilmədi: {why}": "@{u} daveti alamadı: {why}",
+  "Hesab lazımdır": "Hesap gerekli",
+  "Onlayn oynamaq üçün hesaba daxil ol.": "Online oynamak için hesabına giriş yap.",
+  "Onlayn oyun üçün hesab lazımdır.": "Online oyun için hesap gerekli.",
+  "Qeydiyyatdan keç və ya daxil ol: dostunla otaq qura, təsadüfi rəqiblə yarışa bilərsən. Sonra səni oyuna geri qaytaracağıq.": "Kayıt ol veya giriş yap: arkadaşınla oda kurabilir, rastgele rakiple yarışabilirsin. Sonra seni oyuna geri götüreceğiz."
 }

@@ -1,20 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import {
-  ArrowRight,
-  AtSign,
-  BarChart3,
-  Eye,
-  EyeOff,
-  Lock,
-  LogOut,
-  Mail,
-  Trash2,
-  Trophy,
-  Upload,
-  UserRound,
-  Users,
-} from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { takeReturnPath } from "../lib/authGate";
+import { ArrowRight, AtSign, BarChart3, Eye, EyeOff, Lock, LogOut, Mail, Swords, Trash2, Trophy, Upload, UserRound, Users } from "lucide-react";
 import { API_URL, api } from "../lib/api";
 import { initialsOf, useAuth } from "../lib/auth";
 import { tr } from "../i18n";
@@ -515,8 +502,17 @@ function Profile({ user }) {
 
 export default function Account() {
   const { user, loading, refresh } = useAuth();
-  const [mode, setMode] = useState("login");
   const [params, setParams] = useSearchParams();
+  const [mode, setMode] = useState(() => (params.get("qeydiyyat") ? "register" : "login"));
+  const navigate = useNavigate();
+  const forOnline = params.get("sebeb") === "onlayn";
+
+  // Signed in (email, Google or already): go back to the game they were trying to open.
+  useEffect(() => {
+    if (loading || !user) return;
+    const back = takeReturnPath();
+    if (back) navigate(back, { replace: true });
+  }, [loading, user, navigate]);
   const [notice, setNotice] = useState("");
 
   const token = params.get("verify");
@@ -609,6 +605,15 @@ export default function Account() {
           {notice ? (
             <div className="mb-5">
               <Notice>{notice}</Notice>
+            </div>
+          ) : null}
+          {forOnline && !user ? (
+            <div className="mb-5 flex items-start gap-3 rounded-xl border border-accent/35 bg-accent/10 px-4 py-3">
+              <Swords className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+              <p className={`${BODY} text-sm text-ink`}>
+                <span className="font-bold">{tr("Onlayn oyun üçün hesab lazımdır.")}</span>{" "}
+                {tr("Qeydiyyatdan keç və ya daxil ol: dostunla otaq qura, təsadüfi rəqiblə yarışa bilərsən. Sonra səni oyuna geri qaytaracağıq.")}
+              </p>
             </div>
           ) : null}
 

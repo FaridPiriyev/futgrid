@@ -1609,5 +1609,9 @@
   "Ümumi reytinqini 1250-yə qaldır. Duellərdə özündən güclü rəqibi udmaq ən çox xal gətirir.": "Поднимите общий рейтинг до 1250. Больше всего очков дают победы над более сильными соперниками в дуэлях.",
   "İrəliləyiş": "Прогресс",
   "Hazırda saytda {n} nəfər": "Сейчас на сайте: {n}",
-  "@{u} dəvət ala bilmədi: {why}": "@{u} не получил приглашение: {why}"
+  "@{u} dəvət ala bilmədi: {why}": "@{u} не получил приглашение: {why}",
+  "Hesab lazımdır": "Нужен аккаунт",
+  "Onlayn oynamaq üçün hesaba daxil ol.": "Войдите в аккаунт, чтобы играть онлайн.",
+  "Onlayn oyun üçün hesab lazımdır.": "Для онлайн-игры нужен аккаунт.",
+  "Qeydiyyatdan keç və ya daxil ol: dostunla otaq qura, təsadüfi rəqiblə yarışa bilərsən. Sonra səni oyuna geri qaytaracağıq.": "Зарегистрируйтесь или войдите, чтобы создавать комнаты с друзьями и играть со случайными соперниками. Потом мы вернём вас в игру."
 }

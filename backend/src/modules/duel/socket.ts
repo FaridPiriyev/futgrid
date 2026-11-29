@@ -651,6 +651,7 @@ export function setupDuels(httpServer: HttpServer) {
     };
 
     on("queue:join", async (payload, ack) => {
+      if (me.guest) return fail(ack, "ACCOUNT_REQUIRED");
       const game = payload.game as DuelGame;
       if (!SUPPORTED_GAMES.includes(game)) return fail(ack, "GAME_NOT_AVAILABLE");
       await leaveQueue(me.id);
@@ -745,6 +746,7 @@ export function setupDuels(httpServer: HttpServer) {
     });
 
     on("room:create", async (payload, ack) => {
+      if (me.guest) return fail(ack, "ACCOUNT_REQUIRED");
       const game = payload.game as DuelGame;
       if (!SUPPORTED_GAMES.includes(game)) return fail(ack, "GAME_NOT_AVAILABLE");
       await leaveQueue(me.id);
@@ -771,6 +773,7 @@ export function setupDuels(httpServer: HttpServer) {
     });
 
     on("room:join", async (payload, ack) => {
+      if (me.guest) return fail(ack, "ACCOUNT_REQUIRED");
       const code = cleanCode(payload.code);
       if (code.length !== 6) return fail(ack, "ROOM_NOT_FOUND");
       if (!payload.game) return fail(ack, "GAME_REQUIRED");

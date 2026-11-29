@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { api, getGuestId } from "../api";
 import { useAuth } from "../auth";
+import { useNavigate } from "react-router-dom";
+import { sendToAccount } from "../authGate";
 import { tr } from "../../i18n";
 import {
   activeDuels,
@@ -80,6 +82,9 @@ const ERRORS = {
   get ROOM_BUSY() {
     return tr("Server məşğuldur, yenidən cəhd et.");
   },
+  get ACCOUNT_REQUIRED() {
+    return tr("Onlayn oynamaq üçün hesaba daxil ol.");
+  },
   get UNAUTHENTICATED() {
     return tr("Serverə qoşulmaq üçün səhifəni yenilə.");
   },
@@ -113,6 +118,7 @@ const socketToken = { value: "", at: 0, user: null };
 
 export function useDuelRoom({ game, invitedCode = "" }) {
   const { user, loading } = useAuth();
+  const navigate = useNavigate();
   const socketRef = useRef(null);
   const roomRef = useRef(null);
   const codeRef = useRef(invitedCode || readStored(game));
@@ -277,6 +283,11 @@ export function useDuelRoom({ game, invitedCode = "" }) {
 
   useEffect(() => {
     if (loading) return;
+    if (!user) {
+      // No account: no online room. Remember where they were going (invite link included).
+      sendToAccount(navigate, `${window.location.pathname}${window.location.search || "?onlayn=1"}`);
+      return;
+    }
     void connect();
     return () => {
       if (roomRef.current?.status === "finished") writeStored(game, "");
@@ -284,7 +295,7 @@ export function useDuelRoom({ game, invitedCode = "" }) {
       socketRef.current = null;
       clearTimeout(failTimer.current);
     };
-  }, [connect, game, loading]);
+  }, [connect, game, loading, user, navigate]);
 
   // Phones freeze background tabs; reconnect immediately when the player comes back
   // instead of waiting for socket.io's backoff timer.
