@@ -149,10 +149,7 @@ export default function FriendsDock() {
   const challenge = (username, game) => {
     setPicking(null);
     setOpen(false);
-    const path = DUEL_GAME_PATHS[game];
-    const target = `${path}?dost=${encodeURIComponent(username)}`;
-    if (window.location.pathname === path) window.location.assign(target);
-    else navigate(target);
+    navigate(`${DUEL_GAME_PATHS[game]}?dost=${encodeURIComponent(username)}`);
   };
 
   const askPermission = async () => {

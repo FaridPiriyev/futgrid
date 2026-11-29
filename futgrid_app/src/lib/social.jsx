@@ -200,11 +200,9 @@ export function SocialProvider({ children }) {
   const acceptInvite = useCallback(
     (invite) => {
       dismissInvite(invite.code);
-      const path = DUEL_GAME_PATHS[invite.game];
-      const target = `${path}?otaq=${invite.code}`;
-      // Game pages read the room code once on mount, so force a fresh page when already on that game.
-      if (typeof window !== "undefined" && window.location.pathname === path) window.location.assign(target);
-      else navigate(target);
+      // The game page remounts on a new ?otaq= (see DuelEntry in App), so this also works
+      // when the friend is already on that game's page.
+      navigate(`${DUEL_GAME_PATHS[invite.game]}?otaq=${invite.code}`);
     },
     [navigate, dismissInvite],
   );

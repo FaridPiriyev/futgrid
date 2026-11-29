@@ -24,6 +24,10 @@ async function loadStats() {
   };
 }
 
+/** Every open tab pings once a minute; a visitor counts as online for 2 minutes after the last ping. */
+const VISITORS_KEY = "fg:visitors";
+const VISITOR_MS = 2 * 60 * 1000;
+
 /** "Who is playing right now": solo sessions started in the last 10 minutes + players in live duel rooms. */
 async function loadLive() {
   const since = new Date(Date.now() - 10 * 60 * 1000);
@@ -59,14 +63,32 @@ async function loadLive() {
   } while (cursor !== "0" && scanned < 5000);
 
   const online = await redis.zcount(PRESENCE_KEY, Date.now() - PRESENCE_MS, "+inf");
+  const visitors = await redis.zcount(VISITORS_KEY, Date.now() - VISITOR_MS, "+inf");
   const playing = Object.values(games).reduce((sum, n) => sum + n, 0);
-  return { online, playing, games };
+  // Signed-in users with an open socket are visitors too, so never show fewer visitors than that.
+  return { online, visitors: Math.max(visitors, online), playing, games };
 }
 
 export async function registerStatsRoutes(fastify: FastifyInstance): Promise<void> {
   fastify.get("/stats/live", { schema: { tags: ["stats"] } }, async () =>
     cachedJson("cache:stats:live", 20, loadLive),
   );
+
+  // Anonymous "I'm here" ping, keyed by the browser's guest id (no personal data).
+  fastify.post("/stats/ping", { schema: { tags: ["stats"] } }, async (request, reply) => {
+    const raw = request.headers["x-guest-id"];
+    const id = (Array.isArray(raw) ? raw[0] : raw ?? "").trim();
+    if (/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+      const redis = await getRedis();
+      const now = Date.now();
+      await redis
+        .multi()
+        .zadd(VISITORS_KEY, now, id)
+        .zremrangebyscore(VISITORS_KEY, "-inf", now - VISITOR_MS)
+        .exec();
+    }
+    return reply.code(204).send();
+  });
 
   fastify.get("/stats", { schema: { tags: ["stats"] } }, async () =>
     cachedJson("cache:stats:home", 10 * 60, loadStats),

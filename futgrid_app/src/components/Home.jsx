@@ -402,6 +402,8 @@ function HeroStat({ value, label, first = false }) {
 function Hero({ stats }) {
   const players = stats?.players ?? 20000;
   const coaches = stats?.coaches ?? 2000;
+  const live = useLive();
+  const visitors = live?.visitors ?? live?.online ?? 0;
   return (
     <section aria-label={tr("FutGrid oyunları")} className="relative bg-page">
       <div className="mx-auto grid w-full max-w-330 items-center gap-10 px-4 pb-12 pt-8 sm:pb-14 md:px-6 md:pt-12 lg:grid-cols-2 lg:gap-14 lg:pb-16 lg:pt-14">
@@ -415,6 +417,21 @@ function Hero({ stats }) {
             />
             {tr("{n} futbol oyunu · Pulsuz", { n: GAME_CATALOG.length })}
           </p>
+          {visitors > 0 ? (
+            <p
+              aria-live="polite"
+              className={`fg-fade mt-2.5 inline-flex items-center gap-2 rounded-full border border-good/30 bg-good/8 px-3 py-1.5 ${FONT} text-xs font-bold uppercase tracking-[0.12em] text-good-hi sm:text-[13px]`}
+            >
+              <span aria-hidden="true" className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-70" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
+              </span>
+              {tr("Hazırda saytda {n} nəfər", { n: visitors.toLocaleString("az-AZ") })}
+              {live?.playing ? (
+                <span className="font-semibold normal-case tracking-normal text-muted">· {tr("{n} oynayır", { n: live.playing })}</span>
+              ) : null}
+            </p>
+          ) : null}
 
           <h1
             className={`mt-5 ${FONT} text-[44px] font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-ink sm:mt-6 sm:text-6xl lg:text-[80px]`}

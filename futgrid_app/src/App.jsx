@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Fragment, lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
@@ -10,6 +10,7 @@ import MobileTabBar from "./components/MobileTabBar";
 import AchievementWatcher from "./components/social/AchievementWatcher";
 import { LanguageProvider, tr, useLang } from "./i18n";
 import { AuthProvider } from "./lib/auth";
+import { usePresencePing } from "./lib/live";
 import { SocialProvider } from "./lib/social";
 import { GAME_CATALOG } from "./lib/games/catalog";
 import ogImage from "./assets/og-image.jpg";
@@ -183,8 +184,16 @@ export default function App() {
   );
 }
 
+/** Game pages read ?otaq= / ?dost= once on mount: a new invite on the same page must remount it. */
+function DuelEntry({ children }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  return <Fragment key={params.get("otaq") || params.get("dost") || ""}>{children}</Fragment>;
+}
+
 function AppShell() {
   const { lang } = useLang();
+  usePresencePing();
   return (
     <BrowserRouter>
       <SocialProvider>
@@ -195,10 +204,10 @@ function AppShell() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/oyunlar" element={<AllGames />} />
-          <Route path="/oyunlar/futbol-x0x" element={<FutbolX0X />} />
-          <Route path="/oyunlar/ortaq-oyuncu" element={<OrtaqOyuncu />} />
-          <Route path="/oyunlar/yuksek-asagi" element={<YuksekAsagi />} />
-          <Route path="/oyunlar/auksion" element={<Auksion />} />
+          <Route path="/oyunlar/futbol-x0x" element={<DuelEntry><FutbolX0X /></DuelEntry>} />
+          <Route path="/oyunlar/ortaq-oyuncu" element={<DuelEntry><OrtaqOyuncu /></DuelEntry>} />
+          <Route path="/oyunlar/yuksek-asagi" element={<DuelEntry><YuksekAsagi /></DuelEntry>} />
+          <Route path="/oyunlar/auksion" element={<DuelEntry><Auksion /></DuelEntry>} />
           <Route path="/oyunlar/futbol-wordle" element={<FutbolWordle />} />
           <Route path="/oyunlar/karyera-yolu" element={<KaryeraYolu />} />
           <Route path="/oyunlar/heyeti-xatirla" element={<HeyetXatirla />} />
@@ -209,9 +218,9 @@ function AppShell() {
             path="/oyunlar/tarixin-en-yaxsisi"
             element={<TarixinEnYaxsisi />}
           />
-          <Route path="/oyunlar/iki-herf" element={<IkiHerf />} />
-          <Route path="/oyunlar/20-sual" element={<YirmiSual />} />
-          <Route path="/oyunlar/kimdir-bu" element={<KimdirBu />} />
+          <Route path="/oyunlar/iki-herf" element={<DuelEntry><IkiHerf /></DuelEntry>} />
+          <Route path="/oyunlar/20-sual" element={<DuelEntry><YirmiSual /></DuelEntry>} />
+          <Route path="/oyunlar/kimdir-bu" element={<DuelEntry><KimdirBu /></DuelEntry>} />
           <Route path="/oyunlar/ultimate-11" element={<Ultimate />} />
           <Route path="/hesab" element={<Account />} />
           <Route path="/oyuncu/:username" element={<PlayerPage />} />

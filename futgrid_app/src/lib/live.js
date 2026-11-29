@@ -41,3 +41,22 @@ export function useLive() {
 }
 
 export const playingNow = (live, catalogKey) => live?.games?.[CATALOG_GAME_ID[catalogKey]] ?? 0;
+
+/** Tells the server this tab is open (once a minute while visible) so the home page can show "N online". */
+export function usePresencePing() {
+  useEffect(() => {
+    let last = 0;
+    const ping = () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 50_000) return;
+      last = Date.now();
+      api.post("/stats/ping").catch(() => {});
+    };
+    ping();
+    const id = setInterval(ping, 60_000);
+    document.addEventListener("visibilitychange", ping);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", ping);
+    };
+  }, []);
+}
