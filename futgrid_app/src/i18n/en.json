@@ -1583,5 +1583,9 @@
   "{n} dostluq istəyi": "{n} friend requests",
   "{opp} tapa bilmir — sən də təslim ol?": "{opp} can't find it — give up too?",
   "Çox istək göndərdin, bir az sonra yenə yoxla.": "Too many requests, try again a bit later.",
-  "İstək göndərilmədi ({code}). Səhifəni yenilə və yenə yoxla.": "The request wasn't sent ({code}). Refresh the page and try again."
+  "İstək göndərilmədi ({code}). Səhifəni yenilə və yenə yoxla.": "The request wasn't sent ({code}). Refresh the page and try again.",
+  "Dostlarını dəvət et": "Invite your friends",
+  "Otaq yaradılan kimi seçdiyin dostlara dəvət gedəcək.": "Your selected friends get an invite as soon as the room is created.",
+  "Dostunu seç, sonra “Otaq yarat” bas — dəvət avtomatik gedəcək.": "Pick a friend, then press “Create room” — the invite is sent automatically.",
+  "Seçildi": "Selected"
 }

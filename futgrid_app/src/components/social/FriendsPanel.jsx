@@ -38,16 +38,17 @@ function Person({ person, children }) {
 /**
  * Friends list with requests and "add by username".
  * With `onInvite` it becomes an invite picker for a waiting duel room (online friends first).
+ * With `onToggle` it picks friends before the room exists; they are invited once it is made.
  */
-export default function FriendsPanel({ onInvite = null, compact = false }) {
+export default function FriendsPanel({ onInvite = null, compact = false, onToggle = null, selected = [], alreadySent = [] }) {
   const { friends, friendsError, refreshFriends, setFriend } = useSocial();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState("");
   const [note, setNote] = useState("");
-  const [sent, setSent] = useState({});
+  const [sent, setSent] = useState(() => Object.fromEntries(alreadySent.map((u) => [u, true])));
 
   if (!friends) {
-    if (onInvite || !friendsError) return null;
+    if (onInvite || onToggle || !friendsError) return null;
     return (
       <section className={`${CARD} flex flex-wrap items-center justify-between gap-2`}>
         <p className={`${FONT} text-sm text-muted`}>
@@ -93,6 +94,52 @@ export default function FriendsPanel({ onInvite = null, compact = false }) {
     if (res?.error) setNote(tr("Dəvət göndərilmədi."));
   };
 
+  const sorted = [...(friends?.friends ?? [])].sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)));
+
+  if (onToggle) {
+    return (
+      <div className={CARD}>
+        <p className={`inline-flex items-center gap-2 ${FONT} text-sm font-bold uppercase tracking-[0.12em] text-ink`}>
+          <Users className="h-4 w-4 text-accent" />
+          {tr("Dostlarını dəvət et")}
+        </p>
+        {sorted.length ? (
+          <>
+            <p className={`mt-1 ${FONT} text-xs text-muted`}>
+              {selected.length
+                ? tr("Otaq yaradılan kimi seçdiyin dostlara dəvət gedəcək.")
+                : tr("Dostunu seç, sonra “Otaq yarat” bas — dəvət avtomatik gedəcək.")}
+            </p>
+            <ul className="mt-2 max-h-80 divide-y divide-line/8 overflow-y-auto pr-1">
+              {sorted.slice(0, 30).map((friend) => {
+                const on = selected.includes(friend.username);
+                return (
+                  <Person key={friend.username} person={friend}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => onToggle(friend.username)}
+                      className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 ${FONT} text-xs font-bold uppercase tracking-wider ${
+                        on ? "bg-good/15 text-good-hi ring-1 ring-good/40" : friend.online ? "bg-accent-lo text-white hover:bg-accent" : "border border-line/20 text-muted hover:text-ink"
+                      }`}
+                    >
+                      {on ? <Check className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
+                      {on ? tr("Seçildi") : tr("Çağır")}
+                    </button>
+                  </Person>
+                );
+              })}
+            </ul>
+          </>
+        ) : (
+          <p className={`mt-1 ${FONT} text-sm text-muted`}>
+            {tr("Hələ dostun yoxdur. Reytinqdə və ya duelda oyunçunun adına toxun, profilindən əlavə et.")}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   if (onInvite) {
     if (!friends.friends.length) return null;
     return (
@@ -102,7 +149,7 @@ export default function FriendsPanel({ onInvite = null, compact = false }) {
           {tr("Dostunu çağır")}
         </p>
         <ul className="mt-2 divide-y divide-line/8">
-          {friends.friends.slice(0, compact ? 5 : 20).map((friend) => (
+          {sorted.slice(0, compact ? 8 : 20).map((friend) => (
             <Person key={friend.username} person={friend}>
               <button
                 type="button"

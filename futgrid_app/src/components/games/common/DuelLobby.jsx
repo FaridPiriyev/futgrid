@@ -318,10 +318,11 @@ function WaitingRoom({ code, game, onLeave, summary }) {
   );
 }
 
-function SetupStage({ duel, setup }) {
+function SetupStage({ duel, setup, picker }) {
   return (
     <div className="space-y-4">
       {setup({ create: (settings) => void duel.createRoom(settings), connected: duel.connected })}
+      {picker}
       <div className="mx-auto grid max-w-5xl items-center gap-4 rounded-2xl border border-edge bg-surface p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:p-6">
         <div>
           <p className={`${FONT} text-xs font-bold uppercase tracking-[0.18em] text-yellow`}>{tr("Dostun otaq yaradıb?")}</p>
@@ -340,6 +341,26 @@ function SetupStage({ duel, setup }) {
 }
 
 export default function DuelLobby({ duel, children, finishedDetail = null, onBack = null, setup = null, summary = null, waitingActions = null }) {
+  // Friends picked before the room exists get their invite as soon as it is created.
+  const [pending, setPending] = useState([]);
+  const [invited, setInvited] = useState([]);
+  const roomCode = duel.room?.code ?? null;
+  const isHost = Boolean(duel.room && duel.myId && duel.room.hostId === duel.myId);
+  useEffect(() => {
+    if (!roomCode || duel.room?.status !== "waiting" || !isHost || !pending.length) return;
+    const list = pending;
+    setPending([]);
+    setInvited(list);
+    for (const username of list) void duel.invite(username);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomCode, isHost, pending]);
+  useEffect(() => {
+    if (!roomCode) setInvited([]);
+  }, [roomCode]);
+  const togglePending = (username) =>
+    setPending((list) => (list.includes(username) ? list.filter((u) => u !== username) : [...list, username]));
+  const picker = duel.canInvite ? <FriendsPanel onToggle={togglePending} selected={pending} /> : null;
+
   if (duel.loading && !duel.room) return <Loader text={tr("Otağa qoşulur...")} />;
   if (duel.connecting && !duel.room) return <Loader text={tr("Serverə qoşulur...")} />;
 
@@ -375,7 +396,7 @@ export default function DuelLobby({ duel, children, finishedDetail = null, onBac
       {!duel.room && duel.findMatch ? <RandomMatch duel={duel} /> : null}
       {!duel.room && duel.searching ? null : (
         <>
-          {!duel.room && setup ? <SetupStage duel={duel} setup={setup} /> : null}
+          {!duel.room && setup ? <SetupStage duel={duel} setup={setup} picker={picker} /> : null}
           {!duel.room && !setup ? (
             <div className="overflow-hidden rounded-[18px] border border-line/10 bg-surface">
               <div className="flex items-center gap-3 border-b border-line/8 px-5 py-4 sm:px-7">
@@ -426,6 +447,7 @@ export default function DuelLobby({ duel, children, finishedDetail = null, onBac
               </div>
             </div>
           ) : null}
+          {!duel.room && !setup ? picker : null}
 
         </>
       )}
@@ -443,7 +465,7 @@ export default function DuelLobby({ duel, children, finishedDetail = null, onBac
       ) : null}
       {waiting ? <VersusBar players={players} myId={duel.myId} live={false} /> : null}
       {waiting ? <WaitingRoom code={duel.room.code} game={duel.room.game} onLeave={() => void duel.leaveRoom()} summary={summary} /> : null}
-      {waiting && duel.canInvite ? <FriendsPanel onInvite={duel.invite} compact /> : null}
+      {waiting && duel.canInvite ? <FriendsPanel key={invited.join(",")} onInvite={duel.invite} alreadySent={invited} compact /> : null}
       {waiting && waitingActions ? waitingActions : null}
 
       {duel.error ? (

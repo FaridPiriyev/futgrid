@@ -1581,5 +1581,9 @@
   "{n} dostluq istəyi": "Заявок в друзья: {n}",
   "{opp} tapa bilmir — sən də təslim ol?": "{opp} не может угадать — тоже сдаёшься?",
   "Çox istək göndərdin, bir az sonra yenə yoxla.": "Слишком много запросов, попробуй чуть позже.",
-  "İstək göndərilmədi ({code}). Səhifəni yenilə və yenə yoxla.": "Заявка не отправлена ({code}). Обнови страницу и попробуй снова."
+  "İstək göndərilmədi ({code}). Səhifəni yenilə və yenə yoxla.": "Заявка не отправлена ({code}). Обнови страницу и попробуй снова.",
+  "Dostlarını dəvət et": "Пригласи друзей",
+  "Otaq yaradılan kimi seçdiyin dostlara dəvət gedəcək.": "Выбранные друзья получат приглашение, как только комната будет создана.",
+  "Dostunu seç, sonra “Otaq yarat” bas — dəvət avtomatik gedəcək.": "Выбери друга и нажми «Создать комнату» — приглашение уйдёт автоматически.",
+  "Seçildi": "Выбран"
 }
