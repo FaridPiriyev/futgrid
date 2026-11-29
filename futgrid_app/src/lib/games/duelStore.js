@@ -76,7 +76,8 @@ export function hasDuelEntry(game) {
   try {
     const params = new URLSearchParams(window.location.search);
     // ?otaq=123456 joins a room, ?onlayn=1 opens the online mode directly (home page shortcuts).
-    if (params.get("otaq") || params.get("onlayn")) return true;
+    // ?dost=username comes from the friends dock: friend mode with that friend pre-selected.
+    if (params.get("otaq") || params.get("onlayn") || params.get("dost")) return true;
   } catch {
   }
   return Boolean(readStored(game));

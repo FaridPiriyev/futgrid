@@ -3,11 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { api } from "./api";
 import { useAuth } from "./auth";
 import { socketBase } from "./games/duelStore";
-import { DUEL_GAME_PATHS } from "./games/names";
+import { DUEL_GAME_PATHS, gameName } from "./games/names";
+import { play } from "./sound";
+import { tr } from "../i18n";
 
 const ProfileModal = lazy(() => import("../components/social/ProfileModal"));
 const InviteToast = lazy(() => import("../components/social/InviteToast"));
 const FriendToast = lazy(() => import("../components/social/FriendToast"));
+const FriendsDock = lazy(() => import("../components/social/FriendsDock"));
 
 const SocialContext = createContext({
   openProfile: () => {},
@@ -15,7 +18,41 @@ const SocialContext = createContext({
   refreshFriends: async () => {},
   setFriend: async () => {},
   incomingCount: 0,
+  invites: [],
+  acceptInvite: () => {},
+  dismissInvite: () => {},
 });
+
+const TOAST_MS = 60_000;
+const KEEP_MS = 10 * 60_000;
+
+/** Browser notification while the tab is in the background (only after the user allowed it). */
+function backgroundNotify(title, body, tag) {
+  try {
+    if (typeof document === "undefined" || !document.hidden) return;
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
+    const n = new Notification(title, { body, tag, icon: "/icon-192.png" });
+    n.onclick = () => {
+      window.focus();
+      n.close();
+    };
+  } catch {
+    // notifications are optional
+  }
+}
+
+/** "(2) FutGrid ..." in the tab title until the user comes back to the tab. */
+function flashTitle(count) {
+  if (typeof document === "undefined" || !document.hidden) return;
+  const base = document.title.replace(/^\(\d+\)\s*/, "");
+  document.title = `(${count}) ${base}`;
+  const restore = () => {
+    if (document.hidden) return;
+    document.title = document.title.replace(/^\(\d+\)\s*/, "");
+    document.removeEventListener("visibilitychange", restore);
+  };
+  document.addEventListener("visibilitychange", restore);
+}
 
 /**
  * App-wide social layer for signed-in users:
@@ -76,6 +113,12 @@ export function SocialProvider({ children }) {
       const notice = (type) => (from) => {
         if (!from?.username) return;
         void refreshFriends();
+        const who = from.displayName || from.username;
+        if (type === "request") {
+          play("pop");
+          backgroundNotify("FutGrid", tr("{name} dostluq istəyir", { name: who }), `friend-${from.username}`);
+          flashTitle(1);
+        }
         setNotices((list) =>
           [...list.filter((n) => n.from?.username !== from.username), { id: `${type}-${from.username}-${Date.now()}`, type, from, at: Date.now() }].slice(-3),
         );
@@ -84,13 +127,20 @@ export function SocialProvider({ children }) {
       socket.on("friend:accepted", notice("accepted"));
       socket.on("invite:received", (invite) => {
         if (!invite?.code || !DUEL_GAME_PATHS[invite.game]) return;
-        setInvites((list) => [...list.filter((i) => i.code !== invite.code), invite].slice(-3));
+        // Timing uses this device's clock: the server's `at` can be off by minutes on some phones.
+        const entry = { ...invite, receivedAt: Date.now(), toast: true };
+        setInvites((list) => [...list.filter((i) => i.code !== invite.code), entry].slice(-6));
+        const who = invite.from?.displayName || invite.from?.name || invite.from?.username || "?";
+        play("turn");
+        backgroundNotify(tr("{name} səni çağırır", { name: who }), gameName(invite.game), `invite-${invite.code}`);
+        flashTitle(1);
         try {
           navigator.vibrate?.([60, 40, 60]);
         } catch {
           // vibration is optional
         }
       });
+      socket.on("invite:gone", ({ code } = {}) => setInvites((list) => list.filter((i) => i.code !== code)));
     });
     const refresh = setInterval(() => void refreshFriends(), 60_000);
     return () => {
@@ -111,10 +161,19 @@ export function SocialProvider({ children }) {
     return () => clearTimeout(id);
   }, [notices]);
 
-  // Invites expire after a minute — the room may be gone by then.
+  // The toast hides after a minute; the invite stays in the friends dock for 10 minutes.
   useEffect(() => {
     if (!invites.length) return undefined;
-    const id = setTimeout(() => setInvites((list) => list.filter((i) => Date.now() - i.at < 60_000)), 5_000);
+    const id = setTimeout(() => {
+      const now = Date.now();
+      setInvites((list) => {
+        const next = list
+          .filter((i) => now - i.receivedAt < KEEP_MS)
+          .map((i) => (i.toast && now - i.receivedAt >= TOAST_MS ? { ...i, toast: false } : i));
+        const changed = next.length !== list.length || next.some((i, k) => i !== list[k]);
+        return changed ? next : list;
+      });
+    }, 5_000);
     return () => clearTimeout(id);
   }, [invites]);
 
@@ -128,12 +187,26 @@ export function SocialProvider({ children }) {
     [refreshFriends],
   );
 
+  const dismissInvite = useCallback((code) => {
+    setInvites((list) => list.filter((i) => i.code !== code));
+    socketRef.current?.emit("invite:dismiss", { code });
+  }, []);
+
+  const hideInviteToast = useCallback(
+    (code) => setInvites((list) => list.map((i) => (i.code === code ? { ...i, toast: false } : i))),
+    [],
+  );
+
   const acceptInvite = useCallback(
     (invite) => {
-      setInvites((list) => list.filter((i) => i.code !== invite.code));
-      navigate(`${DUEL_GAME_PATHS[invite.game]}?otaq=${invite.code}`);
+      dismissInvite(invite.code);
+      const path = DUEL_GAME_PATHS[invite.game];
+      const target = `${path}?otaq=${invite.code}`;
+      // Game pages read the room code once on mount, so force a fresh page when already on that game.
+      if (typeof window !== "undefined" && window.location.pathname === path) window.location.assign(target);
+      else navigate(target);
     },
-    [navigate],
+    [navigate, dismissInvite],
   );
 
   const dropNotice = useCallback((id) => setNotices((list) => list.filter((n) => n.id !== id)), []);
@@ -147,14 +220,15 @@ export function SocialProvider({ children }) {
 
   const incomingCount = friends?.incoming?.length ?? 0;
   const value = useMemo(
-    () => ({ openProfile: setProfile, friends, friendsError, refreshFriends, setFriend, incomingCount }),
-    [friends, friendsError, refreshFriends, setFriend, incomingCount],
+    () => ({ openProfile: setProfile, friends, friendsError, refreshFriends, setFriend, incomingCount, invites, acceptInvite, dismissInvite }),
+    [friends, friendsError, refreshFriends, setFriend, incomingCount, invites, acceptInvite, dismissInvite],
   );
 
   return (
     <SocialContext.Provider value={value}>
       {children}
       <Suspense fallback={null}>
+        {user ? <FriendsDock /> : null}
         {profile ? <ProfileModal username={profile} onClose={() => setProfile(null)} /> : null}
         {notices.length ? (
           <FriendToast
@@ -168,12 +242,8 @@ export function SocialProvider({ children }) {
             onDismiss={dropNotice}
           />
         ) : null}
-        {invites.length ? (
-          <InviteToast
-            invites={invites}
-            onAccept={acceptInvite}
-            onDismiss={(code) => setInvites((list) => list.filter((i) => i.code !== code))}
-          />
+        {invites.some((i) => i.toast) ? (
+          <InviteToast invites={invites.filter((i) => i.toast)} onAccept={acceptInvite} onDismiss={hideInviteToast} />
         ) : null}
       </Suspense>
     </SocialContext.Provider>

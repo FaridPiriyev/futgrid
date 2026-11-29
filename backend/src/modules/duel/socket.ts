@@ -338,6 +338,10 @@ function newPlayer(identity: SocketIdentity, socket: Socket): DuelPlayer {
 
 let activeIo: Server | null = null;
 
+/** Game invites stay for 10 minutes so a friend who opens the site a bit later still sees them. */
+const INVITE_TTL_S = 600;
+const inviteKey = (userId: string) => `fg:invites:${userId}`;
+
 /** Sends an event to every open tab of a signed-in user (friend requests, ...). */
 export function emitToUser(userId: string, event: string, payload: unknown): void {
   activeIo?.to(`user:${userId}`).emit(event, payload);
@@ -594,6 +598,25 @@ export function setupDuels(httpServer: HttpServer) {
       beat();
       const presence = setInterval(beat, 30_000);
       socket.on("disconnect", () => clearInterval(presence));
+      // Replay invites that arrived while this user was away (only rooms still waiting).
+      void (async () => {
+        const stored = await redis.hgetall(inviteKey(me.id));
+        for (const [code, raw] of Object.entries(stored)) {
+          let invite: { at?: number } | null = null;
+          try {
+            invite = JSON.parse(raw);
+          } catch {
+            invite = null;
+          }
+          const room = invite ? await readRoom(redis, code) : null;
+          const fresh = invite && Date.now() - Number(invite.at ?? 0) < INVITE_TTL_S * 1000;
+          if (!room || room.status !== "waiting" || !fresh) {
+            await redis.hdel(inviteKey(me.id), code);
+            continue;
+          }
+          socket.emit("invite:received", { ...invite, replay: true });
+        }
+      })().catch((error) => logger.warn({ err: error }, "invite replay failed"));
     }
 
     const reply = (ack: Ack | undefined, value: unknown) => {
@@ -693,12 +716,26 @@ export function setupDuels(httpServer: HttpServer) {
         from: { username: me.username, displayName: me.displayName ?? null, avatarUrl: me.avatarUrl ?? null, name: me.name },
         at: Date.now(),
       };
+      await redis
+        .multi()
+        .hset(inviteKey(friendId), code, JSON.stringify(invite))
+        .expire(inviteKey(friendId), INVITE_TTL_S)
+        .exec();
       io.to(`user:${friendId}`).emit("invite:received", invite);
       void sendPushToUser(friendId, "FutGrid", `${me.name} səni oyuna çağırır`, {
         type: "duel_invite",
         code,
         game: room.game,
       }).catch(() => {});
+      reply(ack, { ok: true });
+    });
+
+    // The invited friend accepted or dismissed it: stop replaying it on other tabs/devices.
+    on("invite:dismiss", async (payload, ack) => {
+      if (me.guest) return reply(ack, { ok: true });
+      const code = cleanCode(payload.code);
+      if (code.length === 6) await redis.hdel(inviteKey(me.id), code);
+      io.to(`user:${me.id}`).emit("invite:gone", { code });
       reply(ack, { ok: true });
     });
 

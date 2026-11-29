@@ -342,7 +342,14 @@ function SetupStage({ duel, setup, picker }) {
 
 export default function DuelLobby({ duel, children, finishedDetail = null, onBack = null, setup = null, summary = null, waitingActions = null }) {
   // Friends picked before the room exists get their invite as soon as it is created.
-  const [pending, setPending] = useState([]);
+  const [pending, setPending] = useState(() => {
+    try {
+      const friend = new URLSearchParams(window.location.search).get("dost");
+      return friend ? [friend.slice(0, 40)] : [];
+    } catch {
+      return [];
+    }
+  });
   const [invited, setInvited] = useState([]);
   const roomCode = duel.room?.code ?? null;
   const isHost = Boolean(duel.room && duel.myId && duel.room.hostId === duel.myId);
