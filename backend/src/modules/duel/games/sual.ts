@@ -133,6 +133,7 @@ function record(room: Room, ctx: Ctx, seat: string, item: Item, found = false) {
 
 export const sual: GameModule = {
   settings: normalize,
+  online: { difficulty: "normal", era: "all", maxQuestions: 20 },
 
   start(room, ctx) {
     room.state = {

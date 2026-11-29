@@ -42,6 +42,21 @@ export async function buildApp() {
     bodyLimit: 256 * 1024,
   }).withTypeProvider<ZodTypeProvider>();
 
+  // An empty body sent as application/json (older clients did this for "Dost əlavə et") is
+  // read as {} instead of being rejected with 400.
+  app.removeContentTypeParser("application/json");
+  app.addContentTypeParser("application/json", { parseAs: "string" }, (_request, body, done) => {
+    const text = typeof body === "string" ? body : body.toString("utf8");
+    if (!text.trim()) return done(null, {});
+    try {
+      done(null, JSON.parse(text));
+    } catch {
+      const error = new Error("Invalid JSON body") as Error & { statusCode: number };
+      error.statusCode = 400;
+      done(error, undefined);
+    }
+  });
+
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
@@ -85,7 +100,14 @@ export async function buildApp() {
     global: config.RATE_LIMIT_ENABLED,
     max: 300,
     timeWindow: "1 minute",
-    keyGenerator: (request) => request.ip,
+    // Mobile carriers put many players behind one IP (CGNAT), so one shared IP ran out of
+    // requests and everyone on it got errors. Count per browser (its guest id) within an IP.
+    keyGenerator: (request) => {
+      const guest = String(request.headers["x-guest-id"] ?? "").slice(0, 64);
+      return guest ? `${request.ip}|${guest}` : request.ip;
+    },
+    // Health checks and static files are not API work.
+    allowList: (request) => /^\/(health|media\/|cdn-data\/)/.test(request.url),
     errorResponseBuilder: () => errorBody("RATE_LIMITED", "en"),
   });
 

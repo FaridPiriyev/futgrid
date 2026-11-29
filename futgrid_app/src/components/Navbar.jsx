@@ -104,12 +104,30 @@ function useActiveSection(pathname) {
   return active;
 }
 
+/** Signed-in entry in the menu: the profile photo, or initials until one is uploaded. */
+function UserBadge({ user }) {
+  if (user.avatarUrl)
+    return (
+      <img
+        src={user.avatarUrl}
+        alt={initialsOf(user)}
+        className="inline-block h-9 w-9 rounded-full object-cover align-middle ring-2 ring-accent/60"
+      />
+    );
+  return (
+    <span className="inline-grid h-9 w-9 place-items-center rounded-full bg-accent-lo align-middle text-sm text-white ring-2 ring-accent/60">
+      {initialsOf(user)}
+    </span>
+  );
+}
+
 function NavLink({ link, active, onGo }) {
   return (
     <a
       href={hrefOf(link)}
       onClick={(e) => onGo(link, e)}
       aria-current={active ? "page" : undefined}
+      title={link.title}
       className={`fg-navlink ${linkBase} ${
         active ? "text-accent" : "text-nav-ink hover:text-accent"
       }`}
@@ -251,6 +269,7 @@ function MobileMenu({
                     }`}
                   />
                   {link.label}
+                  {link.title ? <span className="normal-case">{link.title}</span> : null}
                 </span>
                 <ChevronRight
                   className={`h-4 w-4 ${on ? "text-accent" : "text-nav-soft"}`}
@@ -327,7 +346,9 @@ export default function Navbar() {
   const links = useMemo(
     () =>
       ALL_LINKS.map((link) =>
-        link.key === "login" && user ? { ...link, label: initialsOf(user), badge: incomingCount } : link,
+        link.key === "login" && user
+          ? { ...link, label: <UserBadge user={user} />, title: user.displayName || user.username, badge: incomingCount }
+          : link,
       ),
     [user, incomingCount],
   );

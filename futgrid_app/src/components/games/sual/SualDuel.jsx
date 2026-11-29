@@ -201,9 +201,9 @@ function Match({ duel, data }) {
   return (
     <div className="mx-auto max-w-6xl">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:gap-4">
-        <PlayerCard side="A" name={names.A} used={usedOf(items.A)} max={max} active={phase === "play" && activeSide === "A"} found={found.A} />
+        <PlayerCard side="A" name={names.A} used={usedOf(items.A)} max={max} active={phase === "play" && activeSide === "A"} found={found.A} avatar={duel.me?.avatarUrl} />
         <span className={`${FONT} text-xl font-black text-faint md:text-3xl`}>VS</span>
-        <PlayerCard side="B" name={names.B} used={usedOf(items.B)} max={max} active={phase === "play" && activeSide === "B"} found={found.B} activeText={tr("sual verir…")} />
+        <PlayerCard side="B" name={names.B} used={usedOf(items.B)} max={max} active={phase === "play" && activeSide === "B"} found={found.B} activeText={tr("sual verir…")} avatar={duel.opponent?.avatarUrl} />
       </div>
 
       {!finished ? (

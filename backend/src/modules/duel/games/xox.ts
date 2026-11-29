@@ -143,6 +143,7 @@ function nextRound(room: Room, ctx: Ctx) {
 
 export const xox: GameModule = {
   settings: normalize,
+  online: { difficulty: "normal", multipleChoice: false, target: 2, steals: "none", timer: 60, categories: { country: true, trophy: true, coach: true } },
 
   start(room, ctx) {
     const [first, second] = room.players;

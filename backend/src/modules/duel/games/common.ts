@@ -9,6 +9,8 @@ export interface Ctx {
 
 export interface GameModule {
   settings?(raw: unknown): Record<string, any>;
+  /** Fixed rules for "Rəqib tap" (random matchmaking): nobody picks them there. */
+  online?: Record<string, unknown>;
   start(room: Room, ctx: Ctx): void;
   move(room: Room, seat: string, payload: Record<string, unknown>, ctx: Ctx): string | null;
   tick?(room: Room, ctx: Ctx): void;

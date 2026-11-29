@@ -109,6 +109,7 @@ function finishRound(room: Room, ctx: Ctx, result: Record<string, unknown>) {
 
 export const orta: GameModule = {
   settings: normalize,
+  online: { era: "all", target: 5 },
 
   start(room, ctx) {
     room.state = {

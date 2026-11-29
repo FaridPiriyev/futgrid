@@ -1,3 +1,4 @@
+import SideAvatar from "../common/SideAvatar";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Flag, RotateCcw, Timer, Trophy } from "lucide-react";
 import {
@@ -71,7 +72,7 @@ export function Tiles({ letters, sides, size, pending, spinAt = -1 }) {
   );
 }
 
-export function Scoreboard({ names, scores, active, subs }) {
+export function Scoreboard({ names, scores, active, subs, avatars }) {
   const card = (side) => {
     const s = SIDES[side];
     const on = active === side;
@@ -82,9 +83,11 @@ export function Scoreboard({ names, scores, active, subs }) {
         } ${on ? s.border : "border-edge"}`}
         style={on ? { boxShadow: `0 10px 24px -14px ${s.glow}` } : undefined}
       >
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${s.solid} ${FONT} text-sm font-black md:h-10 md:w-10 md:text-base`}>
-          {(names[side][0] ?? "?").toUpperCase()}
-        </span>
+        <SideAvatar
+          url={avatars?.[side]}
+          name={names[side]}
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${s.solid} ${FONT} text-sm font-black md:h-10 md:w-10 md:text-base`}
+        />
         <span className="min-w-0">
           <span className={`block truncate ${FONT} text-sm font-black uppercase leading-none text-ink md:text-lg`}>{names[side]}</span>
           <span className={`mt-1 block truncate ${FONT} text-[11px] text-muted md:text-xs`}>{subs?.[side] ?? ""}</span>

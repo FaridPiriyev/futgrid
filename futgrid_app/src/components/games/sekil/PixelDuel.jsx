@@ -1,3 +1,4 @@
+import SideAvatar from "../common/SideAvatar";
 import { useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ArrowRight, BellRing, Flag, Lock } from "lucide-react";
@@ -229,11 +230,11 @@ function Match({ duel, data }) {
                 answering === seat ? SIDES[side].border : "border-edge"
               }`}
             >
-              <span
+              <SideAvatar
+                url={(side === "A" ? duel.me : duel.opponent)?.avatarUrl}
+                name={names[side]}
                 className={`grid h-7 w-7 shrink-0 place-items-center rounded-full md:h-9 md:w-9 ${SIDES[side].solid} ${FONT} text-sm font-black md:text-base`}
-              >
-                {(names[side][0] ?? "?").toUpperCase()}
-              </span>
+              />
               <span className="min-w-0">
                 <span
                   className={`block truncate ${FONT} text-sm font-black uppercase text-ink md:text-lg`}

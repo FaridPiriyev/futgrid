@@ -187,6 +187,7 @@ function Match({ duel, data }) {
         scores={scores}
         active={active}
         subs={{ A: sub("A"), B: sub("B") }}
+        avatars={{ A: duel.me?.avatarUrl, B: duel.opponent?.avatarUrl }}
       />
 
       {phase === "pick" && (

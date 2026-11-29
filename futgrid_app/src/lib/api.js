@@ -58,7 +58,9 @@ async function rawRequest(path, options = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   const headers = headersFor(fetchOptions.headers);
-  if (fetchOptions.body instanceof FormData) delete headers["Content-Type"];
+  // No JSON header without a body: Fastify answers an empty "application/json" request with
+  // 400 (that was the dead "Dost əlavə et" button).
+  if (fetchOptions.body instanceof FormData || fetchOptions.body == null) delete headers["Content-Type"];
   try {
     return await fetch(`${API_URL}${path}`, {
       ...fetchOptions,
@@ -90,8 +92,24 @@ async function refreshOnce() {
   return true;
 }
 
+const TRANSIENT = new Set([502, 503, 504]);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Reads survive a server restart (every deploy) or a dropped mobile connection: one retry. */
+async function sendOnce(path, options) {
+  const read = !options.method || options.method === "GET";
+  try {
+    const response = await rawRequest(path, options);
+    if (!read || !TRANSIENT.has(response.status)) return response;
+  } catch (err) {
+    if (!read) throw err;
+  }
+  await wait(1500);
+  return rawRequest(path, options);
+}
+
 export async function apiRequest(path, options = {}, retry = true) {
-  let response = await rawRequest(path, options);
+  let response = await sendOnce(path, options);
   if (response.status === 401 && retry && !path.startsWith("/auth/")) {
     const refreshed = await refreshOnce().catch(() => false);
     if (refreshed) response = await rawRequest(path, options);

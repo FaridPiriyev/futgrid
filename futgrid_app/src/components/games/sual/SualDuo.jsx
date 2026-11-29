@@ -1,3 +1,4 @@
+import SideAvatar from "../common/SideAvatar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, EyeOff, RotateCcw, Shuffle, Trophy } from "lucide-react";
 import { answerOf, entityQuestion, pickSecret } from "../../../lib/games/questions";
@@ -58,7 +59,7 @@ function SecretPick({ data, settings, side, names, onDone }) {
   );
 }
 
-export function PlayerCard({ side, name, used, max, active, found, activeText }) {
+export function PlayerCard({ side, name, used, max, active, found, activeText, avatar }) {
   const s = SIDES[side];
   return (
     <div
@@ -67,9 +68,11 @@ export function PlayerCard({ side, name, used, max, active, found, activeText })
       } ${active ? s.border : "border-edge"}`}
       style={active ? { boxShadow: `0 10px 24px -14px ${s.glow}` } : undefined}
     >
-      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${s.solid} ${FONT} text-base font-black md:h-10 md:w-10`}>
-        {(name[0] ?? "?").toUpperCase()}
-      </span>
+      <SideAvatar
+        url={avatar}
+        name={name}
+        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${s.solid} ${FONT} text-base font-black md:h-10 md:w-10`}
+      />
       <span className="min-w-0">
         <span className={`block truncate ${FONT} text-sm font-black uppercase leading-none text-ink md:text-lg`}>{name}</span>
         <span className={`mt-1 block ${FONT} text-[11px] text-muted md:text-xs`}>

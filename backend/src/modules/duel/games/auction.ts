@@ -337,6 +337,7 @@ function lotView(room: Room) {
 
 export const auction: GameModule = {
   settings: normalize,
+  online: { formation: { GK: 1, DF: 1, MF: 1, FW: 2 }, pool: "stars", timer: 10 },
 
   start(room, ctx) {
     const slots = formationSlots(settingsOf(room).formation);

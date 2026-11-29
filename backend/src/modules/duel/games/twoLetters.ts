@@ -111,6 +111,7 @@ function endRound(room: Room, ctx: Ctx, winner: string, reason: "time" | "pass")
 
 export const twoLetters: GameModule = {
   settings: normalize,
+  online: { difficulty: "normal", seconds: 15, target: 5 },
 
   start(room, ctx) {
     room.state = {

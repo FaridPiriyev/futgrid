@@ -497,7 +497,7 @@ export function setupDuels(httpServer: HttpServer) {
       seed: 0,
       rematch: [],
       state: {},
-      settings: GAMES[game].settings?.({}) ?? {},
+      settings: GAMES[game].settings?.(GAMES[game].online ?? {}) ?? {},
       createdAt: Date.now(),
       random: true,
     };

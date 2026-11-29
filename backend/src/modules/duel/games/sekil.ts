@@ -181,6 +181,7 @@ function wrong(room: Room, ctx: Ctx, seat: string, extra: Record<string, unknown
 
 export const sekil: GameModule = {
   settings: normalize,
+  online: { grid: 16, difficulty: "easy", era: "all", target: 3, speed: 2 },
 
   start(room, ctx) {
     room.state = {
