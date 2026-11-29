@@ -73,6 +73,7 @@ export default function KaryeraYolu() {
       title={tr("Karyera yolu")}
       description={tr("Klubların ardıcıllığına bax və bu yolu keçən futbolçunu tap. 10 raund, hər raundda 3 cəhd.")}
       compact={Boolean(data)}
+      whistle={false}
     >
       <style>{CAREER_KEYFRAMES}</style>
       {body}

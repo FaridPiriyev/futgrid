@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Settings2 } from "lucide-react";
 import {
@@ -53,6 +54,17 @@ export default function AuctionGame({ data, mode, settings, onSettings }) {
   stateRef.current = state;
 
   const done = state.phase === "done";
+  const bids = state.lot?.history?.length ?? 0;
+  const sales = state.log?.length ?? 0;
+  useEffect(() => {
+    if (bids) play("coin");
+  }, [bids]);
+  useEffect(() => {
+    if (sales) play("gavel");
+  }, [sales]);
+  useEffect(() => {
+    if (done) play("finish");
+  }, [done]);
 
   useEffect(() => {
     if (done) return;

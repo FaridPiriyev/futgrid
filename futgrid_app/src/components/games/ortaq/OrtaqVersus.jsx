@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -242,20 +243,20 @@ export default function OrtaqVersus({ data, settings, onSettings }) {
     setPhase("answer");
     setAnswerer(null);
     const issue = pairProblem(picks.A, picks.B);
-    if (issue) return setFeedback({ type: "wrong", text: issue });
+    if (issue) return setFeedback(cue({ type: "wrong", text: issue }));
     if (!commonPlayers(data, picks.A, picks.B).length) {
       setPhase("done");
       setResult({ none: true });
-      setFeedback({
+      setFeedback(cue({
         type: "info",
         text: tr("Bu cütün ortaq oyunçusu yoxdur. Xal verilmir."),
-      });
+      }));
       return;
     }
-    setFeedback({
+    setFeedback(cue({
       type: "info",
       text: tr("Kim birinci deyirsə, adını seçsin və oyunçunu yazsın."),
-    });
+    }));
   };
 
   const answer = (player) => {
@@ -273,12 +274,12 @@ export default function OrtaqVersus({ data, settings, onSettings }) {
       const penalty = count % 2 === 0;
       setWrongs((w) => ({ ...w, [answerer]: count }));
       if (penalty) setScore((s) => ({ ...s, [answerer]: s[answerer] - 1 }));
-      setFeedback({
+      setFeedback(cue({
         type: "wrong",
         text: penalty
           ? tr("{answerer}: {name} ortaq oyunçu deyil. −1 xal", { answerer: names[answerer], name: player.name })
           : tr("{answerer}: {name} ortaq oyunçu deyil. Xəbərdarlıq — növbəti səhv −1 xal", { answerer: names[answerer], name: player.name }),
-      });
+      }));
       setAnswerer(null);
     }
   };
@@ -287,7 +288,7 @@ export default function OrtaqVersus({ data, settings, onSettings }) {
     setPhase("done");
     setResult({ none: false });
     setShowAnswers(true);
-    setFeedback({ type: "info", text: tr("Heç kim tapmadı. Xal verilmir.") });
+    setFeedback(cue({ type: "info", text: tr("Heç kim tapmadı. Xal verilmir.") }));
   };
 
   const startRound = (no, first) => {
@@ -319,11 +320,12 @@ export default function OrtaqVersus({ data, settings, onSettings }) {
       status={status(s)}
       active={picker === s || answerer === s || result?.by === s}
       compact={compact}
+      whistle={false}
     />
   );
 
   return (
-    <div className="relative mx-auto max-w-6xl">
+    <div className="relative mx-auto max-w-5xl">
       <div className="mb-3 flex gap-3 md:hidden">
         {panel("A", true)}
         {panel("B", true)}

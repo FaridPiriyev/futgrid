@@ -93,7 +93,7 @@ export default function IkiHerf() {
     );
   else if (!game && mode === "solo")
     body = (
-      <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+      <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
         <SettingsHeader
           title={tr("Botla")}
           accent={tr("parametrlər")}
@@ -130,7 +130,7 @@ export default function IkiHerf() {
     );
   else if (!game)
     body = (
-      <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+      <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
         <SettingsHeader
           title={tr("Eyni ekran")}
           accent={tr("parametrlər")}
@@ -172,7 +172,7 @@ export default function IkiHerf() {
     body = (
       <>
         {mode !== "friend" ? (
-          <div className="mx-auto mb-4 flex max-w-4xl justify-end">
+          <div className="mx-auto mb-4 flex max-w-5xl justify-end">
             <button type="button" onClick={() => setGame(0)} className={BTN_GHOST}>
               <span aria-hidden="true" className={SWEEP_BLUE} />
               <ArrowLeft className="h-4 w-4" />

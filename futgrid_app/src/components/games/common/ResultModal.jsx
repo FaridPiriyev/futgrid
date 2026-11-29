@@ -1,9 +1,13 @@
+import { play } from "../../../lib/sound";
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import { FONT } from "./ui";
 
 import { tr } from "../../../i18n";
-export default function ResultModal({ open, onClose, eyebrow, title, children, actions }) {
+export default function ResultModal({ open, onClose, eyebrow, title, children, actions, sound = "finish" }) {
+  useEffect(() => {
+    if (open && sound) play(sound);
+  }, [open, sound]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => e.key === "Escape" && onClose?.();

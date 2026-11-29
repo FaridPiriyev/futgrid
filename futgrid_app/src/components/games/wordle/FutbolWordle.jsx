@@ -124,6 +124,7 @@ export default function FutbolWordle() {
       title={tr("Futbol Wordle")}
       description={tr("Futbolçunun soyadını 6 cəhddə tap. Yaşıl hərf yerindədir, sarı hərf sözdə var amma başqa yerdədir, boz hərf isə yoxdur.")}
       compact={Boolean(data)}
+      whistle={false}
     >
       <style>{WORDLE_KEYFRAMES}</style>
       {body}

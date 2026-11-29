@@ -15,7 +15,7 @@ export default function HLSettings({ settings, onChange, onStart, onBack }) {
   const best = loadBest(line ? `${settings.difficulty}:line` : settings.difficulty);
 
   return (
-    <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+    <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
       <SettingsHeader
         title={tr("Tək oyunçu")}
         accent={tr("parametrlər")}

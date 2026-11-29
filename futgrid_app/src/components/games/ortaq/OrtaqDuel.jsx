@@ -1,3 +1,4 @@
+import { useCountdownTicks } from "../../../lib/sound";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, Flag, Hand, RotateCcw, Timer } from "lucide-react";
@@ -68,6 +69,7 @@ function Match({ duel, data }) {
   const answers = useMemo(() => (revealed && entities.A && entities.B ? commonPlayers(gameData, entities.A, entities.B) : []), [revealed, entities, gameData]);
   const result = state.result;
   const left = playing && state.deadline ? Math.max(0, Math.ceil((state.deadline - now) / 1000)) : null;
+  useCountdownTicks(left, playing);
   const scores = { A: state.scores?.[me] ?? 0, B: state.scores?.[opp] ?? 0 };
   const iReady = (state.ready ?? []).includes(me);
   const iGaveUp = (state.giveup ?? []).includes(me);
@@ -123,12 +125,13 @@ function Match({ duel, data }) {
       status={status(side)}
       active={(phase === "pick" && !picked[side === "A" ? me : opp]) || phase === "answer" || result?.seat === (side === "A" ? me : opp)}
       compact={compact}
+      whistle={false}
     />
   );
   const foundPlayer = result?.playerId ? gameData.playersById.get(result.playerId) ?? data.playersById.get(result.playerId) : null;
 
   return (
-    <div className="relative mx-auto max-w-6xl">
+    <div className="relative mx-auto max-w-5xl">
       <div className="mb-3 flex gap-3 md:hidden">
         {panel("A", true)}
         {panel("B", true)}

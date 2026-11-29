@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Delete, RotateCcw } from "lucide-react";
 import {
@@ -120,6 +121,17 @@ export default function WordleGame({ data, mode, difficulty, showHints = true })
 
   const won = rows.some((r) => r.word === answer);
   const done = won || rows.length >= MAX_TRIES;
+  const guesses = rows.length;
+  const firstRows = useRef(true);
+  useEffect(() => {
+    // Rows restored from the daily attempt on load are not new guesses.
+    if (firstRows.current) {
+      firstRows.current = false;
+      return;
+    }
+    if (!guesses) return;
+    play(won ? "win" : done ? "lose" : "reveal");
+  }, [guesses]); // eslint-disable-line react-hooks/exhaustive-deps
   const misses = rows.filter((r) => r.word !== answer).length;
   const keys = useMemo(() => keyStates(rows), [rows]);
 

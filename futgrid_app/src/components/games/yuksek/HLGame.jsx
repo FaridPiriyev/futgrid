@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Flame, RotateCcw, Settings2, Trophy, X } from "lucide-react";
 import {
@@ -203,6 +204,7 @@ export default function HLGame({ data, settings, onSettings }) {
     if (!game || game.phase !== "guess") return;
     ranked.record({ round: game.round - 1, direction: dir });
     const ok = isCorrect(game.a, game.b, dir);
+    play(ok ? (game.streak + 1) % 5 === 0 ? "streak" : "correct" : "wrong");
     setGame((g) => (g ? { ...g, phase: ok ? "reveal" : "wrong", correct: ok } : g));
   }, [game, ranked.record]);
 

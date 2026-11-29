@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, Crown, RotateCcw, Settings2, Sparkles, Trophy, TrendingDown } from "lucide-react";
 import {
@@ -373,6 +374,7 @@ export default function UltimateGame({ data, formation, difficulty, onAgain, onS
     const seat = next.findIndex((s, i) => s.pick && !lineup[i].pick);
     setLineup(next);
     setLastSeat(seat);
+    play(isComplete(next) ? "finish" : "pop");
     setSelected(null);
     if (isComplete(next)) return;
     roll(() => spin(combos, next, random, { avoid: seenRef.current }) ?? spin(combos, next, random));
@@ -407,9 +409,9 @@ export default function UltimateGame({ data, formation, difficulty, onAgain, onS
           <p className={`shrink-0 ${FONT} text-xs font-bold uppercase tracking-[0.12em] text-muted sm:text-sm sm:tracking-[0.18em]`}>
             {tr("Raund")} <span className="text-ink">{Math.min(filled + 1, ROUNDS)}</span> / {ROUNDS} · {formation}
           </p>
-          <div className="flex gap-1">
+          <div className="flex min-w-0 flex-1 justify-end gap-1">
             {Array.from({ length: ROUNDS }, (_, i) => (
-              <span key={i} className={`h-1.5 w-2.5 rounded-full sm:w-3.5 md:w-6 ${i < filled ? "bg-gold" : i === filled ? "bg-accent" : "bg-line/12"}`} />
+              <span key={i} className={`h-1.5 min-w-1.5 max-w-6 flex-1 rounded-full ${i < filled ? "bg-gold" : i === filled ? "bg-accent" : "bg-line/12"}`} />
             ))}
           </div>
         </div>

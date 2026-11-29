@@ -89,7 +89,7 @@ export default function KimdirBu() {
     );
   else if (!game && mode !== "friend")
     body = (
-      <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+      <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
         <SettingsHeader
           title={solo ? tr("Tək oyunçu") : tr("Eyni ekran")}
           accent={tr("parametrlər")}

@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, RotateCcw, SkipForward, Timer, Trophy } from "lucide-react";
 import { pickPhoto, pointsFor, revealOrder } from "../../../lib/games/pixel";
@@ -68,6 +69,7 @@ export default function PixelSolo({ data, settings }) {
   function endRound(won) {
     const points = won ? pointsFor(size, opened) : 0;
     const next = [...history, { player, points, opened }];
+    play(round >= total ? "finish" : won ? "correct" : "reveal");
     setHistory(next);
     setPhase(round >= total ? "done" : "round");
     if (round >= total) {
@@ -85,6 +87,7 @@ export default function PixelSolo({ data, settings }) {
       endRound(true);
       return;
     }
+    play("wrong");
     setMessage(tr("{name} deyil. Cəza: bir xana da açıldı.", { name: p.name }));
     setShake((s) => s + 1);
     setOpened((n) => Math.min(size, n + 1));

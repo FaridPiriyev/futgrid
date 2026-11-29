@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import SideAvatar from "../common/SideAvatar";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, EyeOff, RotateCcw, Shuffle, Trophy } from "lucide-react";
@@ -137,16 +138,16 @@ export default function SualDuo({ data, settings, names }) {
     setItems(nextItems);
     setFound(nextFound);
     if (entry.answer === null) {
-      setMessage({ tone: "muted", text: tr("Bu barədə məlumat yoxdur, sual sayılmadı. Yenə sən soruş.") });
+      setMessage(cue({ tone: "muted", text: tr("Bu barədə məlumat yoxdur, sual sayılmadı. Yenə sən soruş.") }));
       return;
     }
     setLock(true);
-    setMessage({
+    setMessage(cue({
       tone: entry.answer ? "good" : "bad",
       text: isFound
         ? tr("{name} tapdı!", { name: names[turn] })
         : `${entry.text} ${entry.answer ? tr("Bəli") : tr("Xeyr")}`,
-    });
+    }));
     timer.current = setTimeout(() => {
       setLock(false);
       setMessage(null);
@@ -199,7 +200,7 @@ export default function SualDuo({ data, settings, names }) {
   const s = SIDES[turn];
   const opp = otherSide(turn);
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-5xl">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:gap-4">
         <PlayerCard side="A" name={names.A} used={usedOf(items.A)} max={max} active={phase === "play" && turn === "A"} found={found.A} />
         <span className={`${FONT} text-xl font-black text-faint md:text-3xl`}>VS</span>

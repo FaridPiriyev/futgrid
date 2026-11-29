@@ -528,7 +528,7 @@ export default function Navbar() {
         <div className="relative z-20 h-11 border-b border-nav-line bg-nav-top lg:h-15 lg:border-0 lg:bg-transparent">
           <div className="mx-auto flex h-full max-w-330 items-center justify-between px-4 md:px-6">
             <span className="hidden font-['Roboto',sans-serif] text-sm text-nav-soft lg:inline">
-              {tr("Welcome to FutGrid tactical hub")}
+              {tr("FutGrid-ə xoş gəldin — futbol biliyini sına")}
             </span>
 
             <div className="flex items-center gap-4 lg:hidden">

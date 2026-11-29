@@ -155,7 +155,7 @@ function Setup({ filter, setFilter, count, onRandom, onList }) {
     setFilter({ ...filter, [key]: next });
   };
   return (
-    <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+    <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
       <SettingsHeader
         title={tr("Oyunlar")}
         accent={tr("filter")}

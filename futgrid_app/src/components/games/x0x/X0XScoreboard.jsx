@@ -1,3 +1,4 @@
+import { useCountdownTicks } from "../../../lib/sound";
 import { Timer, Zap } from "lucide-react";
 import { FONT } from "../common/ui";
 import { MARKS } from "./marks";
@@ -12,6 +13,7 @@ export default function X0XScoreboard({
   timer,
   roundOver,
 }) {
+  useCountdownTicks(timeLeft, !roundOver && timeLeft !== null);
   return (
     <div className="grid grid-cols-2 gap-3">
       {["X", "O"].map((m) => {

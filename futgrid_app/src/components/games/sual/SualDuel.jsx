@@ -1,3 +1,4 @@
+import { useCountdownTicks } from "../../../lib/sound";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Check, Shuffle, Timer } from "lucide-react";
@@ -151,6 +152,7 @@ function Match({ duel, data }) {
   const found = { A: state.found?.[me] ?? null, B: state.found?.[opp] ?? null };
   const myTurn = playing && phase === "play" && state.turn === me;
   const left = playing && state.deadline ? Math.max(0, Math.ceil((state.deadline - now) / 1000)) : null;
+  useCountdownTicks(left, myTurn);
   const asked = useMemo(() => new Map(items.A.filter((i) => i.kind === "q").map((i) => [i.id, i.answer])), [items.A]);
   const finished = !playing && duel.room?.status === "finished";
 
@@ -199,7 +201,7 @@ function Match({ duel, data }) {
   const s = SIDES[myTurn ? "A" : "B"];
   const secrets = state.secrets;
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-5xl">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:gap-4">
         <PlayerCard side="A" name={names.A} used={usedOf(items.A)} max={max} active={phase === "play" && activeSide === "A"} found={found.A} avatar={duel.me?.avatarUrl} />
         <span className={`${FONT} text-xl font-black text-faint md:text-3xl`}>VS</span>

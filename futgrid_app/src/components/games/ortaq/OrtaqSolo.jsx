@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Flag, RotateCcw, Settings2 } from "lucide-react";
 import { commonPlayers, isCommon, randomPair } from "../../../lib/games/common";
@@ -113,21 +114,21 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
       setStats((s) => ({ ...s, correct: s.correct + 1 }));
       setFound(player);
       setPhase("done");
-      setFeedback({ type: "ok", text: tr("Düzdür! +1 xal") });
+      setFeedback(cue({ type: "ok", text: tr("Düzdür! +1 xal") }));
     } else {
       setScore((s) => s - 1);
       setStats((s) => ({ ...s, wrong: s.wrong + 1 }));
-      setFeedback({
+      setFeedback(cue({
         type: "wrong",
         text: tr("{name} ortaq oyunçu deyil. −1 xal", { name: player.name }),
-      });
+      }));
     }
   };
 
   const skip = () => {
     setStats((s) => ({ ...s, skipped: s.skipped + 1 }));
     setPhase("done");
-    setFeedback({ type: "info", text: tr("Keçdin. Cavablar aşağıdadır.") });
+    setFeedback(cue({ type: "info", text: tr("Keçdin. Cavablar aşağıdadır.") }));
   };
 
   const next = () => {
@@ -156,7 +157,7 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
   if (!pair) return null;
 
   return (
-    <div className="relative mx-auto max-w-6xl">
+    <div className="relative mx-auto max-w-5xl">
       <div className="mb-3 flex gap-3 md:hidden">
         <Stat compact label={tr("Sual")} value={`${index}/${total}`} sub="" />
         <Stat

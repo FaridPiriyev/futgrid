@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { play } from "../../../lib/sound";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { FONT } from "./ui";
@@ -21,11 +22,17 @@ export default function GameLayout({
   title,
   description,
   compact = false,
+  // Whistle when the page switches to the game itself. Pages whose compact view is still
+  // the settings screen (X0X, Ortaq, Auction, Higher/Lower) turn this off.
+  whistle = true,
   children,
 }) {
+  const wasCompact = useRef(compact);
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, [compact]);
+    if (compact && !wasCompact.current && whistle) play("whistle");
+    wasCompact.current = compact;
+  }, [compact, whistle]);
 
   return (
     <section
@@ -41,7 +48,7 @@ export default function GameLayout({
       />
 
       <div
-        className={`relative z-10 mx-auto px-4 md:px-6 ${compact ? "max-w-6xl" : "max-w-5xl"}`}
+        className={`relative z-10 mx-auto px-4 md:px-6 max-w-5xl`}
       >
         {compact ? (
           <div className="flex items-center justify-between gap-4">

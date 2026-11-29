@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Eye, Flag, RotateCcw, Settings2, SkipForward } from "lucide-react";
 import {
@@ -83,7 +84,7 @@ export default function X0XMatch({ data, settings, onSettings }) {
   const nextTurn = useCallback((text, type = "info") => {
     setActiveCell(null);
     setChoices([]);
-    if (text) setFeedback({ type, text });
+    if (text) setFeedback(cue({ type, text }));
     setTurn((t) => other(t));
     setTurnId((n) => n + 1);
   }, []);

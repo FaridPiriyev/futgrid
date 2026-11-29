@@ -1,3 +1,4 @@
+import { cue, play } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronRight, Eye, RotateCcw, X } from "lucide-react";
 import { careerPath } from "../../../lib/games/career";
@@ -121,6 +122,10 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
   const [active, setActive] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [status, setStatus] = useState("play");
+  useEffect(() => {
+    const sound = { won: "win", lost: "lose" }[status];
+    if (sound) play(sound);
+  }, [status]);
   const [results, setResults] = useState([]);
   const [message, setMessage] = useState(null);
   const [shake, setShake] = useState(0);
@@ -173,7 +178,7 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
   };
 
   const fail = (text) => {
-    setMessage({ type: "bad", text });
+    setMessage(cue({ type: "bad", text }));
     setShake((s) => s + 1);
     const m = mistakes + 1;
     setMistakes(m);
@@ -187,13 +192,13 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
     if (res.type === "hit") {
       const next = filled.map((v, i) => (i === active ? true : v));
       setFilled(next);
-      setMessage({ type: "ok", text: tr("{club} — düzdür!", { club: club.name }) });
+      setMessage(cue({ type: "ok", text: tr("{club} — düzdür!", { club: club.name }) }));
       if (next.every(Boolean)) finish(next);
       else setActive(nextEmpty(next, active + 1));
       return;
     }
     if (res.type === "used") {
-      setMessage({ type: "info", text: tr("{club} artıq yerləşdirilib", { club: club.name }) });
+      setMessage(cue({ type: "info", text: tr("{club} artıq yerləşdirilib", { club: club.name }) }));
       return;
     }
     if (res.type === "elsewhere")

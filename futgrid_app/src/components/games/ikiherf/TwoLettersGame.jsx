@@ -1,3 +1,4 @@
+import { cue, useCountdownTicks } from "../../../lib/sound";
 import SideAvatar from "../common/SideAvatar";
 import { useEffect, useMemo, useState } from "react";
 import { Check, Flag, RotateCcw, Timer, Trophy } from "lucide-react";
@@ -199,25 +200,25 @@ export default function TwoLettersGame({ data, settings, names }) {
   const guess = (p) => {
     if (phase !== "play") return;
     if (used.some((u) => u.player.id === p.id)) {
-      setMessage({ bad: true, text: tr("{name} artıq yazılıb", { name: p.name }) });
+      setMessage(cue({ bad: true, text: tr("{name} artıq yazılıb", { name: p.name }) }));
       setShake((s) => s + 1);
       return;
     }
     if (!hasLetters(data, p, letters[0], letters[1])) {
-      setMessage({ bad: true, text: tr("{name} adında hər iki hərf yoxdur", { name: p.name }) });
+      setMessage(cue({ bad: true, text: tr("{name} adında hər iki hərf yoxdur", { name: p.name }) }));
       setShake((s) => s + 1);
       setPenalty((n) => n + 1);
       setLeft((s) => Math.max(0, s - PENALTY));
       return;
     }
     setUsed((u) => [...u, { player: p, side: turn }]);
-    setMessage({ bad: false, text: tr("{name} ✓", { name: p.name }) });
+    setMessage(cue({ bad: false, text: tr("{name} ✓", { name: p.name }) }));
     setTurn(otherSide(turn));
     setLeft(settings.seconds);
   };
 
   const unknown = (text) => {
-    setMessage({ bad: true, text: tr("“{text}” tanınmadı. Soyadını düzgün yaz.", { text }) });
+    setMessage(cue({ bad: true, text: tr("“{text}” tanınmadı. Soyadını düzgün yaz.", { text }) }));
     setShake((s) => s + 1);
   };
 
@@ -254,9 +255,10 @@ export default function TwoLettersGame({ data, settings, names }) {
   const tileSides = pickers;
   const s = SIDES[active ?? "A"];
   const danger = phase === "play" && left <= 5;
+  useCountdownTicks(left, phase === "play");
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-5xl">
       <p className={`mb-2 ${FONT} text-xs font-bold uppercase tracking-[0.2em] text-accent`}>
         {tr("Raund {n}", { n: round })} · {tr("{n} xala qədər", { n: settings.target })}
       </p>

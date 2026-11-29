@@ -135,6 +135,7 @@ export default function FutbolX0X() {
       title={TITLE}
       description={tr("Rejim seç, parametrləri qur və oyuna başla.")}
       compact={Boolean(data) && screen !== "modes"}
+      whistle={false}
     >
       {body}
     </GameLayout>

@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Crown, RotateCcw, Share2, Undo2 } from "lucide-react";
 import { matchesIn, pairOf, photoIndex, pick, roundName, saveResult, standings, startBracket } from "../../../lib/games/goat";
@@ -154,6 +155,7 @@ export default function GoatGame({ data, size, onSettings }) {
 
   const choose = (winner) => {
     if (chosen || state.champion) return;
+    play("tap");
     setChosen(winner.id);
     timer.current = setTimeout(() => {
       const loser = pair.find((player) => player.id !== winner.id);

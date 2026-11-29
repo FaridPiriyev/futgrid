@@ -1,3 +1,4 @@
+import { cue, useCountdownTicks } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Flag as FlagIcon, RotateCcw, Timer, Trophy } from "lucide-react";
 import { clubsOf, pickClubs } from "../../../lib/games/fiveClubs";
@@ -184,7 +185,7 @@ export default function FiveClubsGame({ data, difficulty, seconds }) {
   const chosen = set.clubs.filter((c) => selected.includes(c.id));
 
   const bad = (text) => {
-    setMessage({ bad: true, text });
+    setMessage(cue({ bad: true, text }));
     setShake((s) => s + 1);
   };
 
@@ -200,7 +201,7 @@ export default function FiveClubsGame({ data, difficulty, seconds }) {
     ranked.record({ round: found.length, playerId: p.id });
     setFound((f) => [{ player: p, clubs, count: clubs.length }, ...f]);
     setSelected([]);
-    setMessage({ bad: false, text: `${tr("+{n} xal", { n: clubs.length })} · ${p.name}` });
+    setMessage(cue({ bad: false, text: `${tr("+{n} xal", { n: clubs.length })} · ${p.name}` }));
     setFlash((fl) => {
       const n = { ...fl };
       for (const c of clubs) n[c.id] = (n[c.id] ?? 0) + 1;
@@ -214,6 +215,7 @@ export default function FiveClubsGame({ data, difficulty, seconds }) {
   };
 
   const pct = Math.max(0, left / seconds) * 100;
+  useCountdownTicks(left, !over);
   const missed = answers.filter((a) => !found.some((f) => f.player.id === a.player.id)).slice(0, 8);
 
   return (

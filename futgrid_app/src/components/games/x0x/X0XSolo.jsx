@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
@@ -150,15 +151,15 @@ export default function X0XSolo({ data, settings, onSettings }) {
         });
       }
       setBoard(next);
-      setFeedback({ type: "ok", text: tr("{name} düzgündür!", { name: player.name }) });
+      setFeedback(cue({ type: "ok", text: tr("{name} düzgündür!", { name: player.name }) }));
     } else {
-      setFeedback({
+      setFeedback(cue({
         type: "wrong",
         text:
           status === "used"
             ? tr("{name} artıq istifadə olunub.", { name: player.name })
             : tr("{name} bu xanaya uyğun deyil.", { name: player.name }),
-      });
+      }));
     }
     if (isFull(next) || remaining <= 0) finish();
   };

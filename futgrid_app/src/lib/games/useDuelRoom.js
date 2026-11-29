@@ -459,7 +459,11 @@ export function useDuelRoom({ game, invitedCode = "" }) {
   const status = room?.status;
   useEffect(() => {
     const e = roomRef.current?.state?.lastEvent;
-    if (!e || e.seat !== seat || Date.now() + offsetRef.current - (e.at ?? 0) > 3000) return;
+    if (!e || Date.now() + offsetRef.current - (e.at ?? 0) > 3000) return;
+    // Table sounds both players hear.
+    const shared = { bid: "coin", auto_open: "coin", sold: "gavel", reveal: "reveal", start: "whistle", buzz: "pop", timeout: "tickUrgent" }[e.type];
+    if (shared) play(shared);
+    if (e.seat !== seat) return;
     if (e.type === "wrong") play("wrong");
     else if (e.type === "correct" || e.type === "found") play("correct");
     try {
@@ -469,6 +473,12 @@ export function useDuelRoom({ game, invitedCode = "" }) {
       // vibration is optional
     }
   }, [lastEventAt, seat]);
+  // Kick-off whistle when the match starts.
+  const prevStatus = useRef(status);
+  useEffect(() => {
+    if (prevStatus.current !== "playing" && status === "playing") play("whistle");
+    prevStatus.current = status;
+  }, [status]);
   // Match end jingle.
   const winnerId = room?.winnerId;
   useEffect(() => {

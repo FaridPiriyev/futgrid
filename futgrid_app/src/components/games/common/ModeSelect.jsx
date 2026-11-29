@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { Monitor, User, Users, Wifi } from "lucide-react";
 import { FONT } from "./ui";
 
@@ -33,13 +34,15 @@ export default function ModeSelect({ onPick, texts = {}, friends = false, hide =
   return (
     <div>
       <h2 className={`${FONT} text-sm font-bold uppercase tracking-wide text-soft md:text-lg`}>{tr("Rejim seç")}</h2>
-      <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 md:mt-4 lg:grid-cols-4">
+      {/* As many columns as modes, so three modes don't leave an empty fourth slot. */}
+      <div className={`mt-3 grid grid-cols-1 gap-2.5 sm:gap-4 md:mt-4 ${modes.length === 3 ? "sm:grid-cols-3" : modes.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
         {[...modes].sort((a, b) => Number(Boolean(a.soon)) - Number(Boolean(b.soon))).map(({ key, Icon, title, text, soon }) => (
           <button
             key={key}
             type="button"
             disabled={soon}
             onClick={() => {
+              play("tap");
               if (key === "online") {
                 requestAutoMatch();
                 onPick("friend");

@@ -1,3 +1,4 @@
+import { useCountdownTicks } from "../../../lib/sound";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Check, Flag, RotateCcw, Timer } from "lucide-react";
@@ -115,6 +116,7 @@ function Match({ duel, data }) {
     playing && state.deadline
       ? Math.max(0, Math.ceil((state.deadline - now) / 1000))
       : 0;
+  useCountdownTicks(left, playing && phase === "play");
   const scores = { A: state.scores?.[me] ?? 0, B: state.scores?.[opp] ?? 0 };
   const used = (state.used ?? []).map((u) => ({
     player: data.playersById.get(u.playerId) ?? { id: u.playerId, name: "?" },
@@ -175,7 +177,7 @@ function Match({ duel, data }) {
   const nextIn = phase === "round" && state.deadline ? left : null;
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-5xl">
       <p
         className={`mb-2 ${FONT} text-xs font-bold uppercase tracking-[0.2em] text-accent`}
       >

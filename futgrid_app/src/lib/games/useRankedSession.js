@@ -10,7 +10,7 @@ import { checkAchievements } from "../achievements";
 function announce(result, game) {
   if (result?.rating && typeof window !== "undefined") {
     const { after, delta, overallAfter } = result.rating;
-    play(delta > 0 ? "win" : "lose");
+    if (delta > 0) play("coin");
     const sign = delta > 0 ? "+" : "";
     window.dispatchEvent(
       new CustomEvent("fg:notice", {
@@ -27,7 +27,6 @@ function announce(result, game) {
   }
   if (result?.counted && !result.rating && result.reason === "session" && typeof window !== "undefined") {
     // A guest finished a game: points aren't saved without an account.
-    play(result.score >= 0.8 ? "win" : "pop");
     window.dispatchEvent(
       new CustomEvent("fg:notice", {
         detail: tr("Əla oyun! Hesab açsan, bu nəticələr reytinqinə yazılacaq — hamı 1000 xalla başlayır."),

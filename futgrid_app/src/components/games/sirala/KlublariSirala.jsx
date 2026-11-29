@@ -80,7 +80,7 @@ export default function KlublariSirala() {
   else if (!data) body = <Loader text={tr("Oyunçular yüklənir...")} />;
   else if (!game)
     body = (
-      <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+      <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
         <SettingsHeader
           title={tr("Tək oyunçu")}
           accent={tr("parametrlər")}

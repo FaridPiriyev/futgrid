@@ -1,3 +1,4 @@
+import { play } from "../../../lib/sound";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronRight, Lightbulb, RotateCcw, SkipForward, X } from "lucide-react";
 import {
@@ -109,6 +110,10 @@ export default function CareerGame({ data, difficulty }) {
   const [hints, setHints] = useState(0);
   const [wrong, setWrong] = useState([]);
   const [status, setStatus] = useState("play");
+  useEffect(() => {
+    const sound = { right: "correct", lost: "wrong" }[status];
+    if (sound) play(sound);
+  }, [status]);
   const [results, setResults] = useState([]);
   const [shake, setShake] = useState(0);
 

@@ -92,6 +92,7 @@ export default function Auksion() {
       title={tr("Açıq Artırma")}
       description={tr("20 ₼ büdcə ilə hərraca gir, 5 oyunçuluq komanda yığ. Ən güclü heyəti quran qalib olur.")}
       compact={Boolean(data) && screen !== "modes"}
+      whistle={false}
     >
       <style>{AUCTION_KEYFRAMES}</style>
       {body}

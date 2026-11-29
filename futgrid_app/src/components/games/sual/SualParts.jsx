@@ -85,7 +85,7 @@ export function QuestionBank({ data, asked, onAsk, disabled = false, accent = "b
 
   return (
     <div>
-      <div role="tablist" aria-label={tr("Sual qrupları")} className="grid grid-cols-4 gap-1.5 sm:grid-cols-8">
+      <div role="tablist" aria-label={tr("Sual qrupları")} className="grid grid-cols-4 gap-1.5">
         {tabs.map(({ key, label, Icon, done, total }) => {
           const on = key === tab;
           const full = total != null && done === total;

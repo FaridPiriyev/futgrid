@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Eye, Send, Shuffle } from "lucide-react";
 import { buildMatcher, dateLabel, layout } from "../../../lib/games/lineups";
@@ -116,7 +117,7 @@ export default function LineupGame({ match, sides, onNext, onList }) {
     next.add(key);
     setFound(next);
     setLastHit(key);
-    setMessage({ ok: true, text: `${match[slot.side].players[slot.index].name} ✓` });
+    setMessage(cue({ ok: true, text: `${match[slot.side].players[slot.index].name} ✓` }));
     setValue("");
   };
 
@@ -134,12 +135,12 @@ export default function LineupGame({ match, sides, onNext, onList }) {
     const slot = matcher(guess, found);
     if (slot && slot !== "many") accept(slot);
     else if (slot === "many") {
-      setMessage({ ok: false, text: tr("Bir neçə oyunçuya uyğun gəlir, bir az da yaz") });
+      setMessage(cue({ ok: false, text: tr("Bir neçə oyunçuya uyğun gəlir, bir az da yaz") }));
       setShake((s) => s + 1);
       return;
     } else {
       const again = matcher(guess, new Set());
-      setMessage({ ok: false, text: again ? tr("Bu oyunçu artıq tapılıb") : tr("“{guess}” bu heyətdə yoxdur", { guess }) });
+      setMessage(cue({ ok: false, text: again ? tr("Bu oyunçu artıq tapılıb") : tr("“{guess}” bu heyətdə yoxdur", { guess }) }));
       if (!again) setMisses((m) => m + 1);
       setShake((s) => s + 1);
       setValue("");

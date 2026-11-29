@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BellRing, Flag, Lock, RotateCcw, Trophy } from "lucide-react";
 import { pickPhoto, revealOrder } from "../../../lib/games/pixel";
@@ -114,13 +115,13 @@ export default function PixelDuo({ data, settings, names }) {
     const next = { ...lockUntil, [side]: until };
     setLockUntil(next);
     setAnswering(null);
-    setMessage({
+    setMessage(cue({
       side,
       text:
         until > size
           ? `${why} · ${tr("{name} bu raundda daha cavab verə bilməz", { name: names[side] })}`
           : `${why} · ${tr("{name} növbəti {n} xana açılana qədər gözləyir", { name: names[side], n: LOCK_TILES })}`,
-    });
+    }));
     if (next.A > size && next.B > size) finishRound(null);
   }
 

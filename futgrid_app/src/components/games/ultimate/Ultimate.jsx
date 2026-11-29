@@ -54,7 +54,7 @@ export default function Ultimate() {
   else if (!data) body = <Loader text={tr("Oyunçular yüklənir...")} />;
   else if (!game)
     body = (
-      <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+      <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
         <SettingsHeader
           title={tr("Ultimate 11")}
           accent={tr("parametrlər")}

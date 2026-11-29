@@ -124,10 +124,11 @@ export default function BetaNotice() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={tr("Test mərhələsi haqqında")}
-          className={`fg-beta-anim fixed bottom-36 md:bottom-24 left-0 z-40 flex animate-[fgBetaTab_0.4s_ease-out_both] items-center gap-1.5 rounded-r-lg border border-l-0 border-yellow/40 bg-surface py-2 pl-1.5 pr-2 ${FONT} text-[11px] font-bold uppercase tracking-[0.14em] text-yellow shadow-lg transition-[padding] hover:pl-3`}
+          className={`fg-beta-anim fixed bottom-24 left-0 z-40 flex animate-[fgBetaTab_0.4s_ease-out_both] items-center gap-1.5 rounded-r-lg border border-l-0 border-yellow/40 bg-surface/90 py-2 pl-1 pr-1.5 ${FONT} text-[11px] font-bold uppercase tracking-[0.14em] text-yellow shadow-lg backdrop-blur transition-[padding] hover:pl-3 md:bottom-24 md:pl-1.5 md:pr-2`}
         >
           <FlaskConical className="h-3.5 w-3.5" />
-          Beta
+          {/* On phones only the icon: the word covered game buttons at the left edge. */}
+          <span className="hidden md:inline">Beta</span>
         </button>
       )}
     </>

@@ -1,3 +1,4 @@
+import { cue, play } from "../../../lib/sound";
 import { useEffect, useMemo, useState } from "react";
 import { Flag as FlagIcon, RotateCcw, Trophy } from "lucide-react";
 import { answerOf, entityQuestion, pickSecret } from "../../../lib/games/questions";
@@ -64,6 +65,7 @@ export default function SualSolo({ data, settings }) {
       const n = used + 1;
       setItems((list) => [...list, { id: `g-${p.id}`, text: tr("{name}?", { name: p.name }), answer: true, kind: "guess" }]);
       setPhase("won");
+      play("win");
       if (!best || n < best) {
         writeBest(bestKey, n);
         setBest(n);
@@ -71,7 +73,7 @@ export default function SualSolo({ data, settings }) {
       return;
     }
     setItems((list) => [...list, { id: `g-${p.id}`, text: tr("{name}?", { name: p.name }), answer: false, kind: "guess" }]);
-    setMessage({ bad: true, text: tr("{name} deyil. Səhv təxmin də 1 sual sayılır.", { name: p.name }) });
+    setMessage(cue({ bad: true, text: tr("{name} deyil. Səhv təxmin də 1 sual sayılır.", { name: p.name }) }));
     setShake((s) => s + 1);
   };
 
@@ -87,7 +89,7 @@ export default function SualSolo({ data, settings }) {
   const playing = phase === "play";
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-5xl">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
         <section className="rounded-2xl border border-edge bg-surface p-4 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">

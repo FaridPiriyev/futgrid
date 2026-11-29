@@ -1,3 +1,4 @@
+import { cue } from "../../../lib/sound";
 import { useEffect, useMemo, useState } from "react";
 import { Bot, Flag, RotateCcw, Timer, Trophy } from "lucide-react";
 import { LETTERS, PENALTY, countFor, examples, hasLetters, letterOptions } from "../../../lib/games/twoLetters";
@@ -119,23 +120,23 @@ export default function BotLettersGame({ data, settings, name }) {
   const guess = (p) => {
     if (phase !== "play") return;
     if (found.some((f) => f.id === p.id)) {
-      setMessage({ bad: true, text: tr("{name} artıq yazılıb", { name: p.name }) });
+      setMessage(cue({ bad: true, text: tr("{name} artıq yazılıb", { name: p.name }) }));
       setShake((s) => s + 1);
       return;
     }
     if (!hasLetters(data, p, letters[0], letters[1])) {
-      setMessage({ bad: true, text: tr("{name} adında hər iki hərf yoxdur", { name: p.name }) });
+      setMessage(cue({ bad: true, text: tr("{name} adında hər iki hərf yoxdur", { name: p.name }) }));
       setShake((s) => s + 1);
       setPenalty((n) => n + 1);
       setLeft((s) => Math.max(0, s - PENALTY));
       return;
     }
     setFound((f) => [...f, p]);
-    setMessage({ bad: false, text: tr("{name} ✓", { name: p.name }) });
+    setMessage(cue({ bad: false, text: tr("{name} ✓", { name: p.name }) }));
   };
 
   const unknown = (text) => {
-    setMessage({ bad: true, text: tr("“{text}” tanınmadı. Soyadını düzgün yaz.", { text }) });
+    setMessage(cue({ bad: true, text: tr("“{text}” tanınmadı. Soyadını düzgün yaz.", { text }) }));
     setShake((s) => s + 1);
   };
 
@@ -161,7 +162,7 @@ export default function BotLettersGame({ data, settings, name }) {
   if (phase === "pick") shown[letters.length] = botTurn ? rolling : picked;
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className={`${FONT} text-xs font-bold uppercase tracking-[0.2em] text-accent`}>
           {tr("Raund {n}", { n: Math.min(round, total) })} / {total}

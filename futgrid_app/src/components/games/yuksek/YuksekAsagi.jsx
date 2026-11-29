@@ -91,6 +91,7 @@ export default function YuksekAsagi() {
       title={tr("Yüksək yoxsa Aşağı?")}
       description={tr("İki futbolçudan hansının bazar dəyəri daha yüksəkdir? Düzgün tap, seriyanı uzat və rekordunu qır.")}
       compact={Boolean(data) && (mode === "friend" || (mode && screen !== "settings"))}
+      whistle={false}
     >
       <style>{HL_KEYFRAMES}</style>
       {body}

@@ -1,3 +1,4 @@
+import { cue, useCountdownTicks, play } from "../../../lib/sound";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Flag as FlagIcon, Lock, RotateCcw, Timer, Trophy } from "lucide-react";
 import { PENALTY, STEPS, buildPyramid, examples, fits } from "../../../lib/games/pyramid";
@@ -114,6 +115,10 @@ export default function PyramidGame({ data, difficulty, seconds }) {
   const [answers, setAnswers] = useState(() => STEPS.map(() => []));
   const [left, setLeft] = useState(seconds);
   const [status, setStatus] = useState("play");
+  useEffect(() => {
+    const sound = { won: "win", lost: "lose" }[status];
+    if (sound) play(sound);
+  }, [status]);
   const [message, setMessage] = useState(null);
   const [shake, setShake] = useState(0);
   const [penalty, setPenalty] = useState(0);
@@ -179,12 +184,12 @@ export default function PyramidGame({ data, difficulty, seconds }) {
     if (status !== "play") return;
     const mine = answers[current];
     if (mine.some((x) => x.id === p.id)) {
-      setMessage({ bad: true, text: tr("{name} artıq yazılıb", { name: p.name }) });
+      setMessage(cue({ bad: true, text: tr("{name} artıq yazılıb", { name: p.name }) }));
       setShake((s) => s + 1);
       return;
     }
     if (!fits(level, p)) {
-      setMessage({ bad: true, text: tr("{name} bu şərtə uyğun deyil", { name: p.name }) });
+      setMessage(cue({ bad: true, text: tr("{name} bu şərtə uyğun deyil", { name: p.name }) }));
       setShake((s) => s + 1);
       setPenalty((n) => n + 1);
       setLeft((s) => Math.max(0, s - PENALTY));
@@ -195,7 +200,7 @@ export default function PyramidGame({ data, difficulty, seconds }) {
     const next = answers.map((a, i) => (i === current ? nextMine : a));
     setAnswers(next);
     if (nextMine.length < level.need) {
-      setMessage({ bad: false, text: tr("{name} ✓", { name: p.name }) });
+      setMessage(cue({ bad: false, text: tr("{name} ✓", { name: p.name }) }));
       return;
     }
     if (current === levels.length - 1) {
@@ -204,12 +209,13 @@ export default function PyramidGame({ data, difficulty, seconds }) {
     }
     setCurrent((c) => c + 1);
     setLeft(seconds);
-    setMessage({ bad: false, text: tr("Səviyyə {n} tamamlandı!", { n: current + 1 }) });
+    setMessage(cue({ bad: false, text: tr("Səviyyə {n} tamamlandı!", { n: current + 1 }) }));
   };
 
   const missing = status === "lost" ? examples(data, level, answers[current], level.need) : [];
   const pct = Math.max(0, left / seconds) * 100;
   const danger = left <= 10 && status === "play";
+  useCountdownTicks(left, status === "play");
 
   const panel = (
     <div className="flex flex-col gap-4">

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, Crown, DoorOpen, Flag as FlagIcon, Handshake, RotateCcw, Share2, Swords, Trophy, WifiOff, X } from "lucide-react";
 import { FONT } from "./ui";
 import { tr } from "../../../i18n";
+import { useCountdownTicks } from "../../../lib/sound";
 import { useSocial } from "../../../lib/social";
 import { DUEL_GAME_PATHS, gameName } from "../../../lib/games/names";
 import { resultCard } from "../../../lib/shareCard";
@@ -134,6 +135,7 @@ export function DuelScoreboard({ duel, scores, turn = null, deadline = null, tot
   const me = duel.me;
   const them = duel.opponent;
   const left = deadline ? Math.max(0, Math.ceil((deadline - now) / 1000)) : null;
+  useCountdownTicks(left, left != null);
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">

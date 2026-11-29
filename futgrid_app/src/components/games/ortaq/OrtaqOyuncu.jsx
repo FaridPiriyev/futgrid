@@ -110,6 +110,7 @@ export default function OrtaqOyuncu() {
       title={TITLE}
       description={tr("İki klubda və ya klub və ölkədə ortaq olan oyunçunu tap.")}
       compact={Boolean(data) && screen !== "modes"}
+      whistle={false}
     >
       <style>{CARD_KEYFRAMES}</style>
       {body}

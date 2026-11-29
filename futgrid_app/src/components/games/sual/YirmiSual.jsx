@@ -89,7 +89,7 @@ export default function YirmiSual() {
     );
   else if (!game && mode !== "friend")
     body = (
-      <section className={`mx-auto max-w-3xl ${SETTINGS_CARD}`}>
+      <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
         <SettingsHeader
           title={solo ? tr("Tək oyunçu") : tr("Eyni ekran")}
           accent={tr("parametrlər")}
@@ -137,7 +137,7 @@ export default function YirmiSual() {
     body = (
       <>
         {mode !== "friend" ? (
-          <div className="mx-auto mb-4 flex max-w-6xl justify-end">
+          <div className="mx-auto mb-4 flex max-w-5xl justify-end">
             <button type="button" onClick={() => setGame(0)} className={BTN_GHOST}>
               <span aria-hidden="true" className={SWEEP_BLUE} />
               <ArrowLeft className="h-4 w-4" />

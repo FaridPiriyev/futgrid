@@ -30,7 +30,7 @@ export function OnlineSetupActions({ onCreate, onBack, connected = true, disable
 export const ONLINE_TITLE = () => tr("Dostla onlayn");
 export const ONLINE_STEP = () => tr("Parametrləri sən seçirsən");
 
-export default function OnlineSetup({ sub, children, onCreate, onBack, connected, disabled = false, width = "max-w-3xl" }) {
+export default function OnlineSetup({ sub, children, onCreate, onBack, connected, disabled = false, width = "max-w-5xl" }) {
   return (
     <section className={`mx-auto ${width} ${SETTINGS_CARD}`}>
       <SettingsHeader title={ONLINE_TITLE()} accent={tr("parametrlər")} sub={sub} step={ONLINE_STEP()} />

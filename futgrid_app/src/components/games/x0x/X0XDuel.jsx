@@ -258,6 +258,7 @@ function Match({ duel, data, settings }) {
 
       <ResultModal
         open={modalOpen}
+        sound="pop"
         onClose={() => setClosedRound(round)}
         eyebrow={tr("Raund {round} bitdi", { round })}
         title={

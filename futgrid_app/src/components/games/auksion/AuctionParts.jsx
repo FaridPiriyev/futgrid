@@ -1,3 +1,4 @@
+import { useCountdownTicks } from "../../../lib/sound";
 import { useState } from "react";
 import { Bot, Crown, Gift, HandCoins, HelpCircle, SkipForward, User, Wallet } from "lucide-react";
 import {
@@ -246,6 +247,7 @@ export function TimerRing({ remaining, total }) {
   const c = 2 * Math.PI * r;
   const frac = Math.max(0, Math.min(1, remaining / total));
   const urgent = remaining <= 3000;
+  useCountdownTicks(Math.ceil(remaining / 1000), remaining > 0, 3);
   return (
     <div className="relative h-20 w-20 shrink-0">
       <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90">
