@@ -341,6 +341,7 @@ function SetupStage({ duel, setup }) {
 
 export default function DuelLobby({ duel, children, finishedDetail = null, onBack = null, setup = null, summary = null, waitingActions = null }) {
   if (duel.loading && !duel.room) return <Loader text={tr("Otağa qoşulur...")} />;
+  if (duel.connecting && !duel.room) return <Loader text={tr("Serverə qoşulur...")} />;
 
   if (!duel.connected && !duel.room) {
     return (

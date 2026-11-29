@@ -118,6 +118,10 @@ export function useDuelRoom({ game, invitedCode = "" }) {
   const codeRef = useRef(invitedCode || readStored(game));
   const offsetRef = useRef(0);
   const [connected, setConnected] = useState(false);
+  // The first connect takes a moment: say "connecting" and only call it a failure after a
+  // few seconds or several refused attempts (the error screen used to flash on every visit).
+  const [failed, setFailed] = useState(false);
+  const failTimer = useRef(null);
   const [room, setRoomState] = useState(null);
   const [error, setError] = useState("");
   const [seat, setSeat] = useState(null);
@@ -175,6 +179,13 @@ export function useDuelRoom({ game, invitedCode = "" }) {
   const connect = useCallback(async () => {
     socketRef.current?.disconnect();
     setError("");
+    setFailed(false);
+    let refused = 0;
+    const armFailTimer = () => {
+      clearTimeout(failTimer.current);
+      failTimer.current = setTimeout(() => setFailed(true), 8000);
+    };
+    armFailTimer();
     // Access tokens live 15 minutes. Fetch a fresh one on every (re)connect so a
     // player who comes back after switching apps is not kicked as UNAUTHENTICATED.
     const authFor = async () => {
@@ -206,6 +217,9 @@ export function useDuelRoom({ game, invitedCode = "" }) {
 
     socket.on("connect", () => {
       authRetries = 0;
+      refused = 0;
+      clearTimeout(failTimer.current);
+      setFailed(false);
       setConnected(true);
       if (searchingRef.current && !roomRef.current) {
         socket.emit("queue:join", { game }, (response) => {
@@ -219,9 +233,12 @@ export function useDuelRoom({ game, invitedCode = "" }) {
     socket.on("connect_error", () => {
       setConnected(false);
       setJoining(false);
+      refused += 1;
+      if (refused >= 3) setFailed(true);
     });
     socket.on("disconnect", (reason) => {
       setConnected(false);
+      armFailTimer();
       // The server drops sockets with a stale token; socket.io won't retry those
       // by itself, so try again (a fresh token is fetched in `auth`).
       if (reason === "io server disconnect" && authRetries < 3) {
@@ -265,6 +282,7 @@ export function useDuelRoom({ game, invitedCode = "" }) {
       if (roomRef.current?.status === "finished") writeStored(game, "");
       socketRef.current?.disconnect();
       socketRef.current = null;
+      clearTimeout(failTimer.current);
     };
   }, [connect, game, loading]);
 
@@ -487,6 +505,7 @@ export function useDuelRoom({ game, invitedCode = "" }) {
   return {
     loading: loading || joining,
     connected,
+    connecting: !connected && !failed,
     room,
     error,
     setError,
