@@ -156,6 +156,55 @@ const CONTENT = {
       ],
       contact: "Вопросы",
     },
+    tr: {
+      kicker: "Yasal bilgi",
+      title: "Gizlilik politikası",
+      updated: "Son güncelleme: 1 Kasım 2026",
+      intro:
+        "Bu belge, FutGrid sitesini kullanırken hangi bilgilerin toplandığını, bunların nasıl kullanıldığını ve hangi haklara sahip olduğunu açıklar.",
+      sections: [
+        {
+          h: "Topladığımız bilgiler",
+          p: [
+            "Hesap oluşturmadan oynuyorsan kayıt için ad, e-posta veya şifre gibi kişisel bilgiler toplamıyoruz.",
+            "İletişim formunu doldurursan yazdığın ad, e-posta adresi ve mesaj bize gönderilir. Bu bilgileri yalnızca sana yanıt vermek için kullanırız.",
+          ],
+        },
+        {
+          h: "Tarayıcıda saklanan bilgiler",
+          p: [
+            "Oyun ayarları, günlük oyunların sonuçları, rekorlar, seçtiğin dil ve tema (açık veya koyu mod) tarayıcının belleğinde (localStorage) saklanır.",
+            "Bu bilgiler senin cihazında kalır, sunucumuza gönderilmez. Tarayıcı verilerini temizleyerek bunları istediğin zaman silebilirsin.",
+          ],
+        },
+        {
+          h: "Üçüncü taraf hizmetleri",
+          p: [
+            "İletişim formu Formspree hizmeti aracılığıyla gönderilir. Yazı tipleri Google Fonts'tan, bazı bayrak görselleri flagcdn.com'dan yüklenir. Bu hizmetler teknik nedenlerle IP adresini ve tarayıcı bilgilerini görebilir.",
+            "Kulüp, oyuncu ve teknik direktör bilgileri açık futbol kaynaklarından toplanır ve siteye statik dosya olarak eklenir.",
+          ],
+        },
+        {
+          h: "Çerezler",
+          p: [
+            "Reklam veya takip çerezleri kullanmıyoruz. Yalnızca sitenin çalışması için gereken tarayıcı belleğini kullanıyoruz.",
+          ],
+        },
+        {
+          h: "Hakların",
+          p: [
+            "Bize gönderdiğin bilgileri görme, düzeltme veya silinmesini isteme hakkın var. Bunun için aşağıdaki adrese yazman yeterli.",
+          ],
+        },
+        {
+          h: "Değişiklikler",
+          p: [
+            "Bu politika zaman zaman güncellenebilir. Yeni sürüm bu sayfada yayımlanır ve yukarıdaki tarih değişir.",
+          ],
+        },
+      ],
+      contact: "Sorular için",
+    },
   },
   terms: {
     az: {
@@ -296,6 +345,52 @@ const CONTENT = {
       ],
       contact: "Вопросы",
     },
+    tr: {
+      kicker: "Yasal bilgi",
+      title: "Kullanım şartları",
+      updated: "Son güncelleme: 1 Kasım 2026",
+      intro:
+        "FutGrid sitesini kullanarak aşağıdaki şartları kabul etmiş olursun. Şartları kabul etmiyorsan lütfen siteyi kullanma.",
+      sections: [
+        {
+          h: "Hizmet",
+          p: [
+            "FutGrid, futbol bilgisini sınamak için ücretsiz online oyunlar sunar. Oyunlar eğlence amaçlıdır, herhangi bir bahis veya para ödülü yoktur. Açık Artırma oyunundaki bütçe sanal paradır.",
+          ],
+        },
+        {
+          h: "Bilgilerin doğruluğu",
+          p: [
+            "Oyuncu, kulüp, transfer ve piyasa değeri bilgileri açık kaynaklardan toplanır ve düzenli olarak güncellenir. Bunların eksiksiz ve her zaman güncel olduğunu garanti etmiyoruz. Bir hata görürsen bize yaz.",
+          ],
+        },
+        {
+          h: "Doğru kullanım",
+          p: [
+            "Sitenin işleyişini bozmak, otomatik araçlarla toplu istek göndermek, sıralama sonuçlarını sahtelemek veya diğer kullanıcılara zarar vermek yasaktır.",
+          ],
+        },
+        {
+          h: "Fikri mülkiyet",
+          p: [
+            "FutGrid adı, logosu, tasarımı ve oyunların mekaniği FutGrid'e aittir. Kulüplerin adları, armaları ve diğer işaretleri sahiplerine aittir ve sitede yalnızca bilgi amacıyla gösterilir. FutGrid hiçbir kulüp, lig veya federasyonla resmi olarak bağlantılı değildir.",
+          ],
+        },
+        {
+          h: "Sorumluluğun sınırlandırılması",
+          p: [
+            "Site “olduğu gibi” sunulur. Kesintisiz ve hatasız çalışacağını garanti etmiyoruz ve siteyi kullanmaktan doğabilecek dolaylı zararlardan sorumlu değiliz.",
+          ],
+        },
+        {
+          h: "Değişiklikler",
+          p: [
+            "Bu şartlar zaman zaman güncellenebilir. Değişiklikten sonra siteyi kullanmaya devam etmek yeni şartları kabul etmek anlamına gelir.",
+          ],
+        },
+      ],
+      contact: "Sorular için",
+    },
   },
 };
 
@@ -304,7 +399,7 @@ const OTHER = {
   terms: { to: "/mexfilik-siyaseti", key: "privacy" },
 };
 
-const BACK = { az: "Ana səhifə", en: "Home", ru: "Главная" };
+const BACK = { az: "Ana səhifə", en: "Home", ru: "Главная", tr: "Ana sayfa" };
 
 export default function Legal({ page, lang }) {
   const doc = CONTENT[page][lang] ?? CONTENT[page].az;

@@ -79,7 +79,7 @@ function ScrollManager() {
 }
 
 const SITE = "https://futgrid.az";
-const LOCALES = { az: "az_AZ", en: "en_US", ru: "ru_RU" };
+const LOCALES = { az: "az_AZ", en: "en_US", ru: "ru_RU", tr: "tr_TR" };
 
 const PAGES = {
   "/": () => [

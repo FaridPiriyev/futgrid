@@ -35,6 +35,7 @@ function FriendButton({ profile, onChange }) {
   const { setFriend } = useSocial();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirming, setConfirming] = useState(false);
   if (!user) {
     return (
       <Link to="/hesab" className={`${BTN} border border-line/20 text-ink hover:border-accent hover:text-accent`}>
@@ -45,6 +46,7 @@ function FriendButton({ profile, onChange }) {
   }
   if (profile.friendStatus === "self") return null;
   const run = async (action) => {
+    setConfirming(false);
     setBusy(true);
     setError("");
     try {
@@ -64,9 +66,26 @@ function FriendButton({ profile, onChange }) {
   const errorLine = error ? <p className={`mt-2 ${FONT} text-xs text-bad-hi`}>{error}</p> : null;
   const status = profile.friendStatus;
   let button;
-  if (status === "friends")
+  if (status === "friends" && confirming)
     button = (
-      <button type="button" disabled={busy} onClick={() => void run("remove")} className={`${BTN} group border border-good/40 text-good-hi hover:border-bad/50 hover:text-bad-hi`}>
+      <div role="alertdialog" aria-label={tr("Dostluqdan çıxar")} className="rounded-[12px] border border-bad/40 bg-bad/10 p-3">
+        <p className={`${FONT} text-sm font-bold text-ink`}>
+          {tr("@{u} dostluqdan çıxarılsın? Əminsən?", { u: profile.username })}
+        </p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <button type="button" autoFocus disabled={busy} onClick={() => void run("remove")} className={`${BTN} bg-bad/80 text-white hover:bg-bad`}>
+            <UserMinus className="h-4 w-4" />
+            {tr("Bəli, çıxar")}
+          </button>
+          <button type="button" disabled={busy} onClick={() => setConfirming(false)} className={`${BTN} border border-line/20 text-muted hover:text-ink`}>
+            {tr("Ləğv et")}
+          </button>
+        </div>
+      </div>
+    );
+  else if (status === "friends")
+    button = (
+      <button type="button" disabled={busy} onClick={() => setConfirming(true)} className={`${BTN} group border border-good/40 text-good-hi hover:border-bad/50 hover:text-bad-hi`}>
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 group-hover:hidden" />}
         <UserMinus className="hidden h-4 w-4 group-hover:block" />
         <span className="group-hover:hidden">{tr("Dostsunuz")}</span>

@@ -1,14 +1,16 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import en from "./en.json";
 import ru from "./ru.json";
+import trDict from "./tr.json";
 
-const DICTS = { en, ru };
+const DICTS = { en, ru, tr: trDict };
 const KEY = "fg-lang";
 
 export const LANGS = [
   { code: "az", label: "AZ", name: "Azərbaycanca" },
   { code: "en", label: "EN", name: "English" },
   { code: "ru", label: "RU", name: "Русский" },
+  { code: "tr", label: "TR", name: "Türkçe" },
 ];
 
 const read = () => {

@@ -6,7 +6,7 @@ import GameLayout from "../common/GameLayout";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
 import LineupGame, { LINEUP_KEYFRAMES } from "./LineupGame";
 
-import { tr } from "../../../i18n";
+import { getLang, tr } from "../../../i18n";
 const RECENT_KEY = "futgrid:heyet:recent";
 const FILTER_KEY = "futgrid:heyet:filter";
 
@@ -26,7 +26,10 @@ const KIND_LABEL = {
 };
 
 const SUFFIX = { 0: "ci", 10: "cu", 20: "ci", 30: "cu", 40: "cı", 50: "ci", 60: "cı", 70: "ci", 80: "ci", 90: "cı" };
-const decadeLabel = (d) => tr("{d}-{s} illər", { d, s: SUFFIX[d % 100] ?? "ci" });
+// Turkish plural follows the spoken number: 1990'lar, 2000'ler.
+const TR_SUFFIX = { 0: "ler", 10: "lar", 20: "ler", 30: "lar", 40: "lar", 50: "ler", 60: "lar", 70: "ler", 80: "ler", 90: "lar" };
+const decadeLabel = (d) =>
+  tr("{d}-{s} illər", { d, s: (getLang() === "tr" ? TR_SUFFIX : SUFFIX)[d % 100] ?? (getLang() === "tr" ? "ler" : "ci") });
 
 const gamesOf = (filter) =>
   filterMatches(filter).flatMap((m) =>

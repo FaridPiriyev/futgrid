@@ -45,7 +45,7 @@ export function entityIndex(data) {
       get label() {
         return countryName(code, data);
       },
-      search: [countryName(code, data, "az"), countryName(code, data, "en"), countryName(code, data, "ru")].join(" "),
+      search: [countryName(code, data, "az"), countryName(code, data, "en"), countryName(code, data, "ru"), countryName(code, data, "tr")].join(" "),
       flag: countryFlag(code, data),
       images: [info?.flag_url, `https://flagcdn.com/${code.toLowerCase()}.svg`].filter(Boolean),
       ids,

@@ -18,12 +18,14 @@ const copy = {
       az: "FutGrid e-poçtunuzu təsdiqləyin",
       en: "Verify your FutGrid email",
       ru: "Подтвердите email FutGrid",
+      tr: "FutGrid e-postanızı doğrulayın",
     },
-    action: { az: "E-poçtu təsdiqlə", en: "Verify email", ru: "Подтвердить email" },
+    action: { az: "E-poçtu təsdiqlə", en: "Verify email", ru: "Подтвердить email", tr: "E-postayı doğrula" },
     intro: {
       az: "FutGrid hesabınızı aktivləşdirmək üçün aşağıdakı keçidə klikləyin.",
       en: "Click the link below to activate your FutGrid account.",
       ru: "Нажмите на ссылку ниже, чтобы активировать аккаунт FutGrid.",
+      tr: "FutGrid hesabınızı etkinleştirmek için aşağıdaki bağlantıya tıklayın.",
     },
   },
   reset: {
@@ -31,12 +33,14 @@ const copy = {
       az: "FutGrid şifrə sıfırlama",
       en: "Reset your FutGrid password",
       ru: "Сброс пароля FutGrid",
+      tr: "FutGrid şifre sıfırlama",
     },
-    action: { az: "Şifrəni sıfırla", en: "Reset password", ru: "Сбросить пароль" },
+    action: { az: "Şifrəni sıfırla", en: "Reset password", ru: "Сбросить пароль", tr: "Şifreyi sıfırla" },
     intro: {
       az: "Şifrənizi sıfırlamaq üçün aşağıdakı keçidə klikləyin. Keçid 1 saat etibarlıdır.",
       en: "Click the link below to reset your password. This link is valid for 1 hour.",
       ru: "Нажмите на ссылку ниже, чтобы сбросить пароль. Ссылка действует 1 час.",
+      tr: "Şifrenizi sıfırlamak için aşağıdaki bağlantıya tıklayın. Bağlantı 1 saat geçerlidir.",
     },
   },
 };

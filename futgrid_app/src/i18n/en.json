@@ -1587,5 +1587,7 @@
   "Dostlarını dəvət et": "Invite your friends",
   "Otaq yaradılan kimi seçdiyin dostlara dəvət gedəcək.": "Your selected friends get an invite as soon as the room is created.",
   "Dostunu seç, sonra “Otaq yarat” bas — dəvət avtomatik gedəcək.": "Pick a friend, then press “Create room” — the invite is sent automatically.",
-  "Seçildi": "Selected"
+  "Seçildi": "Selected",
+  "@{u} dostluqdan çıxarılsın? Əminsən?": "Remove @{u} from friends? Are you sure?",
+  "Bəli, çıxar": "Yes, remove"
 }

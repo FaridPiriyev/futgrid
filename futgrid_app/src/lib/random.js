@@ -25,7 +25,7 @@ export const todayKey = (date = new Date()) =>
   new Date(date.getTime() + BAKU_OFFSET_MS).toISOString().slice(0, 10);
 
 const AZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
-const LOCALE = { en: "en-GB", ru: "ru-RU" };
+const LOCALE = { en: "en-GB", ru: "ru-RU", tr: "tr-TR" };
 export function todayLabel(date = new Date()) {
   const key = todayKey(date);
   const [, month, day] = key.split("-").map(Number);

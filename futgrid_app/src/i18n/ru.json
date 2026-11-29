@@ -1585,5 +1585,7 @@
   "Dostlarını dəvət et": "Пригласи друзей",
   "Otaq yaradılan kimi seçdiyin dostlara dəvət gedəcək.": "Выбранные друзья получат приглашение, как только комната будет создана.",
   "Dostunu seç, sonra “Otaq yarat” bas — dəvət avtomatik gedəcək.": "Выбери друга и нажми «Создать комнату» — приглашение уйдёт автоматически.",
-  "Seçildi": "Выбран"
+  "Seçildi": "Выбран",
+  "@{u} dostluqdan çıxarılsın? Əminsən?": "Удалить @{u} из друзей? Вы уверены?",
+  "Bəli, çıxar": "Да, удалить"
 }

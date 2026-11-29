@@ -118,19 +118,19 @@ const TROPHY_PICKS = [
 
 const SPECIAL_COUNTRIES = {
   "GB-ENG": {
-    names: { az: "İngiltərə", en: "England", ru: "Англия" },
+    names: { az: "İngiltərə", en: "England", ru: "Англия", tr: "İngiltere" },
     flag: "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
   },
   "GB-SCT": {
-    names: { az: "Şotlandiya", en: "Scotland", ru: "Шотландия" },
+    names: { az: "Şotlandiya", en: "Scotland", ru: "Шотландия", tr: "İskoçya" },
     flag: "🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",
   },
   "GB-WLS": {
-    names: { az: "Uels", en: "Wales", ru: "Уэльс" },
+    names: { az: "Uels", en: "Wales", ru: "Уэльс", tr: "Galler" },
     flag: "🏴\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}",
   },
   "GB-NIR": {
-    names: { az: "Şimali İrlandiya", en: "Northern Ireland", ru: "Северная Ирландия" },
+    names: { az: "Şimali İrlandiya", en: "Northern Ireland", ru: "Северная Ирландия", tr: "Kuzey İrlanda" },
     flag: "🇬🇧",
   },
 };
