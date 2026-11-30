@@ -607,6 +607,9 @@ model UserRating {
   losses    Int      @default(0)
   draws     Int      @default(0)
   peak      Float    @default(1000)
+  /// Unfinished run of correct answers in bot games (+1 rating per full run), and its level.
+  soloStreak      Int      @default(0) @map("solo_streak")
+  soloStreakLevel String?  @map("solo_streak_level")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

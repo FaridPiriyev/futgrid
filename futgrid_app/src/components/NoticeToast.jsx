@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Info, X } from "lucide-react";
 import { tr } from "../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 
 /** Shows messages sent with `window.dispatchEvent(new CustomEvent("fg:notice", { detail: text }))`. */
 export default function NoticeToast() {

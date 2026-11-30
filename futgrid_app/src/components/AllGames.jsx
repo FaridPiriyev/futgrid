@@ -28,8 +28,8 @@ import LiveBadge from "./games/common/LiveBadge";
 import { playingNow, useLive } from "../lib/live";
 import { BUILD_ID } from "../lib/buildId";
 import AdSlot from "./AdSlot";
-const FONT = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const FONT = "font-display";
+const BODY = "font-sans";
 
 const BACKGROUND = `/images/background_games.webp?v=${BUILD_ID}`;
 

@@ -4,7 +4,7 @@ import { api } from "../../lib/api";
 import AchievementGrid from "../social/AchievementGrid";
 import { tr } from "../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 
 /** Own achievements on the account page. Shows a clear message instead of disappearing on errors. */
 export default function MyAchievements() {

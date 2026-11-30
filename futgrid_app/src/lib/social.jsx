@@ -244,11 +244,6 @@ export function SocialProvider({ children }) {
     api.delete(`/invites/${code}`).catch(() => socketRef.current?.emit("invite:dismiss", { code }));
   }, []);
 
-  const hideInviteToast = useCallback(
-    (code) => setInvites((list) => list.map((i) => (i.code === code ? { ...i, toast: false } : i))),
-    [],
-  );
-
   const acceptInvite = useCallback(
     (invite) => {
       dismissInvite(invite.code);
@@ -280,20 +275,29 @@ export function SocialProvider({ children }) {
       <Suspense fallback={null}>
         {user ? <FriendsDock /> : null}
         {profile ? <ProfileModal username={profile} onClose={() => setProfile(null)} /> : null}
-        {notices.length ? (
-          <FriendToast
-            notices={notices}
-            onAccept={(n) => answerNotice(n, "add")}
-            onDecline={(n) => answerNotice(n, "remove")}
-            onOpen={(n) => {
-              dropNotice(n.id);
-              setProfile(n.from.username);
-            }}
-            onDismiss={dropNotice}
-          />
-        ) : null}
-        {invites.some((i) => i.toast) ? (
-          <InviteToast invites={invites.filter((i) => i.toast)} onAccept={acceptInvite} onDismiss={hideInviteToast} />
+        {/* One stack at the top for everything that needs an answer: game invites first
+            (they expire), then friend requests. Both answer with ✓ / ✕ in place. */}
+        {notices.length || invites.some((i) => i.toast) ? (
+          <div
+            aria-live="polite"
+            className="pointer-events-none fixed inset-x-3 top-20 z-[70] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-5"
+          >
+            {invites.some((i) => i.toast) ? (
+              <InviteToast invites={invites.filter((i) => i.toast)} onAccept={acceptInvite} onDecline={dismissInvite} />
+            ) : null}
+            {notices.length ? (
+              <FriendToast
+                notices={notices}
+                onAccept={(n) => answerNotice(n, "add")}
+                onDecline={(n) => answerNotice(n, "remove")}
+                onOpen={(n) => {
+                  dropNotice(n.id);
+                  setProfile(n.from.username);
+                }}
+                onDismiss={dropNotice}
+              />
+            ) : null}
+          </div>
         ) : null}
       </Suspense>
     </SocialContext.Provider>

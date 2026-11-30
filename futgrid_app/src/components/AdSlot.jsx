@@ -48,7 +48,7 @@ export default function AdSlot({ className = "" }) {
   if (!enabled) return null;
   return (
     <aside aria-label={tr("Reklam")} className={`mx-auto w-full max-w-5xl px-4 md:px-6 ${className}`}>
-      <p className="mb-1.5 text-center font-['Roboto_Condensed',sans-serif] text-[10px] font-bold uppercase tracking-[0.2em] text-faint">
+      <p className="mb-1.5 text-center font-display text-[10px] font-bold uppercase tracking-[0.2em] text-faint">
         {tr("Reklam")}
       </p>
       <ins

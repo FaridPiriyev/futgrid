@@ -8,7 +8,8 @@ import { ELO_FLOOR, ELO_START, OVERALL_GAME } from "../duel/rating.js";
  * One rating system for the whole site.
  *
  * - Every game has its own rating, everyone starts at 1000 (X0X 1000, Açıq Artırma 1000, …).
- * - Solo games against the bot move it a little: a win is +5 (easy +3, hard +8).
+ * - Solo games against the bot: every run of correct answers in a row gives +1 (easy needs 4
+ *   in a row, normal 3, hard 2). A wrong answer only breaks the run, it never takes rating away.
  * - Online duels (friend or random opponent) use Elo: about ±20 against an equal opponent.
  * - The overall rating ("overall" row) starts at 1000 and moves by exactly the same deltas,
  *   so it is 1000 + the sum of all per-game changes. That is the number on the home page.
@@ -117,15 +118,46 @@ export async function applyRatingChanges(
   return out;
 }
 
-const SOLO_WIN = { easy: 3, normal: 5, hard: 8 } as const;
-const SOLO_LOSS = { easy: -3, normal: -2, hard: -1 } as const;
+/** Correct answers in a row needed for +1 rating against the bot, per level. */
+export const SOLO_RUN = { easy: 4, normal: 3, hard: 2 } as const;
+export type SoloLevel = keyof typeof SOLO_RUN;
 
-/** Bot games: score is 0..1. Win (≥ 0.8) → +3/+5/+8, middling → +1, poor (< 0.4) → small loss. */
-export function soloDelta(score: number, difficulty: string): { delta: number; result: RatingResult } {
-  const level = (difficulty in SOLO_WIN ? difficulty : "normal") as keyof typeof SOLO_WIN;
-  if (score >= 0.8) return { delta: SOLO_WIN[level], result: "wins" };
-  if (score >= 0.4) return { delta: 1, result: "draws" };
-  return { delta: SOLO_LOSS[level], result: "losses" };
+const levelOf = (difficulty: string): SoloLevel =>
+  (difficulty in SOLO_RUN ? difficulty : "normal") as SoloLevel;
+
+/**
+ * Bot games, answer by answer: each correct answer extends the run, every full run
+ * (4 / 3 / 2 in a row) is +1 and the count starts again; a wrong answer resets the run.
+ * Nothing is ever subtracted. `carried` is the unfinished run from the previous game of the
+ * same game and level, so short games (one Wordle word, a lost Higher/Lower) still add up.
+ */
+export function soloRunDelta(
+  outcomes: boolean[],
+  difficulty: string,
+  carried = 0,
+): { delta: number; streak: number; need: number } {
+  const need = SOLO_RUN[levelOf(difficulty)];
+  let streak = Math.max(0, Math.min(carried, need - 1));
+  let delta = 0;
+  for (const correct of outcomes) {
+    if (!correct) {
+      streak = 0;
+      continue;
+    }
+    streak += 1;
+    if (streak >= need) {
+      delta += 1;
+      streak = 0;
+    }
+  }
+  return { delta, streak, need };
+}
+
+/** Win/draw/loss for the per-game record (win rate on the boards). Does not move the rating. */
+export function soloOutcome(score: number): RatingResult {
+  if (score >= 0.8) return "wins";
+  if (score >= 0.4) return "draws";
+  return "losses";
 }
 
 export async function applySoloResult(
@@ -133,13 +165,28 @@ export async function applySoloResult(
   gameId: string,
   score: number,
   difficulty: string,
+  outcomes: boolean[],
   sessionId?: string,
 ) {
-  const { delta, result } = soloDelta(score, difficulty);
-  const applied = await prisma.$transaction((tx) =>
-    applyRatingChanges(tx, [{ userId, gameId, delta, result, source: "solo", sessionId }]),
-  );
-  return applied.get(userId) ?? null;
+  const level = levelOf(difficulty);
+  return prisma.$transaction(async (tx) => {
+    await lockRatings(tx, [userId], [gameId, OVERALL_GAME]);
+    const [state] = await tx.$queryRaw<{ streak: number; level: string | null }[]>`
+      SELECT solo_streak AS streak, solo_streak_level AS level
+      FROM user_ratings
+      WHERE user_id = ${userId}::uuid AND game_id = ${gameId}`;
+    // A run only carries over on the same level: switching easy -> hard starts from zero.
+    const carried = state?.level === level ? state.streak : 0;
+    const { delta, streak, need } = soloRunDelta(outcomes, level, carried);
+    await tx.$executeRaw`
+      UPDATE user_ratings SET solo_streak = ${streak}, solo_streak_level = ${level}
+      WHERE user_id = ${userId}::uuid AND game_id = ${gameId}`;
+    const applied = await applyRatingChanges(tx, [
+      { userId, gameId, delta, result: soloOutcome(score), source: "solo", sessionId },
+    ]);
+    const change = applied.get(userId);
+    return change ? { ...change, streak, need } : null;
+  });
 }
 
 /** Moves a rating (and the overall rating) by `delta` without counting a game. Used by admin tools. */

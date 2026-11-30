@@ -137,11 +137,14 @@
     transform-origin: top;
     animation: fg-bar-in 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both;
   }
+  /* Ambient loops (photo zoom, drifting halftone, running stripes, pulsing lines) used to
+     run on every page at once: twelve things moving while you read. They now stand still;
+     motion is kept for entrances, feedback and live data (online dots). */
   .fg-kb {
-    animation: fg-kb 16s ease-in-out infinite alternate;
+    animation: none;
   }
   .fg-drift {
-    animation: fg-drift 4s linear infinite;
+    animation: none;
   }
   .fg-stripes-move {
     animation: fg-stripes 24s linear infinite;
@@ -165,7 +168,7 @@
     animation-duration: 30s;
   }
   .fg-ln {
-    animation: fg-ln 2.8s ease-in-out infinite;
+    animation: none;
   }
   .fg-ping-y {
     animation: fg-ping-y 2s ease-out infinite;
@@ -192,14 +195,15 @@
     transform-origin: 30% 75%;
     animation: fg-gavel 2.6s ease-in-out infinite;
   }
+  /* Attention cues play twice, then rest. */
   .fg-hop {
-    animation: fg-hop 2.8s ease-in-out infinite;
+    animation: fg-hop 2.8s ease-in-out 2;
   }
   .fg-shine-gold {
-    animation: fg-shine-gold 3.4s ease-in-out infinite;
+    animation: fg-shine-gold 3.4s ease-in-out 2;
   }
   .fg-bar-run {
-    animation: fg-bar-run 3s linear infinite;
+    animation: none;
   }
   .fg-wipe {
     color: var(--fg-accent);
@@ -521,5 +525,25 @@
   }
   .fg-logo:where([data-theme="dark"] *) {
     filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.95)) drop-shadow(0 0 1.5px rgb(255 255 255 / 0.55)) drop-shadow(0 3px 8px rgb(0 0 0 / 0.5));
+  }
+}
+
+/* Top notifications (game invites, friend requests) slide down into place. */
+@keyframes fg-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fg-toast-in {
+  animation: fg-toast-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fg-toast-in {
+    animation: none;
   }
 }

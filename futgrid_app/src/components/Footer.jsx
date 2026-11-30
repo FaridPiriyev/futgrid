@@ -9,8 +9,8 @@ import { SiteLogo } from "./Navbar";
 import { tr } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/contact";
 import { BUILD_ID } from "../lib/buildId";
-const HEAD = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const HEAD = "font-display";
+const BODY = "font-sans";
 
 const FOOTER_STYLE = `
 @keyframes fgBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }

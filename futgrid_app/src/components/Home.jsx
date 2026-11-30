@@ -30,8 +30,8 @@ import { tr, langBase } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/contact";
 import { BUILD_ID } from "../lib/buildId";
 import AdSlot from "./AdSlot";
-const FONT = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const FONT = "font-display";
+const BODY = "font-sans";
 const HERO_FONT = "font-['Tektur',sans-serif]";
 
 const PERIODS = [
@@ -265,44 +265,16 @@ function CountUp({ value, run, duration = 1200 }) {
   return String(shown).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 }
 
-function Kicker({ children, center = true, className = "" }) {
-  const line = "fg-ln h-0.5 w-10 bg-accent md:w-14";
-  return (
-    <p
-      className={`flex items-center gap-3.5 ${center ? "justify-center" : ""} ${FONT} text-base font-bold uppercase tracking-widest text-accent md:text-lg ${className}`}
-    >
-      <span aria-hidden="true" className={line} />
-      {children}
-      {center && <span aria-hidden="true" className={line} />}
-    </p>
-  );
-}
-
-function SectionHeading({ kicker, children, center = true }) {
+// One heading per section. The small tracked "kicker" line that used to sit above every
+// title ("Necə işləyir", "Ən yaxşılar"...) only repeated the heading below it.
+function SectionHeading({ children, center = true }) {
   return (
     <div data-reveal className={`${REVEAL.up} ${center ? "text-center" : ""}`}>
-      <Kicker center={center}>{kicker}</Kicker>
       <h2
-        className={`mt-2 ${FONT} text-4xl font-black uppercase leading-none text-ink sm:text-5xl md:text-6xl`}
+        className={`${FONT} text-4xl font-black uppercase leading-none text-ink sm:text-5xl md:text-6xl`}
       >
         {children}
       </h2>
-    </div>
-  );
-}
-
-function Marquee({ items, className, sep, sepClass, reverse = false }) {
-  const row = [...items, ...items];
-  return (
-    <div
-      className={`fg-marquee ${reverse ? "fg-marquee-rev" : ""} ${className}`}
-    >
-      {row.map((item, i) => (
-        <span key={i} className="flex shrink-0 items-center gap-10 pr-10">
-          <span>{item}</span>
-          <span className={sepClass}>{sep}</span>
-        </span>
-      ))}
     </div>
   );
 }
@@ -311,11 +283,6 @@ const roundDown = (n, step = 1000) =>
   `${String(Math.floor(n / step) * step).replace(/\B(?=(\d{3})+(?!\d))/g, " ")}+`;
 
 const HIGHLIGHT = "text-yellow light:text-gold-hi";
-const STAR = (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3 w-3 fill-current">
-    <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" />
-  </svg>
-);
 
 function DailyCard() {
   const day = pad(new Date().getDate());
@@ -410,29 +377,23 @@ function Hero({ stats }) {
       <div className="mx-auto grid grid-cols-1 w-full max-w-330 items-center gap-10 px-4 pb-12 pt-8 sm:pb-14 md:px-6 md:pt-12 lg:grid-cols-2 lg:gap-14 lg:pb-16 lg:pt-14">
         <div className="flex min-w-0 flex-col items-start">
           <p
-            className={`fg-fade inline-flex items-center gap-2.5 rounded-full border border-yellow/35 px-3.5 py-2 ${FONT} text-xs font-bold uppercase tracking-[0.14em] light:border-gold/40 sm:text-[13px] ${HIGHLIGHT}`}
+            aria-live="polite"
+            className={`fg-fade flex flex-wrap items-center gap-x-3 gap-y-1 ${FONT} text-[15px] font-semibold text-muted sm:text-base`}
           >
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-current"
-            />
-            {tr("{n} futbol oyunu · Pulsuz", { n: GAME_CATALOG.length })}
-          </p>
-          {visitors > 0 ? (
-            <p
-              aria-live="polite"
-              className={`fg-fade mt-2.5 inline-flex items-center gap-2 rounded-full border border-good/30 bg-good/8 px-3 py-1.5 ${FONT} text-xs font-bold uppercase tracking-[0.12em] text-good-hi sm:text-[13px]`}
-            >
-              <span aria-hidden="true" className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
+            <span className={HIGHLIGHT}>
+              {tr("{n} futbol oyunu · Pulsuz", { n: GAME_CATALOG.length })}
+            </span>
+            {visitors > 0 ? (
+              <span className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-70" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
+                </span>
+                {tr("Hazırda saytda {n} nəfər", { n: visitors.toLocaleString("az-AZ") })}
+                {live?.playing ? <span>· {tr("{n} oynayır", { n: live.playing })}</span> : null}
               </span>
-              {tr("Hazırda saytda {n} nəfər", { n: visitors.toLocaleString("az-AZ") })}
-              {live?.playing ? (
-                <span className="font-semibold normal-case tracking-normal text-muted">· {tr("{n} oynayır", { n: live.playing })}</span>
-              ) : null}
-            </p>
-          ) : null}
+            ) : null}
+          </p>
 
           <h1
             className={`mt-5 ${FONT} text-[44px] font-extrabold uppercase leading-[0.95] tracking-[-0.01em] text-ink sm:mt-6 sm:text-6xl lg:text-[80px]`}
@@ -511,14 +472,6 @@ function Hero({ stats }) {
         </div>
       </div>
 
-      <div className="overflow-hidden border-y border-line/8 bg-navy">
-        <Marquee
-          items={GAME_CATALOG.map((g) => g.title)}
-          sep={STAR}
-          sepClass="inline-flex text-yellow"
-          className={`py-4 ${FONT} text-sm font-bold uppercase tracking-[0.16em] text-[#dbe4ff]`}
-        />
-      </div>
     </section>
   );
 }
@@ -645,7 +598,7 @@ function HowItWorks({ signedIn }) {
   return (
     <section id="about" className="relative w-full bg-page py-16 md:py-24">
       <div className="relative mx-auto max-w-330 px-4 md:px-6">
-        <SectionHeading kicker={tr("Necə işləyir")}>
+        <SectionHeading>
           {tr("3 addımda")}{" "}
           <span className={HIGHLIGHT}>{tr("oyuna başla")}</span>
         </SectionHeading>
@@ -777,10 +730,6 @@ function DuelBanner() {
       data-reveal
       className={`${REVEAL.up} relative mt-6 grid grid-cols-1 items-center gap-8 overflow-hidden rounded-[22px] border border-accent/20 bg-navy p-6 text-white sm:p-8 md:mt-8 lg:grid-cols-[1.15fr_1fr] lg:gap-10 lg:px-11 lg:py-10`}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,.025)_0_90px,transparent_90px_180px)]"
-      />
       <div className="relative min-w-0">
         <p
           className={`inline-flex items-center gap-2 ${FONT} text-xs font-bold uppercase tracking-[0.16em] text-yellow sm:text-[13px]`}
@@ -800,7 +749,7 @@ function DuelBanner() {
           className={`mt-3.5 max-w-130 ${BODY} text-[15px] leading-relaxed text-navy-soft sm:text-[17px]`}
         >
           {tr(
-            "Otaq yarat, 6 rəqəmli kodu dostuna göndər və eyni anda onlayn yarışın. Hesab açmaq tələb olunmur.",
+            "Otaq yarat, 6 rəqəmli kodu dostuna göndər və eyni anda onlayn yarışın. Bunun üçün pulsuz hesab kifayətdir.",
           )}
         </p>
         <ul className="mt-4.5 hidden flex-wrap gap-1.5 p-0 sm:flex">
@@ -888,7 +837,7 @@ function PopularGames() {
     <section id="games" className="relative w-full bg-page py-16 md:py-24">
       <div className="relative mx-auto max-w-330 px-4 md:px-6">
         <div className="flex flex-wrap items-end justify-between gap-x-5 gap-y-3">
-          <SectionHeading kicker={tr("İndi kəşf et")} center={false}>
+          <SectionHeading center={false}>
             {tr("Populyar oyunlar")}
           </SectionHeading>
           <div data-reveal className={REVEAL.up}>
@@ -1006,9 +955,9 @@ function HowToScore({ signedIn }) {
     {
       Icon: Trophy,
       tone: "bg-accent/15 text-accent",
-      title: tr("Botu ud: +3 / +5 / +8"),
+      title: tr("Botla seriya yığ: +1"),
       text: tr(
-        "Tək oyunda qələbə asan səviyyədə +3, normalda +5, çətində +8 xal verir. Zəif nəticə bir neçə xal aparır.",
+        "Tək oyunda ardıcıl düzgün cavablar reytinq qazandırır: asan səviyyədə 4, normalda 3, çətində 2 düzgün cavab +1 verir. Səhv cavab seriyanı sıfırlayır, amma xal aparmır.",
       ),
     },
     {
@@ -1558,7 +1507,7 @@ export default function Home() {
         className="relative w-full overflow-hidden bg-page py-20 md:py-28"
       >
         <div className="relative mx-auto max-w-330 px-4 md:px-6">
-          <SectionHeading kicker={tr("Ən yaxşılar")}>
+          <SectionHeading>
             {tr("Reytinq cədvəli")}
           </SectionHeading>
 
@@ -1754,7 +1703,7 @@ export default function Home() {
         className="relative w-full overflow-hidden bg-page pb-24 pt-8 md:pb-28 md:pt-10"
       >
         <div className="relative mx-auto max-w-330 px-4 md:px-6">
-          <SectionHeading kicker={tr("Bizimlə əlaqə")}>
+          <SectionHeading>
             {tr("Bizə yaz")}
           </SectionHeading>
 

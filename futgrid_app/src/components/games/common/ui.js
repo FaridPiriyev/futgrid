@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export const FONT = "font-['Roboto_Condensed',sans-serif]";
+export const FONT = "font-display";
 
 export const SWEEP_BLUE =
   "absolute inset-0 -z-10 origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out group-hover/btn:scale-x-100";

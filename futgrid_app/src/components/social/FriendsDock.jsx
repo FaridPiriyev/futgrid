@@ -7,7 +7,7 @@ import { DUEL_GAME_PATHS, gameName } from "../../lib/games/names";
 import { play } from "../../lib/sound";
 import { tr } from "../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 const LABEL = `${FONT} text-[11px] font-bold uppercase tracking-[0.16em]`;
 
 function Avatar({ person, online, size = "h-10 w-10" }) {

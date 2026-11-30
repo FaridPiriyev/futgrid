@@ -61,27 +61,30 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
+  /* Neutrals are tinted toward the brand navy (not Tailwind's plain grays), blue and
+     gold are the logo's own. muted/faint pass WCAG AA on every dark surface. */
+
   --fg-page: #05060a;
-  --fg-page-2: #0b0909;
+  --fg-page-2: #0a0d16;
   --fg-surface: #0b0e14;
   --fg-surface-2: #070a12;
-  --fg-deep: #171717;
+  --fg-deep: #121a2b;
 
   --fg-ink: #ffffff;
-  --fg-ink-soft: #e5e5e5;
-  --fg-soft: #d4d4d4;
-  --fg-muted: #a3a3a3;
-  --fg-faint: #737373;
-  --fg-dim: #525252;
+  --fg-ink-soft: #e8ecf6;
+  --fg-soft: #d6dcec;
+  --fg-muted: #a6b0cc;
+  --fg-faint: #7c87a6;
+  --fg-dim: #5a6482;
   --fg-line: #ffffff;
 
-  --fg-accent: #3b82f6;
-  --fg-accent-hi: #60a5fa;
-  --fg-accent-lo: #2563eb;
+  --fg-accent: #3d6bff;
+  --fg-accent-hi: #7396ff;
+  --fg-accent-lo: #2a55f5;
 
-  --fg-gold: #fbbf24;
-  --fg-gold-hi: #fcd34d;
-  --fg-gold-lo: #d97706;
+  --fg-gold: #ffc23d;
+  --fg-gold-hi: #ffd36e;
+  --fg-gold-lo: #e0a21a;
 
   --fg-good: #34d399;
   --fg-good-hi: #6ee7b7;
@@ -96,11 +99,11 @@
   --fg-cell-hi: #101a2c;
 
   --fg-nav: #000000;
-  --fg-nav-top: #0b0909;
+  --fg-nav-top: #0a0d16;
   --fg-nav-line: rgba(255, 255, 255, 0.06);
-  --fg-nav-ink: #a3a3a3;
-  --fg-nav-soft: #a3a3a3;
-  --fg-shield: #0b0909;
+  --fg-nav-ink: #a6b0cc;
+  --fg-nav-soft: #a6b0cc;
+  --fg-shield: #0a0d16;
 
   --fg-navy: #0d1530;
   --fg-navy-soft: #a3adc7;
@@ -110,9 +113,9 @@
   --fg-pitch: #070d0b;
   --fg-pitch-stripe: rgba(255, 255, 255, 0.025);
   --fg-pitch-line: rgba(255, 255, 255, 0.08);
-  --fg-halftone: rgba(59, 130, 246, 0.6);
+  --fg-halftone: rgba(61, 107, 255, 0.6);
   --fg-outline-soft: rgba(255, 255, 255, 0.06);
   --fg-tape: rgba(255, 194, 61, 0.6);
-  --fg-tape-2: rgba(59, 130, 246, 0.4);
+  --fg-tape-2: rgba(61, 107, 255, 0.4);
   --fg-shadow: rgba(0, 0, 0, 0.8);
 }

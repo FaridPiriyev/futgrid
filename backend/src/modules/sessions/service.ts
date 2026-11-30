@@ -5,6 +5,7 @@ import {
   normalizeGameKey,
   pointsFromRatio,
   scoreResult,
+  verifyAnswer,
   type Answer,
   type GameKey,
   type Puzzle,
@@ -170,6 +171,31 @@ function validateShape(
       if (!(answer.playerName ?? answer.name ?? answer.guess)) fail("name_required");
       break;
   }
+}
+
+/**
+ * The answers of a finished game as right/wrong, in the order they were given, for the
+ * bot-game rating (runs of correct answers). Wordle counts the whole word as one answer:
+ * a solved word is "right", a word not found in 6 tries is "wrong". In Açıq Artırma a lot
+ * counts when it was won. X0X does not count the same player twice.
+ */
+function ratingOutcomes(
+  game: GameKey,
+  puzzle: Puzzle,
+  answers: Answer[],
+  breakdown: { correct: number },
+): boolean[] {
+  if (game === "wordle") return answers.length ? [breakdown.correct > 0] : [];
+  if (game === "auction") return answers.map((answer) => verifyAnswer(game, puzzle, answer) && answer.won === true);
+  const used = new Set<number>();
+  return answers.map((answer) => {
+    const ok = verifyAnswer(game, puzzle, answer);
+    if (game !== "xox" || !ok) return ok;
+    const id = Number(answer.playerId);
+    if (used.has(id)) return false;
+    used.add(id);
+    return true;
+  });
 }
 
 function validateTiming(input: FinishSessionInput, game: GameKey): void {
@@ -344,7 +370,14 @@ export async function finishSession(
     if (user?.emailVerifiedAt && !user.blockedAt && !user.deletedAt) {
       // Site-wide rating: this game's rating and the overall rating (both start at 1000).
       try {
-        rating = await applySoloResult(identity.userId, game, breakdown.score, session.difficulty, session.id);
+        rating = await applySoloResult(
+          identity.userId,
+          game,
+          breakdown.score,
+          session.difficulty,
+          ratingOutcomes(game, puzzle, answers, breakdown),
+          session.id,
+        );
       } catch (error) {
         logger.error({ err: error, userId: identity.userId }, "rating update failed");
       }

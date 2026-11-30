@@ -1,12 +1,13 @@
 import { Check, UserPlus, X } from "lucide-react";
 import { tr } from "../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 
 /** Live friend notices: a new request (accept / decline right here) or an accepted request. */
 export default function FriendToast({ notices, onAccept, onDecline, onOpen, onDismiss }) {
+  // Rendered inside the shared top stack in lib/social.jsx (with game invites).
   return (
-    <div className="pointer-events-none fixed inset-x-3 top-20 z-[70] flex flex-col items-end gap-2 sm:inset-x-auto sm:right-5">
+    <>
       {notices.map((notice) => {
         const from = notice.from ?? {};
         const name = from.displayName || from.username || "?";
@@ -14,7 +15,7 @@ export default function FriendToast({ notices, onAccept, onDecline, onOpen, onDi
           <div
             key={notice.id}
             role="status"
-            className="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-[16px] border border-good/40 bg-surface p-3.5 shadow-2xl sm:w-96"
+            className="fg-toast-in pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-[16px] border border-good/40 bg-surface p-3.5 shadow-2xl sm:w-96"
           >
             <button type="button" onClick={() => onOpen(notice)} className="shrink-0" aria-label={tr("Profilə bax")}>
               {from.avatarUrl ? (
@@ -58,6 +59,6 @@ export default function FriendToast({ notices, onAccept, onDecline, onOpen, onDi
           </div>
         );
       })}
-    </div>
+    </>
   );
 }

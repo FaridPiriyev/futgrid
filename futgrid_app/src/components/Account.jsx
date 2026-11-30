@@ -11,8 +11,8 @@ import FriendsPanel from "./social/FriendsPanel";
 import MyAchievements from "./account/MyAchievements";
 import heroPhoto from "../assets/slider2.webp";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const FONT = "font-display";
+const BODY = "font-sans";
 
 const inputClass = `h-12 w-full rounded-[10px] border border-line/15 bg-line/4 px-3.5 ${BODY} text-[15px] text-ink outline-none transition-[border-color,background-color,box-shadow] placeholder:text-faint focus:border-accent focus:bg-line/6 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--fg-accent)_22%,transparent)]`;
 const primaryClass = `inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] bg-accent-lo px-5 ${FONT} text-[15px] font-bold uppercase tracking-[0.08em] text-white transition-[background-color,translate] duration-200 hover:-translate-y-0.5 hover:bg-accent disabled:translate-y-0 disabled:opacity-50`;
@@ -428,7 +428,7 @@ function Profile({ user }) {
       </div>
 
       <section className="rounded-[14px] border border-line/10 bg-line/3 p-4 md:p-5">
-        <h2 className="font-['Roboto_Condensed',sans-serif] text-lg font-bold uppercase text-ink">
+        <h2 className="font-display text-lg font-bold uppercase text-ink">
           {tr("Profil")}
         </h2>
         <label className={`${secondaryClass} mt-3 cursor-pointer`}>
@@ -450,7 +450,7 @@ function Profile({ user }) {
       </section>
 
       <section className="rounded-[14px] border border-line/10 bg-line/3 p-4 md:p-5">
-        <h2 className="font-['Roboto_Condensed',sans-serif] text-lg font-bold uppercase text-ink">
+        <h2 className="font-display text-lg font-bold uppercase text-ink">
           {tr("Statistika")}
         </h2>
         {stats.length ? (

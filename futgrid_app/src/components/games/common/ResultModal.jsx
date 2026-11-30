@@ -2,9 +2,10 @@ import { play } from "../../../lib/sound";
 import { useEffect } from "react";
 import { X } from "lucide-react";
 import { FONT } from "./ui";
+import NextGames from "./NextGames";
 
 import { tr } from "../../../i18n";
-export default function ResultModal({ open, onClose, eyebrow, title, children, actions, sound = "finish" }) {
+export default function ResultModal({ open, onClose, eyebrow, title, children, actions, sound = "finish", next = true }) {
   useEffect(() => {
     if (open && sound) play(sound);
   }, [open, sound]);
@@ -21,11 +22,11 @@ export default function ResultModal({ open, onClose, eyebrow, title, children, a
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/75 px-4 py-6 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg border border-line/10 bg-surface p-6 shadow-2xl md:p-8"
+        className="relative my-auto w-full max-w-lg border border-line/10 bg-surface p-6 shadow-2xl md:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-accent" />
@@ -50,6 +51,7 @@ export default function ResultModal({ open, onClose, eyebrow, title, children, a
         )}
         {children && <div className="mt-5">{children}</div>}
         {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}
+        {next && <NextGames className="mt-6 border-t border-line/10 pt-5" />}
       </div>
     </div>
   );

@@ -3,7 +3,7 @@
 function fit(ctx, text, maxWidth, size, weight = 800) {
   let s = size;
   do {
-    ctx.font = `${weight} ${s}px "Roboto Condensed", "Arial Narrow", sans-serif`;
+    ctx.font = `${weight} ${s}px "Fira Sans Extra Condensed", "Arial Narrow", sans-serif`;
     s -= 4;
   } while (ctx.measureText(text).width > maxWidth && s > 24);
 }
@@ -39,7 +39,7 @@ export async function resultCard({ game, me, them, score, verdict, won, draw }) 
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffc23d";
-  ctx.font = '900 64px "Tektur", "Roboto Condensed", sans-serif';
+  ctx.font = '900 64px "Tektur", "Fira Sans Extra Condensed", sans-serif';
   ctx.fillText("FUTGRID", W / 2, 150);
   ctx.fillStyle = "rgba(255,255,255,0.7)";
   fit(ctx, game.toUpperCase(), W - 160, 46, 700);
@@ -53,28 +53,28 @@ export async function resultCard({ game, me, them, score, verdict, won, draw }) 
   // score
   if (score) {
     ctx.fillStyle = "#ffffff";
-    ctx.font = '700 240px "Tektur", "Roboto Condensed", sans-serif';
+    ctx.font = '700 240px "Tektur", "Fira Sans Extra Condensed", sans-serif';
     ctx.fillText(score, W / 2, 740);
   }
 
   // names
   const y = score ? 900 : 700;
-  ctx.fillStyle = "#3b82f6";
+  ctx.fillStyle = "#3d6bff";
   fit(ctx, me.toUpperCase(), 420, 64);
   ctx.fillText(me.toUpperCase(), W / 2 - 260, y);
   ctx.fillStyle = "#ffc23d";
   fit(ctx, them.toUpperCase(), 420, 64);
   ctx.fillText(them.toUpperCase(), W / 2 + 260, y);
   ctx.fillStyle = "rgba(255,255,255,0.5)";
-  ctx.font = '800 54px "Roboto Condensed", sans-serif';
+  ctx.font = '800 54px "Fira Sans Extra Condensed", sans-serif';
   ctx.fillText("VS", W / 2, y);
 
   // footer
   ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.font = '700 44px "Roboto Condensed", sans-serif';
+  ctx.font = '700 44px "Fira Sans Extra Condensed", sans-serif';
   ctx.fillText("futgrid.az", W / 2, H - 120);
   ctx.fillStyle = "rgba(255,255,255,0.5)";
-  ctx.font = '400 34px "Roboto", sans-serif';
+  ctx.font = '400 34px "Onest", sans-serif';
   ctx.fillText("Futbol biliyini sına · dostunla yarış", W / 2, H - 70);
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));

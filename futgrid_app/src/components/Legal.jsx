@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, FileText, ShieldCheck } from "lucide-react";
 import { CONTACT_EMAIL } from "../lib/contact";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const FONT = "font-display";
+const BODY = "font-sans";
 
 const CONTACT = CONTACT_EMAIL;
 

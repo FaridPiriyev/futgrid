@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import { tr } from "../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const FONT = "font-display";
+const BODY = "font-sans";
 
 export default function NotFound() {
   return (

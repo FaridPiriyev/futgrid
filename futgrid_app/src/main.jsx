@@ -28,7 +28,7 @@ if (!document.head.querySelector('meta[name="theme-color"]')) {
 }
 
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;600;700;800;900&family=Roboto:wght@400;500;700&family=Tektur:wght@500;600;700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@400;500;600;700;800;900&family=Onest:wght@400;500;600;700&family=Tektur:wght@500;600;700&display=swap'
 
 if (!document.querySelector('link[href^="https://fonts.googleapis.com/css2"][href*="Tektur"]')) {
   for (const [rel, href, cors] of [

@@ -4,7 +4,7 @@ import { useAuth } from "../lib/auth";
 import { useSocial } from "../lib/social";
 import { tr } from "../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 
 /** Hidden while playing a game (needs the full screen) and in the admin panel. */
 export const showTabBar = (pathname) => !pathname.startsWith("/oyunlar/") && !pathname.startsWith("/admin");

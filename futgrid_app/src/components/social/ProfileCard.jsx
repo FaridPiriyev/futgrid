@@ -10,7 +10,7 @@ import TierBadge from "./TierBadge";
 import AchievementGrid from "./AchievementGrid";
 import { getLang, tr } from "../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 const DIGITS = "font-['Tektur',sans-serif]";
 const BTN = `inline-flex h-10 items-center justify-center gap-2 rounded-[10px] px-4 ${FONT} text-sm font-bold uppercase tracking-[0.06em] transition-colors duration-200 disabled:opacity-50`;
 

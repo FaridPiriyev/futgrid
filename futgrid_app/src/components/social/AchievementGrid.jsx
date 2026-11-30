@@ -4,7 +4,7 @@ import { CheckCircle2, Lock } from "lucide-react";
 import { achievementInfo } from "../../lib/achievements";
 import { tr } from "../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 const TIP_W = 264;
 
 /** Floating card next to a badge: what it is, how to unlock it and the current progress. */

@@ -5,7 +5,7 @@ import { achievementInfo } from "../../lib/achievements";
 import { play } from "../../lib/sound";
 import { tr } from "../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 const seenKey = (userId) => `fg-achievements:${userId}`;
 
 /**

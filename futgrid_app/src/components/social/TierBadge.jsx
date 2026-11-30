@@ -1,7 +1,7 @@
 import { Gem, Medal } from "lucide-react";
 import { tierOf } from "../../lib/tiers";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 
 /** Coloured rating-tier pill (Bürünc → Almaz). */
 export default function TierBadge({ rating, size = "sm", className = "" }) {

@@ -5,7 +5,7 @@ import { activeDuels, forgetDuel } from "../lib/games/duelStore";
 import { DUEL_GAME_IDS, DUEL_GAME_PATHS, gameName } from "../lib/games/names";
 import { tr } from "../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 
 /** "You have an unfinished online game — go back" strip, shown on every page except that game's. */
 export default function ResumeDuelBanner() {

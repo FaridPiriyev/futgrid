@@ -23,8 +23,8 @@ import { gameName } from "../lib/games/names";
 import { useSocial } from "../lib/social";
 import { tr } from "../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const FONT = "font-display";
+const BODY = "font-sans";
 const inputClass = `w-full rounded-lg border border-line/20 bg-surface px-3 py-2 ${BODY} text-sm text-ink outline-none focus:border-accent`;
 const btn = `inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 ${FONT} text-xs font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-90 disabled:opacity-50`;
 const btnGhost = `inline-flex items-center justify-center gap-2 rounded-lg border border-line/20 px-3 py-2 ${FONT} text-xs font-bold uppercase tracking-wide text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50`;

@@ -3,7 +3,7 @@ import { Check, Loader2, Search, Send, UserPlus, Users, X } from "lucide-react";
 import { useSocial } from "../../lib/social";
 import { tr } from "../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 const CARD = "rounded-[14px] border border-line/10 bg-line/3 p-4 md:p-5";
 
 function Person({ person, children }) {

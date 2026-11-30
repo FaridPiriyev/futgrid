@@ -9,20 +9,32 @@ import { checkAchievements } from "../achievements";
 /** Tell the player when a finished game earned no points, instead of failing silently. */
 function announce(result, game) {
   if (result?.rating && typeof window !== "undefined") {
-    const { after, delta, overallAfter } = result.rating;
-    if (delta > 0) play("coin");
-    const sign = delta > 0 ? "+" : "";
-    window.dispatchEvent(
-      new CustomEvent("fg:notice", {
-        detail: tr("{game} reytinqi: {after} ({sign}{delta}) · Ümumi reytinq: {overall}", {
-          game: gameName(game),
-          after: Math.round(after),
-          sign,
-          delta: Math.round(delta),
-          overall: Math.round(overallAfter),
-        }),
-      }),
-    );
+    const { after, delta, overallAfter, streak = 0, need } = result.rating;
+    let detail;
+    if (delta > 0 || !need) {
+      if (delta > 0) play("coin");
+      detail = tr("{game} reytinqi: {after} ({sign}{delta}) · Ümumi reytinq: {overall}", {
+        game: gameName(game),
+        after: Math.round(after),
+        sign: delta > 0 ? "+" : "",
+        delta: Math.round(delta),
+        overall: Math.round(overallAfter),
+      });
+    } else if (streak > 0) {
+      // Bot games: +1 per run of correct answers in a row; show how far the run is.
+      detail = tr("{game}: ardıcıl {streak}/{need} düzgün cavab. Daha {left} düzgün cavab +1 reytinq verəcək.", {
+        game: gameName(game),
+        streak,
+        need,
+        left: need - streak,
+      });
+    } else {
+      detail = tr("{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.", {
+        game: gameName(game),
+        need,
+      });
+    }
+    window.dispatchEvent(new CustomEvent("fg:notice", { detail }));
     return;
   }
   if (result?.counted && !result.rating && result.reason === "session" && typeof window !== "undefined") {

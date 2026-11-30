@@ -1,6 +1,6 @@
 import { tr } from "../../../i18n";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
+const FONT = "font-display";
 
 /** Small "● 12 playing" pill for game cards. Renders nothing when nobody is playing. */
 export default function LiveBadge({ count, className = "" }) {

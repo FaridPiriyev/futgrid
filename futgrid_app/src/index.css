@@ -6,6 +6,11 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
+  /* Type: Onest for reading, Fira Sans Extra Condensed for headings and labels
+     (scoreboard feel), Tektur only for numbers. All three cover Azerbaijani (Ə ə ğ ı)
+     and Cyrillic. */
+  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fira Sans Extra Condensed", "Onest", ui-sans-serif, sans-serif;
   --color-page: var(--fg-page);
   --color-page-2: var(--fg-page-2);
   --color-surface: var(--fg-surface);
@@ -50,6 +55,17 @@
 body {
   background-color: var(--fg-page);
   color: var(--fg-ink);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 section[id] {
@@ -86,6 +102,22 @@ section[id] {
   .fg-scroll {
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--fg-accent) 45%, transparent) transparent;
+  }
+}
+
+/* Futbol Wordle on phones: the 6 rows used to fill the width (81px tiles for a 4-letter
+   name), which pushed the on-screen keyboard below the fold. The board now takes the
+   height that is left above the keyboard (~500px of header, label and keys), but never
+   gets smaller than 38px tiles. */
+@media (max-width: 767px) {
+  .fg-wd-board {
+    max-width: min(
+      100%,
+      max(
+        calc(var(--wd-len) * 38px + (var(--wd-len) - 1) * 6px),
+        calc((100svh - 500px) / var(--wd-rows) * var(--wd-len) + (var(--wd-len) - 1) * 6px)
+      )
+    );
   }
 }
 

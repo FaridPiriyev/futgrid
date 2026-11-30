@@ -17,6 +17,7 @@ import { api } from "../../../lib/api";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import PlayerAvatar, { ClubLogo, Flag } from "../common/PlayerAvatar";
 import { BTN_PRIMARY, FONT, SWEEP_WHITE } from "../common/ui";
+import NextGames from "../common/NextGames";
 
 import { tr } from "../../../i18n";
 export const WORDLE_KEYFRAMES = `
@@ -245,7 +246,10 @@ export default function WordleGame({ data, mode, difficulty, showHints = true })
         <p className={`text-center ${FONT} text-sm uppercase tracking-[0.2em] text-muted`}>
           {tr("Futbolçunun soyadı ·")}{" "} <span className="font-bold text-ink">{tr("{n} hərf", { n: answer.length })}</span>
         </p>
-        <div className="relative mt-4 space-y-1.5">
+        <div
+          className="fg-wd-board relative mx-auto mt-4 space-y-1.5"
+          style={{ "--wd-len": answer.length, "--wd-rows": MAX_TRIES }}
+        >
           {Array.from({ length: MAX_TRIES }, (_, r) => {
             const row = rows[r];
             const isCurrent = r === rows.length && !done;
@@ -328,6 +332,7 @@ export default function WordleGame({ data, mode, difficulty, showHints = true })
                 <p className={`${FONT} text-sm text-muted`}>{tr("Yeni oyunçu sabah gələcək.")}</p>
               )}
             </div>
+            <NextGames className="mt-6 border-t border-line/10 pt-5" />
           </div>
         ) : (
           <div className="mt-6 space-y-1.5">

@@ -43,10 +43,10 @@ const SOCIALS = SOCIAL_LINKS;
 const LANGUAGES = LANGS.map((l) => l.label);
 
 const linkBase =
-  "font-['Roboto_Condensed',sans-serif] whitespace-nowrap text-[13px] font-bold uppercase tracking-wide transition-colors duration-300 xl:text-[15px]";
+  "font-display whitespace-nowrap text-[13px] font-bold uppercase tracking-wide transition-colors duration-300 xl:text-[15px]";
 
 const stickyLink =
-  "font-['Roboto',sans-serif] text-[17px] font-medium transition-colors duration-300";
+  "font-sans text-[17px] font-medium transition-colors duration-300";
 
 const SHIELD_CLIP =
   "polygon(calc(50% - var(--sh) - 26px) 0, calc(50% + var(--sh) + 26px) 0, calc(50% + var(--sh)) 140px, 50% 210px, calc(50% - var(--sh)) 140px)";
@@ -209,7 +209,7 @@ function MenuExtras({ open, language, setLanguage }) {
               tabIndex={tab}
               onClick={() => setLanguage(lang)}
               aria-pressed={lang === language}
-              className={`px-2.5 py-1.5 font-['Roboto_Condensed',sans-serif] text-xs font-bold transition-colors ${
+              className={`px-2.5 py-1.5 font-display text-xs font-bold transition-colors ${
                 lang === language
                   ? "bg-accent text-white"
                   : "text-nav-soft hover:bg-line/5 hover:text-nav-ink"
@@ -258,7 +258,7 @@ function MobileMenu({
                 tabIndex={open ? 0 : -1}
                 onClick={(e) => onGo(link, e)}
                 aria-current={on ? "page" : undefined}
-                className={`flex items-center justify-between border-b border-nav-line py-3.5 font-['Roboto_Condensed',sans-serif] text-lg font-bold uppercase tracking-wide transition-colors duration-200 ${
+                className={`flex items-center justify-between border-b border-nav-line py-3.5 font-display text-lg font-bold uppercase tracking-wide transition-colors duration-200 ${
                   on ? "text-accent" : "text-ink hover:text-accent"
                 }`}
               >
@@ -527,7 +527,7 @@ export default function Navbar() {
 
         <div className="relative z-20 h-11 border-b border-nav-line bg-nav-top lg:h-15 lg:border-0 lg:bg-transparent">
           <div className="mx-auto flex h-full max-w-330 items-center justify-between px-4 md:px-6">
-            <span className="hidden font-['Roboto',sans-serif] text-sm text-nav-soft lg:inline">
+            <span className="hidden font-sans text-sm text-nav-soft lg:inline">
               {tr("FutGrid-ə xoş gəldin — futbol biliyini sına")}
             </span>
 

@@ -6,8 +6,8 @@ import { getLang, tr } from "../../i18n";
 import { useSocial } from "../../lib/social";
 import TierBadge from "../social/TierBadge";
 
-const FONT = "font-['Roboto_Condensed',sans-serif]";
-const BODY = "font-['Roboto',sans-serif]";
+const FONT = "font-display";
+const BODY = "font-sans";
 const CARD = "rounded-[14px] border border-line/10 bg-line/3 p-4 md:p-5";
 
 const FILTERS = [
@@ -195,12 +195,12 @@ function EloSummary({ summary }) {
             </ul>
           ) : null}
           <p className={`mt-3 ${BODY} text-xs text-muted`}>
-            {tr("Hamı 1000 xalla başlayır · bot qələbəsi +3/+5/+8 · duel qələbəsi təxminən +20")}
+            {tr("Hamı 1000 xalla başlayır · botla ardıcıl düzgün cavablar +1 (asan 4, normal 3, çətin 2) · duel qələbəsi təxminən +20")}
           </p>
         </>
       ) : (
         <p className={`mt-2 ${BODY} text-sm text-muted`}>
-          {tr("Hələ reytinqli oyun oynamamısan. Hamı 1000 xalla başlayır: botu udmaq +3/+5/+8, dostunu udmaq təxminən +20 verir.")}
+          {tr("Hələ reytinqli oyun oynamamısan. Hamı 1000 xalla başlayır: botla ardıcıl düzgün cavablar +1 verir (asan 4, normal 3, çətin 2), dostunu udmaq təxminən +20 verir.")}
         </p>
       )}
     </section>
