@@ -2,5 +2,15 @@ User-agent: *
 Allow: /
 Disallow: /hesab
 Disallow: /admin
+Disallow: /en/hesab
+Disallow: /en/admin
+Disallow: /ru/hesab
+Disallow: /ru/admin
+Disallow: /tr/hesab
+Disallow: /tr/admin
+
+# AdSense crawler may read every page (ads are only shown on en/ru/tr pages)
+User-agent: Mediapartners-Google
+Allow: /
 
 Sitemap: https://futgrid.az/sitemap.xml

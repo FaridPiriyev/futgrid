@@ -4,7 +4,7 @@ import { api, getGuestId } from "../api";
 import { useAuth } from "../auth";
 import { useNavigate } from "react-router-dom";
 import { sendToAccount } from "../authGate";
-import { tr } from "../../i18n";
+import { stripLang, tr } from "../../i18n";
 import {
   activeDuels,
   forgetDuel,
@@ -285,7 +285,7 @@ export function useDuelRoom({ game, invitedCode = "" }) {
     if (loading) return;
     if (!user) {
       // No account: no online room. Remember where they were going (invite link included).
-      sendToAccount(navigate, `${window.location.pathname}${window.location.search || "?onlayn=1"}`);
+      sendToAccount(navigate, `${stripLang(window.location.pathname)}${window.location.search || "?onlayn=1"}`);
       return;
     }
     void connect();

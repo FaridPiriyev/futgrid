@@ -8,7 +8,7 @@ import ResumeDuelBanner from "./components/ResumeDuelBanner";
 import NoticeToast from "./components/NoticeToast";
 import MobileTabBar from "./components/MobileTabBar";
 import AchievementWatcher from "./components/social/AchievementWatcher";
-import { LanguageProvider, tr, useLang } from "./i18n";
+import { LANGS, LanguageProvider, langBase, tr, useLang, withLang } from "./i18n";
 import { AuthProvider } from "./lib/auth";
 import { usePresencePing } from "./lib/live";
 import { SocialProvider } from "./lib/social";
@@ -135,7 +135,11 @@ function RouteMeta() {
       ? [game.title, game.description]
       : (PAGES[path] ?? PAGES["/"])();
     const full = path === "/" ? title : `${title} | FutGrid`;
-    const url = SITE + (path === "/" ? "/" : path);
+    const href = (code) => {
+      const p = withLang(path, code);
+      return SITE + (p === "/" ? "/" : p);
+    };
+    const url = href(lang);
 
     const known = Boolean(game) || Object.hasOwn(PAGES, path);
     const indexable = known && !NOINDEX_PATHS.has(path);
@@ -169,6 +173,18 @@ function RouteMeta() {
       document.head.appendChild(canonical);
     }
     canonical.href = url;
+
+    // hreflang: every language version of this page, plus x-default (the Azerbaijani root).
+    for (const old of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) old.remove();
+    if (indexable) {
+      for (const [code, value] of [...LANGS.map((l) => [l.code, href(l.code)]), ["x-default", href("az")]]) {
+        const link = document.createElement("link");
+        link.rel = "alternate";
+        link.hreflang = code;
+        link.href = value;
+        document.head.appendChild(link);
+      }
+    }
   }, [pathname, lang]);
 
   return null;
@@ -195,7 +211,7 @@ function AppShell() {
   const { lang } = useLang();
   usePresencePing();
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={langBase() || undefined}>
       <SocialProvider>
       <ScrollManager />
       <RouteMeta />

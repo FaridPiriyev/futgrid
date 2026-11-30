@@ -4,7 +4,7 @@ import { takeReturnPath } from "../lib/authGate";
 import { ArrowRight, AtSign, BarChart3, Eye, EyeOff, Lock, LogOut, Mail, Swords, Trash2, Trophy, Upload, UserRound, Users } from "lucide-react";
 import { API_URL, api } from "../lib/api";
 import { initialsOf, useAuth } from "../lib/auth";
-import { tr } from "../i18n";
+import { tr, langBase } from "../i18n";
 import { gameName } from "../lib/games/names";
 import GameHistory from "./account/GameHistory";
 import FriendsPanel from "./social/FriendsPanel";
@@ -405,7 +405,7 @@ function Profile({ user }) {
       return;
     }
     await api.delete("/me");
-    window.location.href = "/";
+    window.location.href = langBase() || "/";
   };
 
   return (

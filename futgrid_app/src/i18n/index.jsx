@@ -13,13 +13,49 @@ export const LANGS = [
   { code: "tr", label: "TR", name: "Türkçe" },
 ];
 
-const read = () => {
+// The language lives in the URL: futgrid.az/... is Azerbaijani, /en/..., /ru/..., /tr/... the
+// others. Search engines (and AdSense) can then see and index every language separately.
+export const PREFIXED = ["en", "ru", "tr"];
+const PREFIX_RE = /^\/(en|ru|tr)(?=\/|$)/;
+
+/** Language named by a path's prefix ("az" when there is none). */
+export const langOfPath = (pathname = "/") => pathname.match(PREFIX_RE)?.[1] ?? "az";
+
+/** The path inside the app, without the language prefix: "/en/oyunlar" -> "/oyunlar". */
+export const stripLang = (pathname = "/") => pathname.replace(PREFIX_RE, "") || "/";
+
+/** A path with the prefix for `lang`: ("/oyunlar", "en") -> "/en/oyunlar". */
+export const withLang = (pathname, lang) => {
+  const path = stripLang(pathname);
+  if (lang === "az") return path;
+  return path === "/" ? `/${lang}` : `/${lang}${path}`;
+};
+
+/** Router basename for the current page ("/en" or "" for Azerbaijani). */
+export const langBase = () => (current === "az" ? "" : `/${current}`);
+
+const stored = () => {
   try {
     const v = localStorage.getItem(KEY);
-    return LANGS.some((l) => l.code === v) ? v : "az";
+    return LANGS.some((l) => l.code === v) ? v : null;
   } catch {
-    return "az";
+    return null;
   }
+};
+
+const read = () => {
+  if (typeof window === "undefined") return "az";
+  const fromUrl = langOfPath(window.location.pathname);
+  if (fromUrl !== "az") return fromUrl;
+  // Unprefixed URL: a returning visitor who chose another language goes to that version.
+  // Crawlers have no saved choice, so they always see the Azerbaijani page here.
+  const saved = stored();
+  if (saved && saved !== "az") {
+    const { pathname, search, hash } = window.location;
+    window.history.replaceState(null, "", `${withLang(pathname, saved)}${search}${hash}`);
+    return saved;
+  }
+  return "az";
 };
 
 let current = read();
@@ -41,15 +77,16 @@ export function tr(text, vars, context) {
 const LangContext = createContext({ lang: current, setLang: () => {} });
 
 export function LanguageProvider({ children }) {
-  const [lang, setLangState] = useState(current);
+  const [lang] = useState(current);
 
   const setLang = useCallback((next) => {
-    if (!LANGS.some((l) => l.code === next)) return;
-    current = next;
+    if (!LANGS.some((l) => l.code === next) || next === current) return;
     try {
       localStorage.setItem(KEY, next);
     } catch {}
-    setLangState(next);
+    // Same page in the other language. A full load keeps routing, meta tags and ad code simple.
+    const { pathname, search, hash } = window.location;
+    window.location.assign(`${withLang(pathname, next)}${search}${hash}`);
   }, []);
 
   useEffect(() => {

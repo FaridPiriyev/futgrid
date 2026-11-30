@@ -5,7 +5,7 @@ import { SOCIAL_LINKS } from "../lib/socials";
 import ThemeToggle from "./ThemeToggle";
 import SoundToggle from "./SoundToggle";
 import logoUrl from "../assets/futgrid-logo.webp";
-import { LANGS, useLang } from "../i18n";
+import { LANGS, langBase, useLang } from "../i18n";
 import { initialsOf, useAuth } from "../lib/auth";
 import { useSocial } from "../lib/social";
 
@@ -124,7 +124,7 @@ function UserBadge({ user }) {
 function NavLink({ link, active, onGo }) {
   return (
     <a
-      href={hrefOf(link)}
+      href={`${langBase()}${hrefOf(link)}`}
       onClick={(e) => onGo(link, e)}
       aria-current={active ? "page" : undefined}
       title={link.title}
@@ -254,7 +254,7 @@ function MobileMenu({
             return (
               <a
                 key={link.key}
-                href={hrefOf(link)}
+                href={`${langBase()}${hrefOf(link)}`}
                 tabIndex={open ? 0 : -1}
                 onClick={(e) => onGo(link, e)}
                 aria-current={on ? "page" : undefined}
@@ -394,14 +394,14 @@ export default function Navbar() {
       }
       if (!link.id) {
         window.scrollTo({ top: 0, behavior: "smooth" });
-        window.history.replaceState(null, "", "/");
+        window.history.replaceState(null, "", `${langBase()}/`);
         return;
       }
       const el = document.getElementById(link.id);
       if (!el) return;
       const top = el.getBoundingClientRect().top + window.scrollY - navOffset();
       window.scrollTo({ top, behavior: "smooth" });
-      window.history.replaceState(null, "", `/#${link.id}`);
+      window.history.replaceState(null, "", `${langBase()}/#${link.id}`);
     },
     [pathname, navigate],
   );
@@ -410,7 +410,7 @@ export default function Navbar() {
 
   const logoLink = (className, imgClassName) => (
     <a
-      href="/"
+      href={`${langBase()}/`}
       onClick={(e) => go(LEFT_LINKS[0], e)}
       className={`${className} rounded-lg outline-none focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/70`}
       aria-label={tr("FutGrid ana səhifə")}
@@ -453,7 +453,7 @@ export default function Navbar() {
                 }}
               >
                 <a
-                  href={hrefOf(l)}
+                  href={`${langBase()}${hrefOf(l)}`}
                   onClick={(e) => go(l, e)}
                   aria-current={active === l.key ? "page" : undefined}
                   className={`${stickyLink} ${

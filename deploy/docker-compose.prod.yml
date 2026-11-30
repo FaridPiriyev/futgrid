@@ -60,6 +60,9 @@ services:
       args:
         VITE_API_URL: ${API_URL}/v1
         VITE_SOCKET_URL: ${API_URL}
+        # Google AdSense (optional). Empty = no ad code anywhere.
+        VITE_ADSENSE_CLIENT: ${ADSENSE_CLIENT:-}
+        VITE_ADSENSE_SLOT: ${ADSENSE_SLOT:-}
     restart: unless-stopped
     ports:
       - "80:80"

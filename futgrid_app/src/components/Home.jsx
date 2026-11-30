@@ -26,9 +26,10 @@ import LiveBadge from "./games/common/LiveBadge";
 import TierBadge from "./social/TierBadge";
 import heroPhoto from "../assets/slider2.webp";
 
-import { tr } from "../i18n";
+import { tr, langBase } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/contact";
 import { BUILD_ID } from "../lib/buildId";
+import AdSlot from "./AdSlot";
 const FONT = "font-['Roboto_Condensed',sans-serif]";
 const BODY = "font-['Roboto',sans-serif]";
 const HERO_FONT = "font-['Tektur',sans-serif]";
@@ -164,7 +165,7 @@ const jumpTo = (e, href) => {
     top: el.getBoundingClientRect().top + window.scrollY - navOffset(),
     behavior: "smooth",
   });
-  window.history.replaceState(null, "", `/${href}`);
+  window.history.replaceState(null, "", `${langBase()}/${href}`);
 };
 
 function useInView(ref, threshold = 0.2) {
@@ -1549,6 +1550,8 @@ export default function Home() {
       <HowItWorks signedIn={signedIn} />
 
       <PopularGames />
+
+      <AdSlot className="py-6" />
 
       <section
         id="leaderboard"

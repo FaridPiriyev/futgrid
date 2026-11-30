@@ -27,6 +27,7 @@ import { tr } from "../i18n";
 import LiveBadge from "./games/common/LiveBadge";
 import { playingNow, useLive } from "../lib/live";
 import { BUILD_ID } from "../lib/buildId";
+import AdSlot from "./AdSlot";
 const FONT = "font-['Roboto_Condensed',sans-serif]";
 const BODY = "font-['Roboto',sans-serif]";
 
@@ -358,6 +359,7 @@ export default function AllGames() {
           )}
         </div>
       </section>
+      <AdSlot className="pb-16" />
     </main>
   );
 }

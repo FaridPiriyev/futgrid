@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { FONT } from "./ui";
 
 import { tr } from "../../../i18n";
+import AdSlot from "../../AdSlot";
 function BackLink() {
   return (
     <Link
@@ -88,6 +89,8 @@ export default function GameLayout({
 
         <div className={compact ? "mt-3 md:mt-4" : "mt-6 md:mt-12"}>{children}</div>
       </div>
+      {/* Ad only on the game's start page, far below the mode cards; never during play. */}
+      {!compact ? <AdSlot className="relative z-10 mt-16" /> : null}
     </section>
   );
 }

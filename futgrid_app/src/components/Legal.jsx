@@ -12,7 +12,7 @@ const CONTENT = {
     az: {
       kicker: "Hüquqi məlumat",
       title: "Məxfilik siyasəti",
-      updated: "Son yenilənmə: 1 noyabr 2026",
+      updated: "Son yenilənmə: 30 noyabr 2026",
       intro:
         "Bu sənəd FutGrid saytından istifadə edərkən hansı məlumatların toplandığını, onlardan necə istifadə edildiyini və hansı hüquqlara malik olduğunu izah edir.",
       sections: [
@@ -38,9 +38,11 @@ const CONTENT = {
           ],
         },
         {
-          h: "Kukilər",
+          h: "Kukilər və reklam",
           p: [
-            "Reklam və ya izləmə kukiləri istifadə etmirik. Yalnız saytın işləməsi üçün lazım olan brauzer yaddaşından istifadə edirik.",
+            "Saytın işləməsi üçün brauzer yaddaşından istifadə edirik (yuxarıda yazılıb).",
+            "Saytın ingilis, rus və türk versiyalarında (futgrid.az/en, /ru, /tr) Google AdSense reklamları göstərilə bilər. Google və onun tərəfdaşları bu səhifələrdə kukilərdən istifadə edərək əvvəlki ziyarətlərinə əsasən reklam göstərə bilər. Azərbaycan dilindəki səhifələrdə reklam yoxdur.",
+            "Fərdiləşdirilmiş reklamdan Google-un Reklam ayarlarında (adssettings.google.com) imtina edə bilərsən. Google-un məlumatlardan necə istifadə etdiyi barədə: policies.google.com/technologies/partner-sites. Avropa İqtisadi Zonası, Böyük Britaniya və İsveçrədən gələn ziyarətçilərdən kukilər üçün əvvəlcədən razılıq soruşulur.",
           ],
         },
         {
@@ -61,7 +63,7 @@ const CONTENT = {
     en: {
       kicker: "Legal",
       title: "Privacy policy",
-      updated: "Last updated: 1 November 2026",
+      updated: "Last updated: 30 November 2026",
       intro:
         "This document explains what information is collected when you use FutGrid, how it is used and what rights you have.",
       sections: [
@@ -87,9 +89,11 @@ const CONTENT = {
           ],
         },
         {
-          h: "Cookies",
+          h: "Cookies and advertising",
           p: [
-            "We do not use advertising or tracking cookies. We only use the browser storage needed for the site to work.",
+            "We use browser storage so the site works (described above).",
+            "The English, Russian and Turkish versions of the site (futgrid.az/en, /ru, /tr) may show Google AdSense ads. Google and its partners may use cookies on these pages to serve ads based on previous visits. Pages in Azerbaijani show no ads.",
+            "You can opt out of personalised advertising in Google's Ads Settings (adssettings.google.com). How Google uses data: policies.google.com/technologies/partner-sites. Visitors from the European Economic Area, the UK and Switzerland are asked for consent before cookies are used.",
           ],
         },
         {
@@ -110,7 +114,7 @@ const CONTENT = {
     ru: {
       kicker: "Правовая информация",
       title: "Политика конфиденциальности",
-      updated: "Последнее обновление: 1 ноября 2026",
+      updated: "Последнее обновление: 30 ноября 2026",
       intro:
         "Этот документ объясняет, какие данные собираются при использовании FutGrid, как они используются и какие у вас есть права.",
       sections: [
@@ -136,9 +140,11 @@ const CONTENT = {
           ],
         },
         {
-          h: "Файлы cookie",
+          h: "Файлы cookie и реклама",
           p: [
-            "Мы не используем рекламные и отслеживающие cookie. Используется только память браузера, необходимая для работы сайта.",
+            "Для работы сайта используется память браузера (см. выше).",
+            "На английской, русской и турецкой версиях сайта (futgrid.az/en, /ru, /tr) может показываться реклама Google AdSense. Google и его партнёры могут использовать на этих страницах файлы cookie, чтобы показывать рекламу на основе предыдущих посещений. На страницах на азербайджанском языке рекламы нет.",
+            "Отказаться от персонализированной рекламы можно в настройках рекламы Google (adssettings.google.com). Как Google использует данные: policies.google.com/technologies/partner-sites. Посетителей из Европейской экономической зоны, Великобритании и Швейцарии заранее просят дать согласие на использование cookie.",
           ],
         },
         {
@@ -159,7 +165,7 @@ const CONTENT = {
     tr: {
       kicker: "Yasal bilgi",
       title: "Gizlilik politikası",
-      updated: "Son güncelleme: 1 Kasım 2026",
+      updated: "Son güncelleme: 30 Kasım 2026",
       intro:
         "Bu belge, FutGrid sitesini kullanırken hangi bilgilerin toplandığını, bunların nasıl kullanıldığını ve hangi haklara sahip olduğunu açıklar.",
       sections: [
@@ -185,9 +191,11 @@ const CONTENT = {
           ],
         },
         {
-          h: "Çerezler",
+          h: "Çerezler ve reklam",
           p: [
-            "Reklam veya takip çerezleri kullanmıyoruz. Yalnızca sitenin çalışması için gereken tarayıcı belleğini kullanıyoruz.",
+            "Sitenin çalışması için tarayıcı belleğini kullanıyoruz (yukarıda açıklandı).",
+            "Sitenin İngilizce, Rusça ve Türkçe sürümlerinde (futgrid.az/en, /ru, /tr) Google AdSense reklamları gösterilebilir. Google ve iş ortakları bu sayfalarda önceki ziyaretlere göre reklam göstermek için çerez kullanabilir. Azerbaycanca sayfalarda reklam yoktur.",
+            "Kişiselleştirilmiş reklamları Google Reklam Ayarları'ndan (adssettings.google.com) kapatabilirsin. Google'ın verileri nasıl kullandığı: policies.google.com/technologies/partner-sites. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'den gelen ziyaretçilerden çerezler için önceden izin istenir.",
           ],
         },
         {
