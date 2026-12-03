@@ -19,11 +19,15 @@ import { GAME_CATALOG } from "../lib/games/catalog";
 import { prefetchData } from "../lib/data";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
+<<<<<<< ours
 import { useSocial } from "../lib/social";
 import { RATED_GAME_IDS, gameName } from "../lib/games/names";
 import { playingNow, useLive } from "../lib/live";
 import LiveBadge from "./games/common/LiveBadge";
 import TierBadge from "./social/TierBadge";
+=======
+import InstallCard from "./InstallCard";
+>>>>>>> theirs
 import heroPhoto from "../assets/slider2.webp";
 
 import { tr, langBase } from "../i18n";
@@ -1500,7 +1504,11 @@ export default function Home() {
 
       <PopularGames />
 
+<<<<<<< ours
       <AdSlot className="py-6" />
+=======
+      <InstallCard />
+>>>>>>> theirs
 
       <section
         id="leaderboard"
