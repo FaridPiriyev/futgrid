@@ -3,9 +3,12 @@
   "short_name": "FutGrid",
   "description": "Futbol bilik oyunları",
   "lang": "az",
-  "start_url": "/",
+  "id": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
+  "categories": ["games", "sports"],
   "background_color": "#0b1430",
   "theme_color": "#0b1430",
   "icons": [

@@ -3,12 +3,17 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./components/Home";
 import Footer from "./components/Footer";
+<<<<<<< ours
 import BetaNotice from "./components/BetaNotice";
 import ResumeDuelBanner from "./components/ResumeDuelBanner";
 import NoticeToast from "./components/NoticeToast";
 import MobileTabBar from "./components/MobileTabBar";
 import AchievementWatcher from "./components/social/AchievementWatcher";
 import { LANGS, LanguageProvider, langBase, tr, useLang, withLang } from "./i18n";
+=======
+import InstallPrompt from "./components/InstallPrompt";
+import { LanguageProvider, tr, useLang } from "./i18n";
+>>>>>>> theirs
 import { AuthProvider } from "./lib/auth";
 import { usePresencePing } from "./lib/live";
 import { SocialProvider } from "./lib/social";
@@ -253,12 +258,16 @@ function AppShell() {
         </Routes>
       </Suspense>
       <Footer />
+<<<<<<< ours
       <BetaNotice />
       <ResumeDuelBanner />
       <MobileTabBar />
       <AchievementWatcher />
       <NoticeToast />
       </SocialProvider>
+=======
+      <InstallPrompt />
+>>>>>>> theirs
     </BrowserRouter>
   );
 }
