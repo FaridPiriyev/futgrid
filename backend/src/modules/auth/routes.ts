@@ -38,6 +38,19 @@ import {
 } from "./schemas.js";
 import { parseLocale } from "../../lib/i18n.js";
 import { prisma } from "../../lib/prisma.js";
+import { getRedis } from "../../lib/redis.js";
+import {
+  CHALLENGE_RE,
+  MOBILE_CODE_PREFIX,
+  MOBILE_CODE_TTL,
+  MOBILE_STATE_PREFIX,
+  MOBILE_STATE_TTL,
+  isAllowedMobileRedirect,
+  verifierMatches,
+  withParams,
+  type MobileCode,
+  type MobileState,
+} from "./mobile.js";
 
 const OAUTH_STATE_COOKIE = "futgrid_oauth_state";
 
@@ -169,28 +182,52 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     },
   );
 
-  app.get("/auth/google", { schema: { tags: ["auth"] } }, async (_request, reply) => {
-    if (!config.GOOGLE_CLIENT_ID || !config.GOOGLE_CLIENT_SECRET) {
-      return reply.redirect(`${config.APP_URL}/hesab?oauth=error&reason=not_configured`);
-    }
-    const state = randomToken(24);
-    reply.setCookie(OAUTH_STATE_COOKIE, state, {
-      httpOnly: true,
-      secure: config.COOKIE_SECURE,
-      sameSite: "lax",
-      path: "/v1/auth/google",
-      maxAge: 600,
-    });
-    const params = new URLSearchParams({
-      client_id: config.GOOGLE_CLIENT_ID,
-      redirect_uri: config.GOOGLE_REDIRECT_URI,
-      response_type: "code",
-      scope: "openid email profile",
-      state,
-      prompt: "select_account",
-    });
-    return reply.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
-  });
+  app.get(
+    "/auth/google",
+    {
+      schema: {
+        tags: ["auth"],
+        // Mobile app only: where to send the one-time code, and its PKCE challenge.
+        querystring: z.object({
+          redirect: z.string().max(300).optional(),
+          challenge: z.string().regex(CHALLENGE_RE).optional(),
+        }),
+      },
+    },
+    async (request, reply) => {
+      const { redirect, challenge } = request.query;
+      const mobile = redirect !== undefined || challenge !== undefined;
+      if (mobile && (!redirect || !challenge || !isAllowedMobileRedirect(redirect))) {
+        throw new AppError("VALIDATION_FAILED", { details: [{ field: "redirect", rule: "not_allowed" }] });
+      }
+      if (!config.GOOGLE_CLIENT_ID || !config.GOOGLE_CLIENT_SECRET) {
+        if (mobile && redirect) return reply.redirect(withParams(redirect, { error: "not_configured" }));
+        return reply.redirect(`${config.APP_URL}/hesab?oauth=error&reason=not_configured`);
+      }
+      const state = randomToken(24);
+      if (mobile && redirect && challenge) {
+        const redis = await getRedis();
+        const entry: MobileState = { redirect, challenge };
+        await redis.set(`${MOBILE_STATE_PREFIX}${state}`, JSON.stringify(entry), "EX", MOBILE_STATE_TTL);
+      }
+      reply.setCookie(OAUTH_STATE_COOKIE, state, {
+        httpOnly: true,
+        secure: config.COOKIE_SECURE,
+        sameSite: "lax",
+        path: "/v1/auth/google",
+        maxAge: 600,
+      });
+      const params = new URLSearchParams({
+        client_id: config.GOOGLE_CLIENT_ID,
+        redirect_uri: config.GOOGLE_REDIRECT_URI,
+        response_type: "code",
+        scope: "openid email profile",
+        state,
+        prompt: "select_account",
+      });
+      return reply.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+    },
+  );
 
   app.get(
     "/auth/google/callback",
@@ -205,8 +242,17 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
       },
     },
     async (request, reply) => {
+      // A sign-in started by the mobile app comes back here too; its state says where to go.
+      let mobile: MobileState | null = null;
+      if (request.query.state) {
+        const redis = await getRedis();
+        const raw = await redis.getdel(`${MOBILE_STATE_PREFIX}${request.query.state}`);
+        if (raw) mobile = JSON.parse(raw) as MobileState;
+      }
       const fail = (reason: string) =>
-        reply.redirect(`${config.APP_URL}/hesab?oauth=error&reason=${encodeURIComponent(reason)}`);
+        mobile
+          ? reply.redirect(withParams(mobile.redirect, { error: reason }))
+          : reply.redirect(`${config.APP_URL}/hesab?oauth=error&reason=${encodeURIComponent(reason)}`);
       reply.clearCookie(OAUTH_STATE_COOKIE, { path: "/v1/auth/google" });
       if (!config.GOOGLE_CLIENT_ID || !config.GOOGLE_CLIENT_SECRET) return fail("not_configured");
       if (request.query.error) return fail("cancelled");
@@ -254,6 +300,13 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
         });
         if (user.deletedAt) return fail("deleted");
         if (user.blockedAt) return fail("blocked");
+        if (mobile) {
+          const code = randomToken(24);
+          const entry: MobileCode = { userId: user.id, challenge: mobile.challenge };
+          const redis = await getRedis();
+          await redis.set(`${MOBILE_CODE_PREFIX}${code}`, JSON.stringify(entry), "EX", MOBILE_CODE_TTL);
+          return reply.redirect(withParams(mobile.redirect, { code }));
+        }
         const tokens = await oauthIssueTokens(user, request);
         setAuthCookies(reply, tokens);
         return reply.redirect(`${config.APP_URL}/hesab?oauth=ok`);
@@ -263,6 +316,40 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
           error instanceof AppError && /verified/i.test(error.message) ? "unverified" : "failed",
         );
       }
+    },
+  );
+
+  // Mobile app: swap the one-time code from the Google callback for tokens (single use, 2 min).
+  app.post(
+    "/auth/mobile/exchange",
+    {
+      schema: {
+        tags: ["auth"],
+        body: z.object({
+          code: z.string().min(20).max(100),
+          verifier: z.string().min(43).max(128),
+        }),
+      },
+      ...(config.RATE_LIMIT_ENABLED
+        ? { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }
+        : {}),
+    },
+    async (request, reply) => {
+      const redis = await getRedis();
+      const raw = await redis.getdel(`${MOBILE_CODE_PREFIX}${request.body.code}`);
+      if (!raw) throw new AppError("TOKEN_INVALID");
+      const entry = JSON.parse(raw) as MobileCode;
+      if (!verifierMatches(request.body.verifier, entry.challenge)) throw new AppError("TOKEN_INVALID");
+      const user = await prisma.user.findUnique({ where: { id: entry.userId } });
+      if (!user || user.deletedAt) throw new AppError("ACCOUNT_DELETED");
+      if (user.blockedAt) throw new AppError("ACCOUNT_BLOCKED");
+      const tokens = await oauthIssueTokens(user, request);
+      return reply.send({
+        user: toPublicUser(user),
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        expiresIn: config.ACCESS_TOKEN_TTL_MINUTES * 60,
+      });
     },
   );
 
