@@ -109,18 +109,27 @@ export async function registerAdminRoutes(fastify: FastifyInstance): Promise<voi
         prisma.user.count({ where: { createdAt: { gte: today }, deletedAt: null } }),
         prisma.user.count({ where: { createdAt: { gte: weekAgo }, deletedAt: null } }),
         prisma.gameSession.count({ where: { startedAt: { gte: today } } }),
+        prisma.gameSession.count({ where: { startedAt: { gte: today }, finishedAt: { not: null } } }),
+        prisma.$queryRaw<{ n: bigint }[]>`
+          SELECT count(DISTINCT coalesce(user_id::text, guest_id::text))::bigint AS n
+          FROM game_sessions WHERE started_at >= ${today}`,
         prisma.duelMatch.count({ where: { createdAt: { gte: today } } }),
         prisma.duelMatch.count({ where: { createdAt: { gte: weekAgo } } }),
         redis.zcount(PRESENCE_KEY, Date.now() - PRESENCE_MS, "+inf"),
         prisma.user.count({ where: { blockedAt: { not: null } } }),
       ]),
     ]);
-    const [newUsersToday, newUsersWeek, gamesToday, duelsToday, duelsWeek, onlineNow, blocked] = extra;
+    const [newUsersToday, newUsersWeek, gamesToday, gamesFinishedToday, playersRows, duelsToday, duelsWeek, onlineNow, blocked] =
+      extra;
     return {
       onlineNow,
       newUsersToday,
       newUsersWeek,
+      // gamesToday counts every started session: a game page opening, "play again", a new
+      // difficulty. Finished games and distinct players (accounts + guests) show real activity.
       gamesToday,
+      gamesFinishedToday,
+      playersToday: Number(playersRows[0]?.n ?? 0),
       duelsToday,
       duelsWeek,
       users,

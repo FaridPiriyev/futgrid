@@ -82,11 +82,18 @@ export function readHistory() {
 }
 
 export function saveResult(size, result, picks = []) {
+  // standings() lists only who was knocked out in each round (final: the runner-up,
+  // semi: the two semi-final losers). The server wants everyone who reached that round:
+  // final = champion + runner-up (2), semi = the final pair + semi-final losers (4).
+  // Sending only the losers failed validation, so no vote was ever saved.
+  const champion = result.champion.id;
+  const final = [...new Set([champion, ...result.final.map((p) => p.id)])];
+  const semi = [...new Set([...final, ...result.semi.map((p) => p.id)])];
   const entry = {
     size,
-    champion: result.champion.id,
-    final: result.final.map((p) => p.id),
-    semi: result.semi.map((p) => p.id),
+    champion,
+    final,
+    semi,
     picks: picks.map((pick) => ({ winner: pick.winner, loser: pick.loser })),
   };
   try {

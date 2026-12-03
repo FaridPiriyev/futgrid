@@ -53,15 +53,17 @@ const TABS = [
 ];
 
 const METRICS = [
-  ["onlineNow", () => tr("İndi onlayn"), "text-good-hi"],
+  ["onlineNow", () => tr("İndi onlayn (hesabla)"), "text-good-hi"],
   ["newUsersToday", () => tr("Bu gün qeydiyyat"), "text-accent"],
   ["newUsersWeek", () => tr("7 gündə qeydiyyat"), "text-ink"],
-  ["gamesToday", () => tr("Bu gün oyun"), "text-accent"],
+  ["gamesToday", () => tr("Bu gün başlanan oyun"), "text-accent"],
+  ["gamesFinishedToday", () => tr("Bu gün bitirilən oyun"), "text-accent"],
+  ["playersToday", () => tr("Bu gün oynayan"), "text-good-hi"],
   ["duelsToday", () => tr("Bu gün duel"), "text-accent"],
   ["duelsWeek", () => tr("7 gündə duel"), "text-ink"],
   ["users", () => tr("Cəmi istifadəçi"), "text-ink"],
   ["blocked", () => tr("Bloklanmış"), "text-bad-hi"],
-  ["sessions", () => tr("Cəmi oyun"), "text-ink"],
+  ["sessions", () => tr("Cəmi başlanan oyun"), "text-ink"],
   ["flagged", () => tr("Şübhəli nəticə"), "text-yellow"],
   ["contactNew", () => tr("Oxunmamış mesaj"), "text-yellow"],
   ["goatVotes", () => tr("GOAT səsləri"), "text-ink"],
