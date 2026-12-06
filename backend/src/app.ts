@@ -33,6 +33,7 @@ import { registerAdminRoutes } from "./modules/admin/routes.js";
 import { registerDuelRoutes } from "./modules/duel/routes.js";
 import { registerSocialRoutes } from "./modules/social/routes.js";
 import { registerRatingRoutes } from "./modules/ratings/routes.js";
+import { registerGameDataRoutes } from "./modules/gamedata/routes.js";
 import { storageDir } from "./lib/storage.js";
 
 export async function buildApp() {
@@ -195,6 +196,7 @@ export async function buildApp() {
       await registerDuelRoutes(v1);
       await registerSocialRoutes(v1);
       await registerRatingRoutes(v1);
+      await registerGameDataRoutes(v1);
     },
     { prefix: "/v1" },
   );
