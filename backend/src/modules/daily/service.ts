@@ -236,6 +236,17 @@ async function updateStreak(actor: Actor, game: DailyGame, date: string, solved:
   });
 }
 
+/** Days in a row the daily puzzle was solved; 0 once a day is missed. */
+async function readStreak(actor: Actor, game: DailyGame, date: string): Promise<{ current: number; best: number }> {
+  const where = actor.userId
+    ? { userId_game: { userId: actor.userId, game } }
+    : { guestId_game: { guestId: actor.guestId as string, game } };
+  const row = await prisma.dailyStreak.findUnique({ where });
+  if (!row) return { current: 0, best: 0 };
+  const alive = row.lastDate === date || row.lastDate === previousDate(date);
+  return { current: alive ? row.currentStreak : 0, best: row.bestStreak };
+}
+
 export async function getDaily(
   game: DailyGame,
   difficulty: string,
@@ -283,6 +294,7 @@ export async function getDaily(
       attemptsLeft: Math.max(0, 6 - state.guesses.length),
       answer: state.finished ? stored.word : undefined,
     },
+    streak: await readStreak(actor, game, date),
   };
 }
 
