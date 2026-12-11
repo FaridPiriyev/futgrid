@@ -35,6 +35,8 @@ const PLAYER_FIELDS = [
   "rating",
   "aka",
   "aliases",
+  // 20 sual: "Sol ayaqlıdır?"
+  "preferred_foot",
 ] as const;
 
 const COACH_FIELDS = ["id", "name", "slug", "photo_url", "current_club_id"] as const;
