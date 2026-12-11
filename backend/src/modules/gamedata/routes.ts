@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import type { FastifyInstance } from "fastify";
-import { careerPool, type GameData } from "@futgrid/game-core";
+import { careerPool, playerFame, type GameData } from "@futgrid/game-core";
 import { getGameData } from "../../lib/data.js";
 
 /**
@@ -9,11 +9,13 @@ import { getGameData } from "../../lib/data.js";
  *
  * It is the same data the server builds every puzzle from (getGameData), so a puzzle the app
  * builds from a session seed is the one the server checks. Only the fields the games and their
- * screens use are sent (~7.8 MB of JSON, ~1.5 MB gzipped). The app keeps it on the phone and
+ * screens use are sent (~10.6 MB of JSON, ~1.9 MB gzipped). The app keeps it on the phone and
  * asks again with If-None-Match; an unchanged bundle answers 304 with no body.
  *
- * Club years (club_stints) are large, so they go only with the players Karyera yolu and Klubları
- * sırala can ask about (the career pools of all three levels): the chain under each club shows them.
+ * Club years (club_stints) are large, so they go only with the players who need them: the career
+ * pools of Karyera yolu and Klubları sırala (all three levels), Ultimate 11's club eras (players
+ * with a position and fame ≥ 0.6, its hard level) and Açıq Artırma's hidden-player clues (players
+ * whose value reached €2m).
  */
 
 const PLAYER_FIELDS = [
@@ -37,6 +39,8 @@ const PLAYER_FIELDS = [
   "aliases",
   // 20 sual: "Sol ayaqlıdır?"
   "preferred_foot",
+  // Ultimate 11: a short defender goes to the wing.
+  "height_cm",
 ] as const;
 
 const COACH_FIELDS = ["id", "name", "slug", "photo_url", "current_club_id"] as const;
@@ -50,18 +54,23 @@ function pick<T extends Record<string, unknown>>(item: T, fields: readonly strin
   return out;
 }
 
-/** Players who can come up in Karyera yolu or Klubları sırala, on any level. */
-function careerPlayerIds(data: GameData): Set<number> {
+/** Players whose club years a game reads (see the note at the top). */
+function stintPlayerIds(data: GameData): Set<number> {
   const ids = new Set<number>();
   for (const level of ["easy", "normal", "hard"]) {
     for (const player of careerPool(data, level)) ids.add(player.id);
+  }
+  for (const player of data.players) {
+    if (!player.position) continue;
+    const value = Math.max(player.market_value?.highest_eur ?? 0, player.market_value?.amount_eur ?? 0);
+    if (playerFame(player) >= 0.6 || value >= 2e6) ids.add(player.id);
   }
   return ids;
 }
 
 export function buildGameDataBundle() {
   const data = getGameData();
-  const withYears = careerPlayerIds(data);
+  const withYears = stintPlayerIds(data);
   const players = data.players.map((player) => {
     const slim = pick(player, PLAYER_FIELDS);
     const value = player.market_value;
