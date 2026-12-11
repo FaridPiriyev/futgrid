@@ -429,16 +429,10 @@ export async function guessDailyWordle(
   if (attempt.status !== "active") throw new AppError("CONFLICT", { message: "Daily attempt finished" });
 
   const stored = puzzle.puzzle as { word: string };
-  const rebuilt = buildPuzzle(
-    "wordle",
-    getGameData(),
-    Number(puzzle.seed),
-    dailySettings("wordle", input.difficulty),
-  );
   const guess = input.guess.trim().toLowerCase();
-  const dict = (rebuilt.dict as string[]) ?? [];
-  if (!/^[a-z]{4,8}$/.test(guess) || !dict.includes(guess)) {
-    throw new AppError("INVALID_RESULT", { details: [{ field: "guess", rule: "not_in_dictionary" }] });
+  // Any letters count as a guess (no "this player does not exist"); only the length must match.
+  if (!/^[a-z]{4,8}$/.test(guess) || guess.length !== stored.word.length) {
+    throw new AppError("INVALID_RESULT", { details: [{ field: "guess", rule: "invalid_guess" }] });
   }
 
   const state = attempt.state as {
