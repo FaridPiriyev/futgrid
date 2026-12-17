@@ -10,6 +10,7 @@ import MobileTabBar from "./components/MobileTabBar";
 import AchievementWatcher from "./components/social/AchievementWatcher";
 import { LANGS, LanguageProvider, langBase, tr, useLang, withLang } from "./i18n";
 import InstallPrompt from "./components/InstallPrompt";
+import Snow from "./components/Snow";
 import { AuthProvider } from "./lib/auth";
 import { usePresencePing } from "./lib/live";
 import { SocialProvider } from "./lib/social";
@@ -260,6 +261,7 @@ function AppShell() {
       <AchievementWatcher />
       <NoticeToast />
       <InstallPrompt />
+      <Snow />
       </SocialProvider>
     </BrowserRouter>
   );
