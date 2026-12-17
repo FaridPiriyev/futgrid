@@ -1,10 +1,52 @@
 import { manualPhoto, norm } from "../data";
 import { api } from "../api";
 import { shuffle } from "../random";
-import { GOAT_PLAYERS } from "./goatPlayers";
+import { GOAT_EXTRA, GOAT_PLAYERS } from "./goatPlayers";
 
 import { tr } from "../../i18n";
 export const SIZES = [16, 32, 64, 128];
+
+/** Tournaments: everyone together, or one position. */
+export const POSITIONS = ["all", "GK", "DF", "MF", "FW"];
+
+const EVERYONE = [...GOAT_PLAYERS, ...GOAT_EXTRA];
+
+/** The best-known `size` players of a tournament. */
+export const rosterOf = (pos, size) =>
+  (pos === "all" ? GOAT_PLAYERS : EVERYONE.filter((p) => p.pos === pos)).slice(0, size);
+
+export const sizesOf = (pos) => (pos === "all" ? SIZES : SIZES.filter((n) => n <= 32 && rosterOf(pos, n).length === n));
+
+/** The words of each tournament. */
+export function goatWords(pos) {
+  return {
+    all: {
+      question: tr("Tarixin ən yaxşısı kimdir?"),
+      title: tr("Sənin tarixin ən yaxşısı"),
+      share: (name) => tr("Mənim tarixin ən yaxşısı: {name} 👑 Sən kimi seçərdin? futgrid.az", { name }),
+    },
+    GK: {
+      question: tr("Tarixin ən yaxşı qapıçısı kimdir?"),
+      title: tr("Sənin ən yaxşı qapıçın"),
+      share: (name) => tr("Tarixin ən yaxşı qapıçısı mənə görə: {name} 👑 Sən kimi seçərdin? futgrid.az", { name }),
+    },
+    DF: {
+      question: tr("Tarixin ən yaxşı müdafiəçisi kimdir?"),
+      title: tr("Sənin ən yaxşı müdafiəçin"),
+      share: (name) => tr("Tarixin ən yaxşı müdafiəçisi mənə görə: {name} 👑 Sən kimi seçərdin? futgrid.az", { name }),
+    },
+    MF: {
+      question: tr("Tarixin ən yaxşı yarımmüdafiəçisi kimdir?"),
+      title: tr("Sənin ən yaxşı yarımmüdafiəçin"),
+      share: (name) => tr("Tarixin ən yaxşı yarımmüdafiəçisi mənə görə: {name} 👑 Sən kimi seçərdin? futgrid.az", { name }),
+    },
+    FW: {
+      question: tr("Tarixin ən yaxşı hücumçusu kimdir?"),
+      title: tr("Sənin ən yaxşı hücumçun"),
+      share: (name) => tr("Tarixin ən yaxşı hücumçusu mənə görə: {name} 👑 Sən kimi seçərdin? futgrid.az", { name }),
+    },
+  }[pos];
+}
 const HISTORY_KEY = "futgrid:goat:history";
 
 export function roundName(size) {
@@ -14,8 +56,8 @@ export function roundName(size) {
   return tr("Son {n}", { n: size, half: size / 2 });
 }
 
-export function startBracket(size, random = Math.random) {
-  const list = GOAT_PLAYERS.slice(0, size);
+export function startBracket(size, pos = "all", random = Math.random) {
+  const list = rosterOf(pos, size);
   return { alive: shuffle(list, random), winners: [], index: 0, out: {} };
 }
 
@@ -34,8 +76,8 @@ export function pick(state, winner) {
   return { alive: winners, winners: [], index: 0, out };
 }
 
-export function standings(state, size) {
-  const list = GOAT_PLAYERS.slice(0, size);
+export function standings(state, size, pos = "all") {
+  const list = rosterOf(pos, size);
   const groups = (n) => list.filter((p) => state.out[p.id] === n);
   return {
     champion: state.champion,
@@ -50,7 +92,7 @@ const COMMONS = (file) =>
 const base = (g) => [manualPhoto(g.id, g.name), COMMONS(g.photo)].filter(Boolean);
 
 export function photoIndex(data) {
-  if (!data) return new Map(GOAT_PLAYERS.map((g) => [g.id, base(g)]));
+  if (!data) return new Map(EVERYONE.map((g) => [g.id, base(g)]));
   if (data._goatPhotos) return data._goatPhotos;
   const bySlug = new Map();
   const byName = new Map();
@@ -62,7 +104,7 @@ export function photoIndex(data) {
     if (better(byName.get(k))) byName.set(k, p);
   }
   const out = new Map();
-  for (const g of GOAT_PLAYERS) {
+  for (const g of EVERYONE) {
     const hit =
       bySlug.get(g.id) ??
       [g.name, ...(g.aliases ?? [])].map((n) => byName.get(norm(n))).find(Boolean);
@@ -81,7 +123,7 @@ export function readHistory() {
   }
 }
 
-export function saveResult(size, result, picks = []) {
+export function saveResult(size, result, picks = [], pos = "all") {
   // standings() lists only who was knocked out in each round (final: the runner-up,
   // semi: the two semi-final losers). The server wants everyone who reached that round:
   // final = champion + runner-up (2), semi = the final pair + semi-final losers (4).
@@ -90,6 +132,7 @@ export function saveResult(size, result, picks = []) {
   const final = [...new Set([champion, ...result.final.map((p) => p.id)])];
   const semi = [...new Set([...final, ...result.semi.map((p) => p.id)])];
   const entry = {
+    ...(pos === "all" ? {} : { pos }),
     size,
     champion,
     final,
@@ -99,6 +142,7 @@ export function saveResult(size, result, picks = []) {
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify([entry, ...readHistory()].slice(0, 30)));
   } catch {}
-  api.post("/goat/votes", entry).catch(() => {});
+  // The server's ranking is for the general tournament only.
+  if (pos === "all") api.post("/goat/votes", entry).catch(() => {});
   return entry;
 }

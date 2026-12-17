@@ -212,6 +212,16 @@ const SOUNDS = {
     tone(ac, { freq: 1047, start: 0.12, dur: 0.5, type: "triangle", gain: 0.12 });
     hiss(ac, { attack: 0.2, hold: 0.25, dur: 0.6, gain: 0.08, type: "bandpass", freq: 1200, q: 0.6 });
   },
+  /** Goal: the ball hits the net and the stand erupts. */
+  goal: (ac) => {
+    hiss(ac, { dur: 0.16, gain: 0.35, type: "highpass", freq: 2600 });
+    hiss(ac, { start: 0.04, attack: 0.16, hold: 0.7, dur: 1.1, gain: 0.26, type: "bandpass", freq: 900, to: 1300, q: 0.5 });
+    chord(ac, [392, 523, 659], { type: "sawtooth", gain: 0.06, filter: { freq: 1800 }, attack: 0.03, start: 0.06, hold: 0.25, dur: 0.5 });
+  },
+  /** A near miss: the stand groans. */
+  ooh: (ac) => {
+    hiss(ac, { attack: 0.14, hold: 0.1, dur: 0.5, gain: 0.12, type: "bandpass", freq: 900, to: 380, q: 0.8 });
+  },
   achievement: (ac) => {
     [784, 988, 1175, 1568, 2093].forEach((freq, i) => tone(ac, { freq, start: i * 0.07, dur: 0.3, type: "triangle", gain: 0.15 }));
     hiss(ac, { start: 0.25, dur: 0.4, gain: 0.04, type: "highpass", freq: 7000 });
@@ -220,7 +230,7 @@ const SOUNDS = {
 
 /**
  * Plays one of: tap, pop, correct, wrong, turn, tick, tickUrgent, whistle, reveal, streak,
- * coin, gavel, win, lose, finish, achievement. Silent when muted.
+ * coin, gavel, win, lose, finish, goal, ooh, achievement. Silent when muted.
  */
 export function play(name) {
   if (!enabled) return;

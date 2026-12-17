@@ -49,7 +49,7 @@ export const GAME_CATALOG = [
     return tr("Hərrac · Komanda qur");
   },
     get description() {
-    return tr("20 ₼ büdcə ilə hərraca gir, 5 oyunçuluq komanda yığ. Ən güclü heyəti quran qalib olur.");
+    return tr("20 ₼ büdcə ilə hərraca gir, 5 oyunçuluq komanda yığ. Sonra heyətlər matça çıxır, matçı udan qalib olur.");
   },
     image: `/images/game3.webp?v=${BUILD_ID}`,
     href: "/oyunlar/auksion",
@@ -287,6 +287,26 @@ export const GAME_CATALOG = [
     return ["Tək oyunçu", "Gündəlik", "11 raund"].map((s) => tr(s));
   },
     modes: ["solo"],
+    status: "live",
+    isNew: true,
+  },
+  {
+    key: "reng",
+    get title() {
+    return tr("Rəngi tap");
+  },
+    get genre() {
+    return tr("Loqo oyunu");
+  },
+    get description() {
+    return tr("Klub loqosunun rəngi silinib. Rəng xəritəsində əsl rəngi tap: nə qədər yaxınsansa, o qədər çox xal.");
+  },
+    image: `/images/game16.webp?v=${BUILD_ID}`,
+    href: "/oyunlar/rengi-tap",
+    get tags() {
+    return ["Tək oyunçu", "2 oyunçu", "1000 xal"].map((s) => tr(s));
+  },
+    modes: ["solo", "duo"],
     status: "live",
     isNew: true,
   },

@@ -17,12 +17,14 @@ import { hasDuelEntry } from "../../../lib/games/useDuelRoom";
 import { tr } from "../../../i18n";
 
 const KEY = "futgrid:sekil:settings";
-const DEFAULTS = { names: { A: "", B: "" }, grid: 16, difficulty: "normal", era: "all", speed: 3, rounds: 5, target: 3 };
+const DEFAULTS = { names: { A: "", B: "" }, grid: 16, difficulty: "normal", era: "all", speed: 3, rounds: 5, target: 5 };
 
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    return { ...DEFAULTS, ...saved, names: { ...DEFAULTS.names, ...saved.names } };
+    // Rounds are worth 1–3 points now, so the old targets (3 and 5) became 5 and 10.
+    const target = TARGETS.some((o) => o.value === saved.target) ? saved.target : DEFAULTS.target;
+    return { ...DEFAULTS, ...saved, target, names: { ...DEFAULTS.names, ...saved.names } };
   } catch {
     return DEFAULTS;
   }
@@ -81,7 +83,7 @@ export default function KimdirBu() {
             if (key === "friend") setGame((g) => g + 1);
           }}
           texts={{
-            same: tr("Şəkil açılır, ilk tanıyan düyməni basır"),
+            same: tr("Şəkil açılır, tez tanıyan çox xal alır"),
             solo: tr("Şəkil xana-xana açılır, tez tap, çox xal al"),
           }}
         />
@@ -96,7 +98,7 @@ export default function KimdirBu() {
           sub={
             solo
               ? tr("Futbolçunun şəkli xanalarla örtülüdür və hər bir neçə saniyədən bir xana açılır. Nə qədər tez tapsan, o qədər çox xal alırsan.")
-              : tr("Şəkil hər ikiniz üçün eyni vaxtda açılır. Tanıyan düyməsini basır və adı yazır. Düz cavab xal gətirir, səhv cavab verən bu raundda bağlanır.")
+              : tr("Şəkil hər ikiniz üçün eyni vaxtda açılır. Tanıyan düyməsini basır və adı yazır. Az xana açılanda tapana 3, sonra 2, axırda 1 xal düşür. Səhv cavab verən bir neçə xana gözləyir.")
           }
           step={solo ? tr("Tək oyunçu") : tr("2 oyunçu")}
         />

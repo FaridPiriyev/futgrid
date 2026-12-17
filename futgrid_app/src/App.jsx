@@ -43,6 +43,7 @@ const TarixinEnYaxsisi = lazy(
 const IkiHerf = lazy(() => import("./components/games/ikiherf/IkiHerf"));
 const YirmiSual = lazy(() => import("./components/games/sual/YirmiSual"));
 const KimdirBu = lazy(() => import("./components/games/sekil/KimdirBu"));
+const RengiTap = lazy(() => import("./components/games/reng/RengiTap"));
 const Ultimate = lazy(() => import("./components/games/ultimate/Ultimate"));
 const Legal = lazy(() => import("./components/Legal"));
 const Account = lazy(() => import("./components/Account"));
@@ -239,6 +240,7 @@ function AppShell() {
           <Route path="/oyunlar/iki-herf" element={<DuelEntry><IkiHerf /></DuelEntry>} />
           <Route path="/oyunlar/20-sual" element={<DuelEntry><YirmiSual /></DuelEntry>} />
           <Route path="/oyunlar/kimdir-bu" element={<DuelEntry><KimdirBu /></DuelEntry>} />
+          <Route path="/oyunlar/rengi-tap" element={<DuelEntry><RengiTap /></DuelEntry>} />
           <Route path="/oyunlar/ultimate-11" element={<Ultimate />} />
           <Route path="/hesab" element={<Account />} />
           <Route path="/oyuncu/:username" element={<PlayerPage />} />

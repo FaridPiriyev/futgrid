@@ -49,6 +49,7 @@ import { twoLetters } from "./games/twoLetters.js";
 import { sual } from "./games/sual.js";
 import { sekil } from "./games/sekil.js";
 import { auction } from "./games/auction.js";
+import { reng } from "./games/reng.js";
 import { friendIdIfAccepted, touchPresence } from "../social/service.js";
 import { applyRatingChanges, lockRatings, type RatingResult } from "../ratings/service.js";
 
@@ -60,6 +61,7 @@ const GAMES: Record<DuelGame, GameModule> = {
   sual,
   sekil,
   auction,
+  reng,
 };
 
 const MATCH_TICK_MS = 1500;
@@ -189,7 +191,7 @@ async function recordMatch(room: Room): Promise<DuelRatingEvent | null> {
       winnerSeat: room.winnerSeat ?? null,
       loserSeat: room.loserSeat ?? null,
       endedReason,
-      strength: room.state?.strength ?? null,
+      strength: room.state?.placement ?? room.state?.strength ?? null,
     });
 
     let reason: string | null = null;

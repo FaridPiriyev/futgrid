@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronRight, ListChecks, Shuffle, Users } from "lucide-react";
 import { DECADES, KINDS, dateLabel, filterMatches, playableSides } from "../../../lib/games/lineups";
-import { Checkbox, Field, SETTINGS_CARD, SettingsHeader } from "../common/controls";
+import { Checkbox, Field, Segmented, SETTINGS_CARD, SettingsHeader } from "../common/controls";
 import GameLayout from "../common/GameLayout";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
 import LineupGame, { LINEUP_KEYFRAMES } from "./LineupGame";
@@ -31,10 +31,18 @@ const TR_SUFFIX = { 0: "ler", 10: "lar", 20: "ler", 30: "lar", 40: "lar", 50: "l
 const decadeLabel = (d) =>
   tr("{d}-{s} illər", { d, s: (getLang() === "tr" ? TR_SUFFIX : SUFFIX)[d % 100] ?? (getLang() === "tr" ? "ler" : "ci") });
 
+const TEAM_OPTIONS = [
+  { value: "one", get label() { return tr("Bir komanda"); }, get sub() { return tr("11 oyunçu"); } },
+  { value: "both", get label() { return tr("Hər iki komanda"); }, get sub() { return tr("22 oyunçu"); } },
+];
+
 const gamesOf = (filter) =>
-  filterMatches(filter).flatMap((m) =>
-    playableSides(m).map((s) => ({ match: m, sides: [s], key: `${m.id}:${s}` })),
-  );
+  filterMatches(filter).flatMap((m) => {
+    const sides = playableSides(m);
+    return filter?.teams === "both" && sides.length === 2
+      ? [{ match: m, sides, key: `${m.id}:both` }]
+      : sides.map((s) => ({ match: m, sides: [s], key: `${m.id}:${s}` }));
+  });
 
 function readFilter() {
   try {
@@ -42,9 +50,10 @@ function readFilter() {
     return {
       decades: (f.decades ?? DECADES).filter((d) => DECADES.includes(d)),
       kinds: (f.kinds ?? KINDS).filter((k) => KINDS.includes(k)),
+      teams: f.teams === "both" ? "both" : "one",
     };
   } catch {
-    return { decades: DECADES, kinds: KINDS };
+    return { decades: DECADES, kinds: KINDS, teams: "one" };
   }
 }
 
@@ -166,6 +175,9 @@ function Setup({ filter, setFilter, count, onRandom, onList }) {
         step={tr("{n} oyun", { n: count })}
       />
       <div className="mt-6 space-y-6">
+        <Field label={tr("Kimi xatırlayırsan?")}>
+          <Segmented label={tr("Kimi xatırlayırsan?")} options={TEAM_OPTIONS} value={filter.teams} onChange={(teams) => setFilter({ ...filter, teams })} />
+        </Field>
         <Field label={tr("İllər")}>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {DECADES.map((d) => (

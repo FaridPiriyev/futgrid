@@ -1,12 +1,12 @@
 import { cue } from "../../../lib/sound";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, BellRing, Flag, Lock, RotateCcw, Trophy } from "lucide-react";
-import { pickPhoto, revealOrder } from "../../../lib/games/pixel";
+import { pickPhoto, revealOrder, roundPoints } from "../../../lib/games/pixel";
 import { SIDES } from "../ortaq/settings";
 import PlayerSearch from "../common/PlayerSearch";
 import { BTN_PRIMARY, FONT, SWEEP_WHITE } from "../common/ui";
 import { RevealCard } from "../sual/SualParts";
-import PixelBoard, { TileMeter } from "./PixelBoard";
+import PixelBoard, { PointsNow, TileMeter } from "./PixelBoard";
 
 import { tr } from "../../../i18n";
 
@@ -127,10 +127,11 @@ export default function PixelDuo({ data, settings, names }) {
 
   function finishRound(winner) {
     setAnswering(null);
-    const next = winner ? { ...scores, [winner]: scores[winner] + 1 } : scores;
+    const points = winner ? roundPoints(size, opened) : 0;
+    const next = winner ? { ...scores, [winner]: scores[winner] + points } : scores;
     setScores(next);
     const done = winner && next[winner] >= settings.target;
-    setResult({ winner, player, opened });
+    setResult({ winner, player, opened, points });
     setPhase(done ? "match" : "round");
   }
 
@@ -227,6 +228,7 @@ export default function PixelDuo({ data, settings, names }) {
                     ? tr("Tanıyan kimi düyməni bas. İlk düz cavab raundu qazanır, səhv cavab verən növbəti 4 xana açılana qədər gözləyir.")
                     : tr("Bütün xanalar açıldı: son {n} saniyə!", { n: lastCall })}
                 </p>
+                <PointsNow size={size} opened={opened} />
                 <div className="mt-4 flex gap-3">
                   <BuzzButton side="A" name={names.A} locked={locked.A} wait={waitFor("A")} onBuzz={() => buzz("A")} disabled={!running} />
                   <BuzzButton side="B" name={names.B} locked={locked.B} wait={waitFor("B")} onBuzz={() => buzz("B")} disabled={!running} />
@@ -264,7 +266,7 @@ export default function PixelDuo({ data, settings, names }) {
               ) : (
                 <p className={`${FONT} text-2xl font-black uppercase leading-tight ${result?.winner ? SIDES[result.winner].text : "text-bad"}`}>
                   {result?.winner
-                    ? tr("{name} tapdı! {n} xana açılmışdı", { name: names[result.winner], n: result.opened })
+                    ? tr("{name} tapdı: +{p} xal ({n} xana açılmışdı)", { name: names[result.winner], n: result.opened, p: result.points })
                     : tr("Heç kim tapa bilmədi")}
                 </p>
               )}

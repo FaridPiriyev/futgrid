@@ -17,7 +17,7 @@ import {
 } from "../common/DuelKit";
 import { BTN_PRIMARY, FONT, SWEEP_WHITE } from "../common/ui";
 import { RevealCard } from "../sual/SualParts";
-import PixelBoard, { TileMeter } from "./PixelBoard";
+import PixelBoard, { PointsNow, TileMeter } from "./PixelBoard";
 import { ERAS, GRID_OPTIONS, LEVELS, SPEEDS, TARGETS } from "./options";
 import { tr } from "../../../i18n";
 import { API_URL } from "../../../lib/api";
@@ -41,7 +41,7 @@ function Setup({ settings, onChange, create, connected, onBack }) {
   return (
     <OnlineSetup
       sub={tr(
-        "Şəkil hər ikiniz üçün eyni vaxtda açılır. Tanıyan düyməsini basır və adı yazır. Düz cavab xal gətirir, səhv cavab verən bir neçə xana gözləyir.",
+        "Şəkil hər ikiniz üçün eyni vaxtda açılır. Tanıyan düyməsini basır və adı yazır. Az xana açılanda tapana 3, sonra 2, axırda 1 xal düşür. Səhv cavab verən bir neçə xana gözləyir.",
       )}
       onCreate={() =>
         create({
@@ -355,6 +355,7 @@ function Match({ duel, data }) {
                         n: lastCall ?? 0,
                       })}
                 </p>
+                <PointsNow size={size} opened={opened} />
                 <div className="mt-4 flex gap-3">
                   <BuzzButton
                     name={names.A}
@@ -398,9 +399,10 @@ function Match({ duel, data }) {
                   className={`${FONT} text-2xl font-black uppercase leading-tight ${result?.winner ? SIDES[result.winner === me ? "A" : "B"].text : "text-bad"}`}
                 >
                   {result?.winner
-                    ? tr("{name} tapdı! {n} xana açılmışdı", {
+                    ? tr("{name} tapdı: +{p} xal ({n} xana açılmışdı)", {
                         name: result.winner === me ? names.A : names.B,
                         n: result.opened,
+                        p: result.points ?? 1,
                       })
                     : tr("Heç kim tapa bilmədi")}
                 </p>

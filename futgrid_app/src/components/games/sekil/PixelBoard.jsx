@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { ImageOff } from "lucide-react";
-import { GRIDS } from "../../../lib/games/pixel";
+import { ImageOff, Star } from "lucide-react";
+import { GRIDS, roundPoints, tilesToDrop } from "../../../lib/games/pixel";
 import { FONT } from "../common/ui";
 
 import { tr } from "../../../i18n";
@@ -75,6 +75,27 @@ export default function PixelBoard({ player, size, order, opened, all = false, o
           <ImageOff className="h-10 w-10 text-white/50" />
         </span>
       )}
+    </div>
+  );
+}
+
+/** What the round is worth right now: 3 → 2 → 1 as the tiles open. */
+export function PointsNow({ size, opened }) {
+  const points = roundPoints(size, opened);
+  const left = tilesToDrop(size, opened);
+  return (
+    <div className="mt-3 flex items-center gap-3 rounded-xl bg-line/5 px-3 py-2">
+      <span key={points} className={`inline-flex items-center gap-1 ${FONT} text-2xl font-black leading-none text-gold-hi animate-[pxPop_0.35s_ease-out]`}>
+        +{points}
+      </span>
+      <span className="flex gap-1" aria-hidden="true">
+        {[1, 2, 3].map((n) => (
+          <Star key={n} className={`h-4 w-4 ${n <= points ? "fill-gold text-gold" : "fill-line/10 text-line/20"}`} />
+        ))}
+      </span>
+      <span className={`min-w-0 ${FONT} text-sm text-muted`}>
+        {left ? tr("{n} xana sonra 1 xal azalır", { n: left }) : tr("Tapana 1 xal")}
+      </span>
     </div>
   );
 }

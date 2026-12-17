@@ -90,7 +90,7 @@ export default function Auksion() {
     <GameLayout
       eyebrow={tr("Hərrac oyunu")}
       title={tr("Açıq Artırma")}
-      description={tr("20 ₼ büdcə ilə hərraca gir, 5 oyunçuluq komanda yığ. Ən güclü heyəti quran qalib olur.")}
+      description={tr("20 ₼ büdcə ilə hərraca gir, 5 oyunçuluq komanda yığ. Sonra heyətlər matça çıxır, matçı udan qalib olur.")}
       compact={Boolean(data) && screen !== "modes"}
       whistle={false}
     >

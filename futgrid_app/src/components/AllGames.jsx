@@ -18,6 +18,7 @@ import {
   Keyboard,
   HelpCircle,
   Grid3x3,
+  Palette,
 } from "lucide-react";
 import { GAME_CATALOG } from "../lib/games/catalog";
 import { norm, prefetchData } from "../lib/data";
@@ -53,7 +54,7 @@ const FILTERS = [
   }, test: (g) => g.isNew },
 ];
 
-const COVER_ICONS = { wordle: Type, karyera: Route, heyet: Shirt, besklub: Link2, sirala: ListOrdered, piramida: Triangle, goat: Crown, ikiherf: Keyboard, sual: HelpCircle, sekil: Grid3x3 };
+const COVER_ICONS = { wordle: Type, karyera: Route, heyet: Shirt, besklub: Link2, sirala: ListOrdered, piramida: Triangle, goat: Crown, ikiherf: Keyboard, sual: HelpCircle, sekil: Grid3x3, reng: Palette };
 
 const isModeTag = (tag) => tag === tr("Tək oyunçu") || tag === tr("2 oyunçu");
 

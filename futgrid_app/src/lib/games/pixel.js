@@ -64,3 +64,14 @@ export function revealOrder(size, random = Math.random) {
 }
 
 export const pointsFor = (size, opened) => Math.max(1, size - opened + 1);
+
+/** Two-player rounds: 3 points while a third of the tiles is open, then 2, then 1
+ *  (same rule as roundPoints in backend/src/modules/duel/games/sekil.ts). */
+export const roundPoints = (size, opened) =>
+  opened <= Math.floor(size / 3) ? 3 : opened <= Math.floor((size * 2) / 3) ? 2 : 1;
+
+/** Tiles left until the round loses a point; 0 when it is already worth 1. */
+export function tilesToDrop(size, opened) {
+  const next = [Math.floor(size / 3), Math.floor((size * 2) / 3)].find((limit) => opened <= limit);
+  return next === undefined ? 0 : next - opened + 1;
+}

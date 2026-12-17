@@ -1614,7 +1614,7 @@ export default function Home() {
             >
               <Trophy className="h-3.5 w-3.5 text-gold" />
               {period === "all"
-                ? tr("Hamı 1000 xalla başlayır · bot qələbəsi +3/+5/+8 · duel qələbəsi təxminən +20")
+                ? tr("Hamı 1000 xalla başlayır · tək oyunda düz cavablar yığılıb +1 olur · duel qələbəsi təxminən +20")
                 : tr("Bu dövrdə qazanılan reytinq xalı · həftəlik cədvəl hər bazar ertəsi sıfırlanır")}
             </p>
           )}

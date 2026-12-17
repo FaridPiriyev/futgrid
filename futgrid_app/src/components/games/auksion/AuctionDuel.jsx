@@ -10,6 +10,9 @@ import { DuelFooter, EventToast, nameOf, stepKeyOf, useDuelClock, useStepFeedbac
 import { FONT } from "../common/ui";
 import { AUCTION_KEYFRAMES, BidControls, Feed, LotCard, MiniTeam, PriceRow, TeamPanel } from "./AuctionParts";
 import AuctionResult from "./AuctionResult";
+import MatchBoard from "./MatchBoard";
+import { matchResult } from "../../../lib/games/matchView";
+import { useTopWhen } from "../../../lib/games/useInView";
 import { tr } from "../../../i18n";
 
 const labelOf = (list, value) => list.find((o) => o.value === value)?.label ?? String(value);
@@ -82,9 +85,17 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
   const localNow = useDuelClock(duel, playing, 200) - offset;
   const me = duel.myId;
   const them = duel.opponent?.id;
-  const state = useMemo(() => toLocal(data, raw, me, them, offset), [data, raw, me, them, offset]);
+  // My team is on the left. In a room of 3–4 the final can be between two other players.
+  const match = raw?.match ?? null;
+  const finalists = match?.sides;
+  const pair = useMemo(
+    () => (!finalists ? [me, them] : finalists.includes(me) ? [me, finalists.find((seat) => seat !== me)] : finalists),
+    [finalists, me, them],
+  );
+  const state = useMemo(() => toLocal(data, raw, pair[0], pair[1], offset), [data, raw, pair, offset]);
   const [feedback, setFeedback] = useStepFeedback(stepKeyOf(raw));
-  const names = { A: tr("Sən"), B: nameOf(duel.opponent) };
+  const playerOf = (seat) => duel.room?.players?.find((player) => player.id === seat);
+  const names = { A: pair[0] === me ? tr("Sən") : nameOf(playerOf(pair[0])), B: nameOf(playerOf(pair[1]) ?? duel.opponent) };
   const timerMs = raw?.actionMs ?? 15000;
   const lot = state?.lot;
 
@@ -99,6 +110,8 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
     void send({ action: "bid", amount });
   };
   const pass = () => void send({ action: "pass" });
+  const ready = raw?.ready ?? [];
+  useTopWhen(finished);
 
   const describe = useCallback(
     (e) => {
@@ -115,12 +128,15 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
   );
 
   const forfeited = ["surrender", "left", "disconnect"].includes(duel.room?.endedReason);
-  if (finished && state && !forfeited && raw?.strength) {
-    const strength = raw.strength;
-    const detail = tr("Komanda gücü {a} : {b} (reytinqlər + kimya)", { a: strength[me]?.total ?? "—", b: strength[them]?.total ?? "—" });
+  if (finished && state && !forfeited && match) {
+    const { score, pens } = matchResult(match);
+    const detail =
+      tr("Hesab {a} : {b}", { a: score[pair[0]], b: score[pair[1]] }) +
+      (pens ? ` · ${tr("penaltilər {a} : {b}", { a: pens[pair[0]], b: pens[pair[1]] })}` : "");
     return (
       <DuelLobby duel={duel} onBack={onSettings} finishedDetail={detail}>
-        <AuctionResult data={data} state={state} names={names} solo={false} header={false} actions={false} />
+        <style>{AUCTION_KEYFRAMES}</style>
+        <AuctionResult data={data} state={state} match={match} sides={pair} names={names} solo={false} header={false} actions={false} />
       </DuelLobby>
     );
   }
@@ -161,7 +177,27 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
       )}
     >
       <style>{AUCTION_KEYFRAMES}</style>
-      {state && !finished ? (
+      {state && !finished && match ? (
+        <div className="space-y-4">
+          <MatchBoard
+            data={data}
+            match={match}
+            now={localNow + offset}
+            teams={pair.map((seat) => ({
+              key: seat,
+              name: nameOf(playerOf(seat)),
+              avatar: playerOf(seat)?.avatarUrl,
+              controls: seat === me,
+              total: raw.strength?.[seat]?.total ?? 0,
+            }))}
+            picks={Object.fromEntries(ready.map((seat) => [seat, match.tactics[seat]]))}
+            onTactic={(_seat, tactic) => void send({ action: "tactic", tactic })}
+          />
+          {feedback ? <p className={`text-center ${FONT} text-sm font-bold text-bad-hi`}>{feedback}</p> : null}
+          <DuelFooter duel={duel} onSettings={onSettings} />
+        </div>
+      ) : null}
+      {state && !finished && !match ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {(duel.room?.players ?? []).map((player) => {

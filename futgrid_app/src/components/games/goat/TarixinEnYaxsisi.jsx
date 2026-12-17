@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { loadData } from "../../../lib/data";
-import { SIZES, roundName } from "../../../lib/games/goat";
+import { POSITIONS, SIZES, roundName, sizesOf } from "../../../lib/games/goat";
 import { Field, Segmented, SETTINGS_CARD, SettingsHeader } from "../common/controls";
 import GameLayout from "../common/GameLayout";
 import { Loader } from "../common/GameStatus";
@@ -10,6 +10,33 @@ import GoatGame, { GOAT_KEYFRAMES } from "./GoatGame";
 
 import { tr } from "../../../i18n";
 const KEY = "futgrid:goat:size";
+const POS_KEY = "futgrid:goat:pos";
+
+const POS_LABEL = {
+  all: () => tr("Ümumi"),
+  GK: () => tr("Qapıçılar"),
+  DF: () => tr("Müdafiəçilər"),
+  MF: () => tr("Yarımmüdafiə"),
+  FW: () => tr("Hücumçular"),
+};
+const POS_OPTIONS = POSITIONS.map((pos) => ({
+  value: pos,
+  get label() {
+    return POS_LABEL[pos]();
+  },
+  get sub() {
+    return pos === "all" ? tr("bütün mövqelər") : tr("{n} əfsanə", { n: Math.max(...sizesOf(pos)) });
+  },
+}));
+
+function readPos() {
+  try {
+    const pos = localStorage.getItem(POS_KEY);
+    return POSITIONS.includes(pos) ? pos : "all";
+  } catch {
+    return "all";
+  }
+}
 
 const SIZE_OPTIONS = SIZES.map((n) => ({
   value: n,
@@ -32,7 +59,11 @@ function readSize() {
 
 export default function TarixinEnYaxsisi() {
   const [data, setData] = useState(undefined);
-  const [size, setSize] = useState(readSize);
+  const [pos, setPos] = useState(readPos);
+  const [wanted, setSize] = useState(readSize);
+  // 128 exists only in the general tournament: a position has 16 or 32 players.
+  const sizes = sizesOf(pos);
+  const size = sizes.includes(wanted) ? wanted : sizes[sizes.length - 1];
   const [game, setGame] = useState(0);
 
   useEffect(() => {
@@ -45,6 +76,13 @@ export default function TarixinEnYaxsisi() {
     setSize(value);
     try {
       localStorage.setItem(KEY, String(value));
+    } catch {}
+  };
+
+  const changePos = (value) => {
+    setPos(value);
+    try {
+      localStorage.setItem(POS_KEY, value);
     } catch {}
   };
 
@@ -62,8 +100,11 @@ export default function TarixinEnYaxsisi() {
           sub={tr("Hər dəfə iki əfsanə qarşılaşır, daha yaxşı hesab etdiyini seç. Qalib növbəti tura keçir, sonda tarixin ən yaxşısı qalır.")}
         />
         <div className="mt-6 space-y-6">
+          <Field label={tr("Mövqe")}>
+            <Segmented label={tr("Mövqe")} options={POS_OPTIONS} value={pos} onChange={changePos} />
+          </Field>
           <Field label={tr("Oyunçu sayı")}>
-            <Segmented label={tr("Oyunçu sayı")} options={SIZE_OPTIONS} value={size} onChange={change} />
+            <Segmented label={tr("Oyunçu sayı")} options={SIZE_OPTIONS.filter((o) => sizes.includes(o.value))} value={size} onChange={change} />
           </Field>
           <div className="flex flex-wrap items-center gap-1.5">
             {steps.map((s, i) => (
@@ -90,7 +131,7 @@ export default function TarixinEnYaxsisi() {
       </section>
     );
   else
-    body = <GoatGame key={`${game}-${size}`} data={data} size={size} onSettings={() => setGame(0)} />;
+    body = <GoatGame key={`${game}-${pos}-${size}`} data={data} size={size} pos={pos} onSettings={() => setGame(0)} />;
 
   return (
     <GameLayout

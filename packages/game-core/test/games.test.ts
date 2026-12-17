@@ -224,3 +224,35 @@ describe("solo scoring is fair", () => {
     expect(scoreResult("higherLower", puzzle, Array(30).fill(first)).correct).toBe(1);
   });
 });
+
+describe("line-ups: both teams", () => {
+  it("every famous match has two full line-ups that fit their formation", () => {
+    const matches = readJson("famous-matches.json") as {
+      id: string;
+      home: { formation: string; players: { name: string }[] };
+      away: { formation: string; players: { name: string }[] };
+    }[];
+    expect(matches.length).toBeGreaterThanOrEqual(25);
+    expect(new Set(matches.map((match) => match.id)).size).toBe(matches.length);
+    for (const match of matches)
+      for (const team of [match.home, match.away]) {
+        expect(new Set(team.players.map((player) => player.name)).size).toBe(11);
+        expect(team.formation.split("-").reduce((sum, n) => sum + Number(n), 0)).toBe(10);
+      }
+  });
+
+  it("'both' asks for 22 players, away team from slot 11 on", () => {
+    const matches = readJson("famous-matches.json") as { id: string; home: { players: { name: string }[] }; away: { players: { name: string }[] } }[];
+    for (const match of matches) {
+      const puzzle = buildPuzzle("lineups", data, 5, { matchId: match.id, side: "both" });
+      expect(puzzle.slots as unknown[]).toHaveLength(22);
+      const answers = [...match.home.players, ...match.away.players].map((player, round) => ({ round, playerName: player.name }));
+      const result = scoreResult("lineups", puzzle, answers);
+      expect(result.correct).toBe(22);
+      expect(result.ratio).toBe(1);
+      expect(scoreResult("lineups", puzzle, answers.slice(0, 11)).ratio).toBe(0.5);
+      const one = buildPuzzle("lineups", data, 5, { matchId: match.id, side: "away" });
+      expect(scoreResult("lineups", one, answers.slice(11).map((a, round) => ({ ...a, round }))).ratio).toBe(1);
+    }
+  });
+});

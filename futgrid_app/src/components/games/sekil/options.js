@@ -15,4 +15,4 @@ export const ERAS = [
 ];
 export const SPEEDS = [2, 3, 4].map((n) => ({ value: n, get label() { return tr("{n} san", { n }); } }));
 export const ROUNDS = [5, 10].map((n) => ({ value: n, get label() { return tr("{n} futbolçu", { n }); } }));
-export const TARGETS = [3, 5].map((n) => ({ value: n, get label() { return tr("{n} xal", { n }); } }));
+export const TARGETS = [5, 10].map((n) => ({ value: n, get label() { return tr("{n} xal", { n }); } }));

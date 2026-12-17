@@ -404,7 +404,7 @@ describe("duel server", () => {
   });
 
   it("Kimdir bu: buzzing pauses the tiles, a wrong answer locks the player for 4 tiles", async () => {
-    const { a, b, code, aSeat, state } = await pair("sekil", { grid: 24, speed: 2, target: 3 });
+    const { a, b, code, aSeat, state } = await pair("sekil", { grid: 24, speed: 2, target: 5 });
     expect(state.state.size).toBe(24);
     expect(state.state.order).toHaveLength(24);
     expect(JSON.stringify(state.state)).not.toContain(`"playerId"`);
@@ -432,6 +432,8 @@ describe("duel server", () => {
     await ack(b, "game:move", { code, action: "answer", playerId: room.state.playerId });
     const round = await won;
     expect(round.state.result.playerId).toBe(room.state.playerId);
+    // Found while most tiles are still closed: the round is worth 3 points.
+    expect(round.state.result.points).toBe(3);
   });
 
   it("XOX uses the host's settings: steals, timer and rounds to win", async () => {
@@ -487,13 +489,13 @@ describe("duel server", () => {
     expect(winnerTeam.money).toBe(34);
   });
 
-  it("finishes an auction when every lot is passed", async () => {
+  it("plays the match when every lot is sold", async () => {
     const { a, b, code } = await pair("auction");
     const result = next(a, ["game:result"], () => true, 30_000);
     for (let i = 0; i < 40; i++) {
       const room = await rawRoom(code);
       if (room.status === "finished") break;
-      if (room.state.phase === "sold") {
+      if (room.state.phase === "sold" || room.state.phase === "match") {
         await expire(code);
         await new Promise((resolve) => setTimeout(resolve, 600));
         continue;
@@ -509,5 +511,7 @@ describe("duel server", () => {
     expect(finished.status).toBe("finished");
     const teams = Object.values(finished.state.teams) as { slots: { pick: unknown }[] }[];
     expect(teams.every((team) => team.slots.every((slot) => slot.pick))).toBe(true);
+    expect(finished.state.match.phase).toBe("end");
+    expect(finished.winnerId).toBeTruthy();
   });
 });

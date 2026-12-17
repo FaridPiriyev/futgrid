@@ -14,7 +14,10 @@ export const LINEUP_KEYFRAMES = `
 @keyframes luShake { 0%,100% { transform: translateX(0); } 25%,75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
 `;
 
-function Pitch({ match, side, found, revealed, lastHit }) {
+/** Two pitches side by side leave room for surnames only. */
+const surname = (name) => name.split(" ").slice(1).join(" ") || name;
+
+function Pitch({ match, side, found, revealed, lastHit, compact = false }) {
   const team = match[side];
   const spots = useMemo(() => layout(team), [team]);
   return (
@@ -39,8 +42,9 @@ function Pitch({ match, side, found, revealed, lastHit }) {
           return (
             <div
               key={key}
-              className="absolute w-[25%] max-w-28 text-center"
+              className="absolute max-w-28 text-center"
               style={{
+                width: compact ? `${Math.min(25, 100 / (spots.filter((q) => q.y === s.y).length + 1))}%` : "25%",
                 left: `${s.x}%`,
                 top: `${s.y}%`,
                 transform: "translate(-50%,-50%)",
@@ -63,7 +67,7 @@ function Pitch({ match, side, found, revealed, lastHit }) {
                   hit ? "text-white" : shown ? "text-bad-hi" : "text-transparent"
                 } [text-shadow:0_1px_4px_#000]`}
               >
-                {shown ? p.name : "·"}
+                {shown ? (compact ? surname(p.name) : p.name) : "·"}
               </span>
             </div>
           );
@@ -77,10 +81,9 @@ export default function LineupGame({ match, sides, onNext, onList }) {
   const matcher = useMemo(() => buildMatcher(match, sides), [match, sides]);
   const ranked = useRankedGame({
     game: "lineups",
-    settings: { matchId: match.id, side: sides[0] },
+    settings: { matchId: match.id, side: sides.length > 1 ? "both" : sides[0] },
   });
   const finishedRef = useRef(false);
-  const rankedReady = sides.length === 1;
   const sideKey = sides.join(",");
   const total = sides.length * 11;
   const [found, setFound] = useState(() => new Set());
@@ -96,25 +99,24 @@ export default function LineupGame({ match, sides, onNext, onList }) {
   useEffect(() => {
     finishedRef.current = false;
     // The line-up is known before the server answers, so names typed meanwhile count.
-    if (rankedReady) void ranked.begin({ keepAnswers: true });
-  }, [ranked.begin, rankedReady, match.id, sideKey]);
+    void ranked.begin({ keepAnswers: true });
+  }, [ranked.begin, match.id, sideKey]);
 
   const done = revealed || found.size === total;
 
   useEffect(() => {
-    if (!rankedReady || !done || finishedRef.current) return;
+    if (!done || finishedRef.current) return;
     finishedRef.current = true;
     void ranked.complete();
-  }, [rankedReady, done, ranked.complete]);
+  }, [done, ranked.complete]);
 
   const accept = (slot) => {
     const key = `${slot.side}:${slot.index}`;
-    if (rankedReady) {
-      ranked.record({
-        round: slot.index,
-        playerName: match[slot.side].players[slot.index].name,
-      });
-    }
+    ranked.record({
+      // With both teams the server counts the second line-up from 11 on.
+      round: sides.indexOf(slot.side) * 11 + slot.index,
+      playerName: match[slot.side].players[slot.index].name,
+    });
     const next = new Set(found);
     next.add(key);
     setFound(next);
@@ -145,7 +147,7 @@ export default function LineupGame({ match, sides, onNext, onList }) {
       setMessage(cue({ ok: false, text: again ? tr("Bu oyunçu artıq tapılıb") : tr("“{guess}” bu heyətdə yoxdur", { guess }) }));
       if (!again) {
         setMisses((m) => m + 1);
-        if (rankedReady) ranked.record({ round: 0, playerName: guess.slice(0, 120) });
+        ranked.record({ round: 0, playerName: guess.slice(0, 120) });
       }
       setShake((s) => s + 1);
       setValue("");
@@ -179,11 +181,9 @@ export default function LineupGame({ match, sides, onNext, onList }) {
           {dateLabel(match.date)} · {tr(match.venue)}
           {match.note ? ` · ${tr(match.note)}` : ""}
         </p>
-        {sides.length === 1 && (
-          <p className={`mt-3 inline-flex items-center gap-2 rounded-full bg-yellow px-4 py-1.5 ${FONT} text-sm font-black uppercase tracking-wide text-on-yellow`}>
-            {tr("Xatırla: {team}", { team: tr(match[sides[0]].name) })}
-          </p>
-        )}
+        <p className={`mt-3 inline-flex items-center gap-2 rounded-full bg-yellow px-4 py-1.5 ${FONT} text-sm font-black uppercase tracking-wide text-on-yellow`}>
+          {sides.length === 1 ? tr("Xatırla: {team}", { team: tr(match[sides[0]].name) }) : tr("Hər iki komandanı xatırla")}
+        </p>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -229,7 +229,7 @@ export default function LineupGame({ match, sides, onNext, onList }) {
               {tr("Təslim ol")}
             </button>
           </div>
-          {rankedReady && <SoloRule className="mt-3" />}
+          <SoloRule className="mt-3" />
         </form>
       ) : (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-line/10 bg-surface p-4 animate-[luIn_0.4s_ease-out_both]">
@@ -255,7 +255,7 @@ export default function LineupGame({ match, sides, onNext, onList }) {
 
       <div className={`mt-5 grid grid-cols-1 gap-5 lg:mt-0 ${sides.length > 1 ? "md:grid-cols-2" : "mx-auto max-w-md lg:mx-0 lg:max-w-none"}`}>
         {sides.map((s) => (
-          <Pitch key={s} match={match} side={s} found={found} revealed={revealed} lastHit={lastHit} />
+          <Pitch key={s} match={match} side={s} found={found} revealed={revealed} lastHit={lastHit} compact={sides.length > 1} />
         ))}
       </div>
       </div>

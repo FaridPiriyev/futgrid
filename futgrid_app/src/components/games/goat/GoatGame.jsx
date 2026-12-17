@@ -1,8 +1,7 @@
 import { play } from "../../../lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Crown, RotateCcw, Share2, Undo2 } from "lucide-react";
-import { matchesIn, pairOf, photoIndex, pick, roundName, saveResult, standings, startBracket } from "../../../lib/games/goat";
-import { GOAT_PLAYERS } from "../../../lib/games/goatPlayers";
+import { goatWords, matchesIn, pairOf, photoIndex, pick, roundName, saveResult, standings, startBracket } from "../../../lib/games/goat";
 import { countryFlag } from "../../../lib/games/x0xCategories";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
 import GoatCard, { Portrait } from "./GoatCard";
@@ -33,13 +32,13 @@ function Chip({ player, photos, data, tone = "default" }) {
   );
 }
 
-function Result({ result, size, photos, data, onAgain, onSettings }) {
+function Result({ result, size, pos, photos, data, onAgain, onSettings }) {
   const [copied, setCopied] = useState(false);
   const { champion, final, semi, quarter } = result;
   const runnerUp = final[0];
 
   const share = async () => {
-    const text = tr("Mənim tarixin ən yaxşısı: {name} 👑 Sən kimi seçərdin? futgrid.az", { name: champion.name });
+    const text = goatWords(pos).share(champion.name);
     try {
       if (navigator.share) await navigator.share({ text });
       else {
@@ -74,7 +73,7 @@ function Result({ result, size, photos, data, onAgain, onSettings }) {
             {tr("{n} oyunçu arasından", { n: size })}
           </p>
           <h2 className={`mt-1 ${FONT} text-3xl font-black uppercase leading-none text-ink md:text-5xl`}>
-            {tr("Sənin tarixin ən yaxşısı")}
+            {goatWords(pos).title}
           </h2>
           <p className={`mt-3 ${FONT} text-base text-muted`}>
             {tr("Finalda {runner} məğlub oldu.", { runner: runnerUp?.name ?? "—" })}
@@ -126,9 +125,9 @@ function Result({ result, size, photos, data, onAgain, onSettings }) {
   );
 }
 
-export default function GoatGame({ data, size, onSettings }) {
+export default function GoatGame({ data, size, pos = "all", onSettings }) {
   const photos = useMemo(() => photoIndex(data), [data]);
-  const [state, setState] = useState(() => startBracket(size));
+  const [state, setState] = useState(() => startBracket(size, pos));
   const [history, setHistory] = useState([]);
   const [chosen, setChosen] = useState(null);
   const [result, setResult] = useState(null);
@@ -165,8 +164,8 @@ export default function GoatGame({ data, size, onSettings }) {
       setState(next);
       setChosen(null);
       if (next.champion) {
-        const r = standings(next, size);
-        saveResult(size, r, picksRef.current);
+        const r = standings(next, size, pos);
+        saveResult(size, r, picksRef.current, pos);
         setResult(r);
       }
     }, DELAY);
@@ -182,7 +181,7 @@ export default function GoatGame({ data, size, onSettings }) {
 
   const restart = () => {
     clearTimeout(timer.current);
-    setState(startBracket(size));
+    setState(startBracket(size, pos));
     setHistory([]);
     picksRef.current = [];
     setChosen(null);
@@ -201,7 +200,7 @@ export default function GoatGame({ data, size, onSettings }) {
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  if (result) return <Result result={result} size={size} photos={photos} data={data} onAgain={restart} onSettings={onSettings} />;
+  if (result) return <Result result={result} size={size} pos={pos} photos={photos} data={data} onAgain={restart} onSettings={onSettings} />;
 
   const [a, b] = pair;
   const cardState = (p) => (chosen ? (chosen === p.id ? "won" : "lost") : null);
@@ -210,7 +209,7 @@ export default function GoatGame({ data, size, onSettings }) {
     <div>
       <div className="flex flex-col items-center text-center">
         <h2 className={`${FONT} text-2xl font-black uppercase leading-none text-ink sm:text-3xl md:text-4xl xl:text-5xl`}>
-          {tr("Tarixin ən yaxşısı kimdir?")}
+          {goatWords(pos).question}
         </h2>
         <p className={`mt-3 inline-flex items-center gap-2 rounded-full border-2 border-edge bg-surface px-4 py-1.5 ${FONT} text-sm font-bold uppercase tracking-wide text-ink md:text-base`}>
           {roundName(state.alive.length)}
@@ -270,7 +269,7 @@ export default function GoatGame({ data, size, onSettings }) {
       </div>
 
       <p className={`mt-4 text-center ${FONT} text-xs text-faint`}>
-        {tr("{n} oyunçu · {done}/{total} seçim", { n: GOAT_PLAYERS.slice(0, size).length, done: played, total })}
+        {tr("{n} oyunçu · {done}/{total} seçim", { n: size, done: played, total })}
       </p>
     </div>
   );

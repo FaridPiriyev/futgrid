@@ -312,7 +312,43 @@
         },
         "away": {
             "name": "PSJ",
-            "score": 1
+            "score": 1,
+            "formation": "4-3-3",
+            "players": [
+                {
+                    "name": "Kevin Trapp"
+                },
+                {
+                    "name": "Thomas Meunier"
+                },
+                {
+                    "name": "Marquinhos"
+                },
+                {
+                    "name": "Thiago Silva"
+                },
+                {
+                    "name": "Layvin Kurzawa"
+                },
+                {
+                    "name": "Marco Verratti"
+                },
+                {
+                    "name": "Adrien Rabiot"
+                },
+                {
+                    "name": "Blaise Matuidi"
+                },
+                {
+                    "name": "Lucas Moura"
+                },
+                {
+                    "name": "Edinson Cavani"
+                },
+                {
+                    "name": "Julian Draxler"
+                }
+            ]
         }
     },
     {
@@ -370,7 +406,62 @@
         },
         "away": {
             "name": "Barselona",
-            "score": 0
+            "score": 0,
+            "formation": "4-3-3",
+            "players": [
+                {
+                    "name": "Marc-André ter Stegen",
+                    "aliases": [
+                        "ter stegen"
+                    ]
+                },
+                {
+                    "name": "Sergi Roberto",
+                    "aliases": [
+                        "roberto"
+                    ]
+                },
+                {
+                    "name": "Gerard Piqué"
+                },
+                {
+                    "name": "Clément Lenglet"
+                },
+                {
+                    "name": "Jordi Alba",
+                    "aliases": [
+                        "alba"
+                    ]
+                },
+                {
+                    "name": "Arturo Vidal"
+                },
+                {
+                    "name": "Sergio Busquets"
+                },
+                {
+                    "name": "Ivan Rakitić"
+                },
+                {
+                    "name": "Lionel Messi",
+                    "aliases": [
+                        "messi",
+                        "leo messi"
+                    ]
+                },
+                {
+                    "name": "Luis Suárez",
+                    "aliases": [
+                        "suarez"
+                    ]
+                },
+                {
+                    "name": "Philippe Coutinho",
+                    "aliases": [
+                        "coutinho"
+                    ]
+                }
+            ]
         }
     },
     {
@@ -1634,6 +1725,945 @@
                     "aliases": [
                         "mane"
                     ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "ger-bra-2002",
+        "competition": "Dünya Kuboku 2002 · Final",
+        "date": "2002-06-30",
+        "venue": "Yokohama, Beynəlxalq stadion",
+        "home": {
+            "name": "Almaniya",
+            "score": 0,
+            "formation": "3-4-1-2",
+            "players": [
+                {
+                    "name": "Oliver Kahn"
+                },
+                {
+                    "name": "Thomas Linke"
+                },
+                {
+                    "name": "Carsten Ramelow"
+                },
+                {
+                    "name": "Christoph Metzelder"
+                },
+                {
+                    "name": "Torsten Frings"
+                },
+                {
+                    "name": "Dietmar Hamann"
+                },
+                {
+                    "name": "Jens Jeremies"
+                },
+                {
+                    "name": "Marco Bode"
+                },
+                {
+                    "name": "Bernd Schneider"
+                },
+                {
+                    "name": "Oliver Neuville"
+                },
+                {
+                    "name": "Miroslav Klose"
+                }
+            ]
+        },
+        "away": {
+            "name": "Braziliya",
+            "score": 2,
+            "formation": "3-4-1-2",
+            "players": [
+                {
+                    "name": "Marcos"
+                },
+                {
+                    "name": "Lúcio"
+                },
+                {
+                    "name": "Edmílson"
+                },
+                {
+                    "name": "Roque Júnior",
+                    "aliases": [
+                        "roque"
+                    ]
+                },
+                {
+                    "name": "Cafu"
+                },
+                {
+                    "name": "Kléberson",
+                    "aliases": [
+                        "kleberson"
+                    ]
+                },
+                {
+                    "name": "Gilberto Silva",
+                    "aliases": [
+                        "gilberto"
+                    ]
+                },
+                {
+                    "name": "Roberto Carlos",
+                    "aliases": [
+                        "carlos"
+                    ]
+                },
+                {
+                    "name": "Ronaldinho"
+                },
+                {
+                    "name": "Rivaldo"
+                },
+                {
+                    "name": "Ronaldo",
+                    "aliases": [
+                        "ronaldo nazario"
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "bar-mun-2011",
+        "competition": "Çempionlar Liqası 2011 · Final",
+        "date": "2011-05-28",
+        "venue": "London, Uembli",
+        "home": {
+            "name": "Barselona",
+            "score": 3,
+            "formation": "4-3-3",
+            "players": [
+                {
+                    "name": "Víctor Valdés"
+                },
+                {
+                    "name": "Dani Alves",
+                    "aliases": [
+                        "alves",
+                        "daniel alves"
+                    ]
+                },
+                {
+                    "name": "Javier Mascherano"
+                },
+                {
+                    "name": "Gerard Piqué"
+                },
+                {
+                    "name": "Éric Abidal"
+                },
+                {
+                    "name": "Xavi"
+                },
+                {
+                    "name": "Sergio Busquets"
+                },
+                {
+                    "name": "Andrés Iniesta"
+                },
+                {
+                    "name": "David Villa"
+                },
+                {
+                    "name": "Lionel Messi",
+                    "aliases": [
+                        "messi",
+                        "leo messi"
+                    ]
+                },
+                {
+                    "name": "Pedro",
+                    "aliases": [
+                        "pedro rodriguez"
+                    ]
+                }
+            ]
+        },
+        "away": {
+            "name": "Mançester Yunayted",
+            "score": 1,
+            "formation": "4-4-2",
+            "players": [
+                {
+                    "name": "Edwin van der Sar",
+                    "aliases": [
+                        "van der sar"
+                    ]
+                },
+                {
+                    "name": "Fábio"
+                },
+                {
+                    "name": "Rio Ferdinand"
+                },
+                {
+                    "name": "Nemanja Vidić"
+                },
+                {
+                    "name": "Patrice Evra"
+                },
+                {
+                    "name": "Antonio Valencia"
+                },
+                {
+                    "name": "Michael Carrick"
+                },
+                {
+                    "name": "Ryan Giggs"
+                },
+                {
+                    "name": "Ji-sung Park",
+                    "aliases": [
+                        "park",
+                        "park ji sung"
+                    ]
+                },
+                {
+                    "name": "Wayne Rooney"
+                },
+                {
+                    "name": "Javier Hernández",
+                    "aliases": [
+                        "chicharito"
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "esp-ita-2012",
+        "competition": "Avropa Çempionatı 2012 · Final",
+        "date": "2012-07-01",
+        "venue": "Kiyev, Olimpiya stadionu",
+        "home": {
+            "name": "İspaniya",
+            "score": 4,
+            "formation": "4-3-3",
+            "players": [
+                {
+                    "name": "Iker Casillas"
+                },
+                {
+                    "name": "Álvaro Arbeloa"
+                },
+                {
+                    "name": "Gerard Piqué"
+                },
+                {
+                    "name": "Sergio Ramos"
+                },
+                {
+                    "name": "Jordi Alba",
+                    "aliases": [
+                        "alba"
+                    ]
+                },
+                {
+                    "name": "Xavi"
+                },
+                {
+                    "name": "Sergio Busquets"
+                },
+                {
+                    "name": "Xabi Alonso"
+                },
+                {
+                    "name": "David Silva"
+                },
+                {
+                    "name": "Cesc Fàbregas"
+                },
+                {
+                    "name": "Andrés Iniesta"
+                }
+            ]
+        },
+        "away": {
+            "name": "İtaliya",
+            "score": 0,
+            "formation": "4-1-3-2",
+            "players": [
+                {
+                    "name": "Gianluigi Buffon"
+                },
+                {
+                    "name": "Ignazio Abate"
+                },
+                {
+                    "name": "Andrea Barzagli"
+                },
+                {
+                    "name": "Leonardo Bonucci"
+                },
+                {
+                    "name": "Giorgio Chiellini"
+                },
+                {
+                    "name": "Andrea Pirlo"
+                },
+                {
+                    "name": "Claudio Marchisio"
+                },
+                {
+                    "name": "Riccardo Montolivo"
+                },
+                {
+                    "name": "Daniele De Rossi",
+                    "aliases": [
+                        "de rossi"
+                    ]
+                },
+                {
+                    "name": "Antonio Cassano"
+                },
+                {
+                    "name": "Mario Balotelli"
+                }
+            ]
+        }
+    },
+    {
+        "id": "juv-bar-2015",
+        "competition": "Çempionlar Liqası 2015 · Final",
+        "date": "2015-06-06",
+        "venue": "Berlin, Olimpiya stadionu",
+        "home": {
+            "name": "Yuventus",
+            "score": 1,
+            "formation": "4-3-1-2",
+            "players": [
+                {
+                    "name": "Gianluigi Buffon"
+                },
+                {
+                    "name": "Stephan Lichtsteiner"
+                },
+                {
+                    "name": "Andrea Barzagli"
+                },
+                {
+                    "name": "Leonardo Bonucci"
+                },
+                {
+                    "name": "Patrice Evra"
+                },
+                {
+                    "name": "Claudio Marchisio"
+                },
+                {
+                    "name": "Andrea Pirlo"
+                },
+                {
+                    "name": "Paul Pogba"
+                },
+                {
+                    "name": "Arturo Vidal"
+                },
+                {
+                    "name": "Carlos Tévez"
+                },
+                {
+                    "name": "Álvaro Morata"
+                }
+            ]
+        },
+        "away": {
+            "name": "Barselona",
+            "score": 3,
+            "formation": "4-3-3",
+            "players": [
+                {
+                    "name": "Marc-André ter Stegen",
+                    "aliases": [
+                        "ter stegen"
+                    ]
+                },
+                {
+                    "name": "Dani Alves",
+                    "aliases": [
+                        "alves",
+                        "daniel alves"
+                    ]
+                },
+                {
+                    "name": "Gerard Piqué"
+                },
+                {
+                    "name": "Javier Mascherano"
+                },
+                {
+                    "name": "Jordi Alba",
+                    "aliases": [
+                        "alba"
+                    ]
+                },
+                {
+                    "name": "Ivan Rakitić"
+                },
+                {
+                    "name": "Sergio Busquets"
+                },
+                {
+                    "name": "Andrés Iniesta"
+                },
+                {
+                    "name": "Lionel Messi",
+                    "aliases": [
+                        "messi",
+                        "leo messi"
+                    ]
+                },
+                {
+                    "name": "Luis Suárez",
+                    "aliases": [
+                        "suarez"
+                    ]
+                },
+                {
+                    "name": "Neymar"
+                }
+            ]
+        }
+    },
+    {
+        "id": "juv-rma-2017",
+        "competition": "Çempionlar Liqası 2017 · Final",
+        "date": "2017-06-03",
+        "venue": "Kardiff, Millennium stadionu",
+        "home": {
+            "name": "Yuventus",
+            "score": 1,
+            "formation": "4-2-3-1",
+            "players": [
+                {
+                    "name": "Gianluigi Buffon"
+                },
+                {
+                    "name": "Andrea Barzagli"
+                },
+                {
+                    "name": "Leonardo Bonucci"
+                },
+                {
+                    "name": "Giorgio Chiellini"
+                },
+                {
+                    "name": "Alex Sandro",
+                    "aliases": [
+                        "sandro"
+                    ]
+                },
+                {
+                    "name": "Miralem Pjanić"
+                },
+                {
+                    "name": "Sami Khedira"
+                },
+                {
+                    "name": "Dani Alves",
+                    "aliases": [
+                        "alves",
+                        "daniel alves"
+                    ]
+                },
+                {
+                    "name": "Paulo Dybala"
+                },
+                {
+                    "name": "Mario Mandžukić"
+                },
+                {
+                    "name": "Gonzalo Higuaín"
+                }
+            ]
+        },
+        "away": {
+            "name": "Real Madrid",
+            "score": 4,
+            "formation": "4-3-1-2",
+            "players": [
+                {
+                    "name": "Keylor Navas",
+                    "aliases": [
+                        "navas"
+                    ]
+                },
+                {
+                    "name": "Dani Carvajal"
+                },
+                {
+                    "name": "Raphaël Varane"
+                },
+                {
+                    "name": "Sergio Ramos"
+                },
+                {
+                    "name": "Marcelo"
+                },
+                {
+                    "name": "Luka Modrić"
+                },
+                {
+                    "name": "Casemiro"
+                },
+                {
+                    "name": "Toni Kroos"
+                },
+                {
+                    "name": "Isco"
+                },
+                {
+                    "name": "Karim Benzema"
+                },
+                {
+                    "name": "Cristiano Ronaldo",
+                    "aliases": [
+                        "ronaldo",
+                        "cr7"
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "rma-liv-2018",
+        "competition": "Çempionlar Liqası 2018 · Final",
+        "date": "2018-05-26",
+        "venue": "Kiyev, Olimpiya stadionu",
+        "home": {
+            "name": "Real Madrid",
+            "score": 3,
+            "formation": "4-3-1-2",
+            "players": [
+                {
+                    "name": "Keylor Navas",
+                    "aliases": [
+                        "navas"
+                    ]
+                },
+                {
+                    "name": "Dani Carvajal"
+                },
+                {
+                    "name": "Raphaël Varane"
+                },
+                {
+                    "name": "Sergio Ramos"
+                },
+                {
+                    "name": "Marcelo"
+                },
+                {
+                    "name": "Luka Modrić"
+                },
+                {
+                    "name": "Casemiro"
+                },
+                {
+                    "name": "Toni Kroos"
+                },
+                {
+                    "name": "Isco"
+                },
+                {
+                    "name": "Karim Benzema"
+                },
+                {
+                    "name": "Cristiano Ronaldo",
+                    "aliases": [
+                        "ronaldo",
+                        "cr7"
+                    ]
+                }
+            ]
+        },
+        "away": {
+            "name": "Liverpul",
+            "score": 1,
+            "formation": "4-3-3",
+            "players": [
+                {
+                    "name": "Loris Karius"
+                },
+                {
+                    "name": "Trent Alexander-Arnold",
+                    "aliases": [
+                        "trent",
+                        "taa"
+                    ]
+                },
+                {
+                    "name": "Dejan Lovren"
+                },
+                {
+                    "name": "Virgil van Dijk",
+                    "aliases": [
+                        "van dijk",
+                        "vvd"
+                    ]
+                },
+                {
+                    "name": "Andrew Robertson",
+                    "aliases": [
+                        "robbo",
+                        "andy robertson"
+                    ]
+                },
+                {
+                    "name": "James Milner"
+                },
+                {
+                    "name": "Jordan Henderson",
+                    "aliases": [
+                        "hendo"
+                    ]
+                },
+                {
+                    "name": "Georginio Wijnaldum",
+                    "aliases": [
+                        "wijnaldum",
+                        "gini"
+                    ]
+                },
+                {
+                    "name": "Mohamed Salah",
+                    "aliases": [
+                        "salah",
+                        "mo salah"
+                    ]
+                },
+                {
+                    "name": "Roberto Firmino",
+                    "aliases": [
+                        "firmino",
+                        "bobby"
+                    ]
+                },
+                {
+                    "name": "Sadio Mané",
+                    "aliases": [
+                        "mane"
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "bar-bay-2020",
+        "competition": "Çempionlar Liqası 2019/20 · 1/4 final",
+        "date": "2020-08-14",
+        "venue": "Lissabon, da Luş",
+        "home": {
+            "name": "Barselona",
+            "score": 2,
+            "formation": "4-3-1-2",
+            "players": [
+                {
+                    "name": "Marc-André ter Stegen",
+                    "aliases": [
+                        "ter stegen"
+                    ]
+                },
+                {
+                    "name": "Nélson Semedo"
+                },
+                {
+                    "name": "Gerard Piqué"
+                },
+                {
+                    "name": "Clément Lenglet"
+                },
+                {
+                    "name": "Jordi Alba",
+                    "aliases": [
+                        "alba"
+                    ]
+                },
+                {
+                    "name": "Sergi Roberto",
+                    "aliases": [
+                        "roberto"
+                    ]
+                },
+                {
+                    "name": "Sergio Busquets"
+                },
+                {
+                    "name": "Frenkie de Jong",
+                    "aliases": [
+                        "de jong"
+                    ]
+                },
+                {
+                    "name": "Arturo Vidal"
+                },
+                {
+                    "name": "Lionel Messi",
+                    "aliases": [
+                        "messi",
+                        "leo messi"
+                    ]
+                },
+                {
+                    "name": "Luis Suárez",
+                    "aliases": [
+                        "suarez"
+                    ]
+                }
+            ]
+        },
+        "away": {
+            "name": "Bavariya",
+            "score": 8,
+            "formation": "4-2-3-1",
+            "players": [
+                {
+                    "name": "Manuel Neuer"
+                },
+                {
+                    "name": "Joshua Kimmich"
+                },
+                {
+                    "name": "Jérôme Boateng"
+                },
+                {
+                    "name": "David Alaba"
+                },
+                {
+                    "name": "Alphonso Davies"
+                },
+                {
+                    "name": "Thiago Alcântara"
+                },
+                {
+                    "name": "Leon Goretzka"
+                },
+                {
+                    "name": "Serge Gnabry"
+                },
+                {
+                    "name": "Thomas Müller"
+                },
+                {
+                    "name": "Ivan Perišić"
+                },
+                {
+                    "name": "Robert Lewandowski",
+                    "aliases": [
+                        "lewa"
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "psg-int-2025",
+        "competition": "Çempionlar Liqası 2025 · Final",
+        "date": "2025-05-31",
+        "venue": "Münhen, Allianz Arena",
+        "home": {
+            "name": "PSJ",
+            "score": 5,
+            "formation": "4-3-3",
+            "players": [
+                {
+                    "name": "Gianluigi Donnarumma"
+                },
+                {
+                    "name": "Achraf Hakimi"
+                },
+                {
+                    "name": "Marquinhos"
+                },
+                {
+                    "name": "Willian Pacho"
+                },
+                {
+                    "name": "Nuno Mendes"
+                },
+                {
+                    "name": "João Neves"
+                },
+                {
+                    "name": "Vitinha"
+                },
+                {
+                    "name": "Fabián Ruiz",
+                    "aliases": [
+                        "fabian"
+                    ]
+                },
+                {
+                    "name": "Désiré Doué"
+                },
+                {
+                    "name": "Ousmane Dembélé",
+                    "aliases": [
+                        "dembele"
+                    ]
+                },
+                {
+                    "name": "Khvicha Kvaratskhelia",
+                    "aliases": [
+                        "kvara"
+                    ]
+                }
+            ]
+        },
+        "away": {
+            "name": "İnter",
+            "score": 0,
+            "formation": "3-5-2",
+            "players": [
+                {
+                    "name": "Yann Sommer"
+                },
+                {
+                    "name": "Benjamin Pavard"
+                },
+                {
+                    "name": "Francesco Acerbi"
+                },
+                {
+                    "name": "Alessandro Bastoni"
+                },
+                {
+                    "name": "Denzel Dumfries"
+                },
+                {
+                    "name": "Nicolò Barella"
+                },
+                {
+                    "name": "Hakan Çalhanoğlu",
+                    "aliases": [
+                        "calhanoglu"
+                    ]
+                },
+                {
+                    "name": "Henrikh Mkhitaryan"
+                },
+                {
+                    "name": "Federico Dimarco"
+                },
+                {
+                    "name": "Marcus Thuram"
+                },
+                {
+                    "name": "Lautaro Martínez",
+                    "aliases": [
+                        "lautaro"
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "esp-arg-2026",
+        "competition": "Dünya Kuboku 2026 · Final",
+        "date": "2026-07-19",
+        "venue": "Nyu-Cersi, MetLife stadionu",
+        "note": "əlavə vaxtda",
+        "home": {
+            "name": "İspaniya",
+            "score": 1,
+            "formation": "4-2-3-1",
+            "players": [
+                {
+                    "name": "Unai Simón"
+                },
+                {
+                    "name": "Pedro Porro"
+                },
+                {
+                    "name": "Pau Cubarsí"
+                },
+                {
+                    "name": "Aymeric Laporte"
+                },
+                {
+                    "name": "Marc Cucurella"
+                },
+                {
+                    "name": "Rodri"
+                },
+                {
+                    "name": "Fabián Ruiz",
+                    "aliases": [
+                        "fabian"
+                    ]
+                },
+                {
+                    "name": "Lamine Yamal"
+                },
+                {
+                    "name": "Dani Olmo"
+                },
+                {
+                    "name": "Álex Baena"
+                },
+                {
+                    "name": "Mikel Oyarzabal"
+                }
+            ]
+        },
+        "away": {
+            "name": "Argentina",
+            "score": 0,
+            "formation": "4-4-2",
+            "players": [
+                {
+                    "name": "Emiliano Martínez",
+                    "aliases": [
+                        "dibu",
+                        "dibu martinez"
+                    ]
+                },
+                {
+                    "name": "Gonzalo Montiel"
+                },
+                {
+                    "name": "Cristian Romero"
+                },
+                {
+                    "name": "Lisandro Martínez",
+                    "aliases": [
+                        "lisandro"
+                    ]
+                },
+                {
+                    "name": "Nicolás Tagliafico"
+                },
+                {
+                    "name": "Rodrigo De Paul",
+                    "aliases": [
+                        "de paul"
+                    ]
+                },
+                {
+                    "name": "Enzo Fernández"
+                },
+                {
+                    "name": "Alexis Mac Allister"
+                },
+                {
+                    "name": "Nicolás González"
+                },
+                {
+                    "name": "Lionel Messi",
+                    "aliases": [
+                        "messi",
+                        "leo messi"
+                    ]
+                },
+                {
+                    "name": "Julián Álvarez"
                 }
             ]
         }

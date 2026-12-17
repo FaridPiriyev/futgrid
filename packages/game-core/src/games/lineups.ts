@@ -68,9 +68,13 @@ export function buildLineupsPuzzle(
   if (!match) throw new Error("LINEUPS_DATA_UNAVAILABLE");
   const sides = playableSides(match);
   const wanted = String(settings.side ?? "home");
-  const chosenSides = sides.includes(wanted as "home" | "away")
-    ? ([wanted] as ("home" | "away")[])
-    : sides.slice(0, 1);
+  // "both": the two line-ups one after the other, home first (slots 0–10 and 11–21).
+  const chosenSides =
+    wanted === "both"
+      ? sides
+      : sides.includes(wanted as "home" | "away")
+        ? ([wanted] as ("home" | "away")[])
+        : sides.slice(0, 1);
   const slots = buildSlots(match, chosenSides);
   return {
     game: "lineups",
@@ -79,7 +83,7 @@ export function buildLineupsPuzzle(
     matchId: match.id,
     matchName: `${match.home.name} - ${match.away.name}`,
     competition: match.competition,
-    side: chosenSides[0],
+    side: chosenSides.length > 1 ? "both" : chosenSides[0],
     slots,
   };
 }
@@ -100,12 +104,13 @@ export function scoreLineups(puzzle: Puzzle, answers: Answer[]): ScoreBreakdown 
     const index = Number(answer.round ?? -1);
     if (!found.has(index) && verifyLineupsAnswer(puzzle, answer)) found.add(index);
   }
-  const ratio = Math.min(found.size / 11, 1);
+  const total = Math.max(slots.length, 1);
+  const ratio = Math.min(found.size / total, 1);
   return {
     game: "lineups",
     correct: found.size,
     wrong: Math.max(0, answers.length - found.size),
-    total: Math.min(slots.length, 11),
+    total: slots.length,
     ratio,
     score: Math.round(ratio * 1000) / 1000,
   };

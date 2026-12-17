@@ -20,7 +20,7 @@ export const GAMES = [
     "path": "/oyunlar/auksion",
     "title": "Açıq Artırma",
     "genre": "Hərrac · Komanda qur",
-    "description": "20 ₼ büdcə ilə hərraca gir, 5 oyunçuluq komanda yığ. Ən güclü heyəti quran qalib olur."
+    "description": "20 ₼ büdcə ilə hərraca gir, 5 oyunçuluq komanda yığ. Sonra heyətlər matça çıxır, matçı udan qalib olur."
   },
   {
     "path": "/oyunlar/yuksek-asagi",
@@ -93,6 +93,12 @@ export const GAMES = [
     "title": "Ultimate 11",
     "genre": "Komanda qur · Baraban",
     "description": "Klub və dövr barabanlarını fırlat, hər raundda o illərin futbolçusundan birini seç və 11 raundda ən güclü heyəti qur."
+  },
+  {
+    "path": "/oyunlar/rengi-tap",
+    "title": "Rəngi tap",
+    "genre": "Loqo oyunu",
+    "description": "Klub loqosunun rəngi silinib. Rəng xəritəsində əsl rəngi tap: nə qədər yaxınsansa, o qədər çox xal."
   }
 ];
 
@@ -103,7 +109,7 @@ export const PAGES = [
     description: DEFAULT_DESCRIPTION,
     h1: "FutGrid — futbol bilik oyunları",
     intro:
-      "FutGrid-də futbol biliyini sınayan 15 oyun var: tək oyna, dostunla yarış və reytinqdə yüksəl. Qeydiyyat lazım deyil.",
+      "FutGrid-də futbol biliyini sınayan 16 oyun var: tək oyna, dostunla yarış və reytinqdə yüksəl. Qeydiyyat lazım deyil.",
     priority: "1.0",
   },
   {

@@ -17,6 +17,8 @@ import {
 } from "../../../lib/games/auction";
 import { BTN_GHOST, FONT, SWEEP_BLUE } from "../common/ui";
 import AuctionResult from "./AuctionResult";
+import LocalMatch from "./LocalMatch";
+import { useTopWhen } from "../../../lib/games/useInView";
 import {
   BidControls,
   DecidePanel,
@@ -44,6 +46,7 @@ export default function AuctionGame({ data, mode, settings, onSettings }) {
   );
   const names = sideNames(mode, settings);
   const [round, setRound] = useState(0);
+  const [match, setMatch] = useState(null);
   const formation = settings.formation;
   const [state, setState] = useState(() =>
     newGame(pool, Math.random, Date.now(), timerMs, formation),
@@ -63,8 +66,9 @@ export default function AuctionGame({ data, mode, settings, onSettings }) {
     if (sales) play("gavel");
   }, [sales]);
   useEffect(() => {
-    if (done) play("finish");
-  }, [done]);
+    if (match) play("finish");
+  }, [match]);
+  useTopWhen(Boolean(match));
 
   useEffect(() => {
     if (done) return;
@@ -175,7 +179,11 @@ export default function AuctionGame({ data, mode, settings, onSettings }) {
     botRef.current = { lotId: null, limit: 0 };
     setState(newGame(pool, Math.random, Date.now(), timerMs, formation));
     setRound((r) => r + 1);
+    setMatch(null);
   };
+
+  if (done && !match)
+    return <LocalMatch key={round} data={data} teams={state.teams} names={names} solo={solo} onDone={setMatch} />;
 
   if (done)
     return (
@@ -183,6 +191,7 @@ export default function AuctionGame({ data, mode, settings, onSettings }) {
         key={round}
         data={data}
         state={state}
+        match={match}
         names={names}
         solo={solo}
         formation={formation}

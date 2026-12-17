@@ -152,8 +152,14 @@ export default function PixelSolo({ data, settings }) {
             <h2 className={`mt-3 ${FONT} text-2xl font-black uppercase leading-tight text-ink md:text-3xl`}>{tr("Kimdir bu?")}</h2>
             <p className={`mt-1 ${FONT} text-sm text-muted`}>
               {opened < size
-                ? tr("Hər {n} saniyədən bir xana açılır. Tez tapsan, çox xal alırsan: indi {p} xal.", { n: settings.speed, p: pointsFor(size, opened) })
+                ? tr("Hər {n} saniyədən bir xana açılır. Az xana açılanda tapsan, çox xal alırsan.", { n: settings.speed })
                 : tr("Bütün xanalar açıldı: son {n} saniyə!", { n: lastCall })}
+            </p>
+            <p className={`mt-3 flex items-center gap-3 rounded-xl bg-line/5 px-3 py-2 ${FONT} text-sm text-muted`}>
+              <span key={opened} className="text-2xl font-black leading-none text-gold-hi animate-[pxPop_0.35s_ease-out]">
+                +{pointsFor(size, opened)}
+              </span>
+              {tr("indi tapsan, bu qədər xal alacaqsan")}
             </p>
             <div key={shake} className={`mt-4 ${shake ? "animate-[pxShake_0.35s_ease-out]" : ""}`}>
               <PlayerSearch data={data} onSelect={guess} disabled={!ready} focusKey={round} placeholder={tr("Futbolçunun adını yaz...")} />

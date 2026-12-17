@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link2, RotateCcw, Settings2, Shield, Trophy } from "lucide-react";
 import { BUDGET, CHEM, money, pitchSpots, slotPos, teamStrength } from "../../../lib/games/auction";
+import { isGoal } from "../../../lib/games/matchSim";
+import { matchResult } from "../../../lib/games/matchView";
 import { countryOf } from "../../../lib/games/playerInfo";
 import PlayerAvatar, { ClubLogo, Flag } from "../common/PlayerAvatar";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
@@ -214,84 +216,92 @@ function TeamCard({ data, side, name, team, res, place, delay }) {
   );
 }
 
-export default function AuctionResult(props) {
-  return <RatedResult {...props} />;
+/** Scorers of one side: "Haaland 12', 67'". */
+function Scorers({ events, data, right }) {
+  const byPlayer = new Map();
+  for (const e of events) {
+    if (!isGoal(e)) continue;
+    byPlayer.set(e.playerId, [...(byPlayer.get(e.playerId) ?? []), `${e.minute}'${e.type === "penalty" ? ` (${tr("pen.")})` : ""}`]);
+  }
+  return (
+    <ul className={`min-w-0 space-y-0.5 p-0 ${FONT} text-sm text-muted ${right ? "text-left" : "text-right"}`}>
+      {[...byPlayer].map(([id, minutes]) => (
+        <li key={id} className="list-none">
+          <span className="font-bold text-ink">{shortName(data.playersById.get(id)?.name ?? "")}</span> {minutes.join(", ")}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
-function RatedResult({ data, state, names, solo, onAgain, onSettings, header = true, actions = true }) {
+/** `match`: the match that followed the auction; its winner is the winner of the game. */
+export default function AuctionResult({ data, state, match, sides = ["A", "B"], names, solo, onAgain, onSettings, header = true, actions = true }) {
   const res = { A: teamStrength(state.teams.A, data), B: teamStrength(state.teams.B, data) };
-  const winner =
-    res.A.total === res.B.total ? null : res.A.total > res.B.total ? "A" : "B";
+  const result = matchResult(match);
+  const goals = { A: result.score[sides[0]], B: result.score[sides[1]] };
+  const pens = result.pens ? { A: result.pens[sides[0]], B: result.pens[sides[1]] } : null;
+  const winner = result.winner === sides[0] ? "A" : result.winner === sides[1] ? "B" : null;
   const title = !winner
     ? tr("Bərabərlik!")
     : solo
       ? winner === "A"
-        ? tr("Sənin komandan daha güclüdür")
-        : tr("Bot daha güclü komanda qurdu")
+        ? tr("Matçı qazandın!")
+        : tr("Bot matçı qazandı")
       : tr("{winner} qalib gəldi", { winner: names[winner] });
-  const a = useCount(res.A.total, true);
-  const b = useCount(res.B.total, true);
 
   return (
     <div>
-      {header && (
       <div className="text-center animate-[auIn_0.5s_ease-out_both]">
-        <p className={`${FONT} text-sm font-bold uppercase tracking-[0.28em] text-gold`}>
-          {tr("Hərrac bitdi")}
-        </p>
-        <h2 className={`mt-2 ${FONT} text-3xl font-bold uppercase text-ink md:text-5xl`}>
-          {title}
-        </h2>
-        <p className={`mt-2 ${FONT} text-sm text-muted`}>
-          {tr("Reytinqlərin cəmi + kimya: hər cüt oyunçu üçün eyni klub +{club}, eyni ölkə +{country}, eyni liqa +{league} (maksimum +{cap})", {
-            club: CHEM.club,
-            country: CHEM.country,
-            league: CHEM.league,
-            cap: CHEM.cap,
-          })}
-        </p>
-        <div className={`mt-4 flex items-center justify-center gap-6 ${FONT} font-bold`}>
-          <span className={`text-5xl md:text-6xl ${SIDES.A.text}`}>{a}</span>
-          <span className="text-sm tracking-[0.3em] text-dim">{"VS"}</span>
-          <span className={`text-5xl md:text-6xl ${SIDES.B.text}`}>{b}</span>
+        {header && (
+          <>
+            <p className={`${FONT} text-sm font-bold uppercase tracking-[0.28em] text-gold`}>{tr("Matç bitdi")}</p>
+            <h2 className={`mt-2 ${FONT} text-3xl font-bold uppercase text-ink md:text-5xl`}>{title}</h2>
+          </>
+        )}
+        <div className="mx-auto mt-4 grid max-w-2xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-3 sm:gap-5">
+          <div className="min-w-0 text-right">
+            <p className={`truncate ${FONT} text-lg font-bold uppercase sm:text-2xl ${SIDES.A.text}`}>{names.A}</p>
+            <Scorers data={data} events={result.events.filter((e) => e.side === sides[0])} />
+          </div>
+          <div className={`${FONT} font-bold`}>
+            <p className="text-4xl leading-none text-ink sm:text-6xl">
+              {goals.A} : {goals.B}
+            </p>
+            {pens ? <p className="mt-1 text-sm text-gold-hi">{tr("penaltilər {a} : {b}", { a: pens.A, b: pens.B })}</p> : null}
+          </div>
+          <div className="min-w-0 text-left">
+            <p className={`truncate ${FONT} text-lg font-bold uppercase sm:text-2xl ${SIDES.B.text}`}>{names.B}</p>
+            <Scorers data={data} events={result.events.filter((e) => e.side === sides[1])} right />
+          </div>
         </div>
       </div>
-      )}
 
       <div className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <TeamCard
-          data={data}
-          side="A"
-          name={names.A}
-          team={state.teams.A}
-          res={res.A}
-          place={winner === "A" ? 1 : 2}
-          delay="150ms"
-        />
-        <TeamCard
-          data={data}
-          side="B"
-          name={names.B}
-          team={state.teams.B}
-          res={res.B}
-          place={winner === "B" ? 1 : 2}
-          delay="300ms"
-        />
+        <TeamCard data={data} side="A" name={names.A} team={state.teams.A} res={res.A} place={winner === "A" ? 1 : 2} delay="150ms" />
+        <TeamCard data={data} side="B" name={names.B} team={state.teams.B} res={res.B} place={winner === "B" ? 1 : 2} delay="300ms" />
       </div>
+      <p className={`mx-auto mt-4 max-w-3xl text-center ${FONT} text-sm text-muted`}>
+        {tr("Güc = reytinqlər + kimya: eyni klub +{club}, eyni ölkə +{country}, eyni liqa +{league} (maksimum +{cap}). Güclü heyət matçda daha çox qol şansı yaradır.", {
+          club: CHEM.club,
+          country: CHEM.country,
+          league: CHEM.league,
+          cap: CHEM.cap,
+        })}
+      </p>
 
       {actions && (
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={onAgain} className={BTN_PRIMARY}>
-          <span aria-hidden="true" className={SWEEP_WHITE} />
-          <RotateCcw className="h-4 w-4" />
-          {tr("Yenidən oyna")}
-        </button>
-        <button type="button" onClick={onSettings} className={BTN_GHOST}>
-          <span aria-hidden="true" className={SWEEP_BLUE} />
-          <Settings2 className="h-4 w-4" />
-          {tr("Parametrlər")}
-        </button>
-      </div>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={onAgain} className={BTN_PRIMARY}>
+            <span aria-hidden="true" className={SWEEP_WHITE} />
+            <RotateCcw className="h-4 w-4" />
+            {tr("Yenidən oyna")}
+          </button>
+          <button type="button" onClick={onSettings} className={BTN_GHOST}>
+            <span aria-hidden="true" className={SWEEP_BLUE} />
+            <Settings2 className="h-4 w-4" />
+            {tr("Parametrlər")}
+          </button>
+        </div>
       )}
     </div>
   );

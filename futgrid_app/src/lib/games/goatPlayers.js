@@ -128,3 +128,25 @@ export const GOAT_PLAYERS = [
   { id: "yaya-toure", name: "Yaya Touré", code: "CI", pos: "MF" },
   { id: "jay-jay-okocha", name: "Jay-Jay Okocha", code: "NG", pos: "MF" },
 ];
+
+/** Only in the position tournaments: the list above has too few keepers and defenders for a full
+ *  bracket. Kept apart because the server counts votes for GOAT_PLAYERS only. */
+export const GOAT_EXTRA = [
+  { id: "alisson", name: "Alisson", code: "BR", pos: "GK" },
+  { id: "keylor-navas", name: "Keylor Navas", code: "CR", pos: "GK" },
+  { id: "jan-oblak", name: "Jan Oblak", code: "SI", pos: "GK" },
+  { id: "sepp-maier", name: "Sepp Maier", code: "DE", pos: "GK" },
+  { id: "gianluigi-donnarumma", name: "Gianluigi Donnarumma", code: "IT", pos: "GK" },
+  { id: "gerard-pique", name: "Gerard Piqué", code: "ES", pos: "DF" },
+  { id: "giorgio-chiellini", name: "Giorgio Chiellini", code: "IT", pos: "DF" },
+  { id: "ashley-cole", name: "Ashley Cole", code: "GB-ENG", pos: "DF" },
+  { id: "jaap-stam", name: "Jaap Stam", code: "NL", pos: "DF" },
+  { id: "ronald-koeman", name: "Ronald Koeman", code: "NL", pos: "DF" },
+  { id: "marcel-desailly", name: "Marcel Desailly", code: "FR", pos: "DF" },
+  { id: "laurent-blanc", name: "Laurent Blanc", code: "FR", pos: "DF" },
+  { id: "diego-godin", name: "Diego Godín", code: "UY", pos: "DF" },
+  { id: "fernando-hierro", name: "Fernando Hierro", code: "ES", pos: "DF" },
+  { id: "lucio", name: "Lúcio", code: "BR", pos: "DF" },
+  { id: "vincent-kompany", name: "Vincent Kompany", code: "BE", pos: "DF" },
+  { id: "patrice-evra", name: "Patrice Evra", code: "FR", pos: "DF" },
+];

@@ -30,7 +30,7 @@ export interface SekilSettings {
   difficulty: "easy" | "normal" | "hard";
   era: "active" | "all";
   speed: 2 | 3 | 4;
-  target: 3 | 5;
+  target: 5 | 10;
 }
 
 function normalize(raw: unknown): SekilSettings {
@@ -40,11 +40,16 @@ function normalize(raw: unknown): SekilSettings {
     difficulty: oneOf(s.difficulty, ["easy", "normal", "hard"] as const, "normal"),
     era: oneOf(s.era, ["active", "all"] as const, "all"),
     speed: oneOf(Number(s.speed), [2, 3, 4] as const, 3),
-    target: oneOf(Number(s.target), [3, 5] as const, 3),
+    target: oneOf(Number(s.target), [5, 10] as const, 5),
   };
 }
 
 const settingsOf = (room: Room) => normalize(room.settings);
+
+/** The fewer tiles are open, the more the round is worth: 3, 2 or 1
+ *  (same rule as roundPoints in futgrid_app/src/lib/games/pixel.js). */
+export const roundPoints = (size: number, opened: number) =>
+  opened <= Math.floor(size / 3) ? 3 : opened <= Math.floor((size * 2) / 3) ? 2 : 1;
 
 const poolCache = new WeakMap<GameData, Map<string, RawPlayer[]>>();
 function photoPool(data: GameData, settings: SekilSettings): RawPlayer[] {
@@ -139,7 +144,8 @@ function startRound(room: Room, ctx: Ctx) {
 
 function endRound(room: Room, ctx: Ctx, winner: string | null) {
   const state = room.state;
-  if (winner) state.scores[winner] += 1;
+  const points = winner ? roundPoints(state.size, state.opened) : 0;
+  if (winner) state.scores[winner] += points;
   state.phase = "round";
   state.answering = null;
   state.result = {
@@ -147,6 +153,7 @@ function endRound(room: Room, ctx: Ctx, winner: string | null) {
     playerId: state.playerId,
     name: playerName(ctx.data, state.playerId),
     opened: state.opened,
+    points,
   };
   state.ready = [];
   if (winner && state.scores[winner] >= settingsOf(room).target) {
@@ -181,7 +188,7 @@ function wrong(room: Room, ctx: Ctx, seat: string, extra: Record<string, unknown
 
 export const sekil: GameModule = {
   settings: normalize,
-  online: { grid: 16, difficulty: "easy", era: "all", target: 3, speed: 2 },
+  online: { grid: 16, difficulty: "easy", era: "all", target: 5, speed: 2 },
 
   start(room, ctx) {
     room.state = {
