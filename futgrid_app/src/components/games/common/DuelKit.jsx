@@ -14,7 +14,7 @@ export const DUEL_KEYFRAMES = `
 @keyframes duelShake { 0%,100% { transform: none; } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 `;
 
-const DIGITS = "font-['Tektur',sans-serif]";
+const DIGITS = "font-num";
 export const DUEL_BTN = `inline-flex h-11 items-center justify-center gap-2 rounded-[10px] px-4 ${FONT} text-sm font-bold uppercase tracking-[0.06em] transition-[background-color,border-color,color,transform,opacity] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40`;
 export const DUEL_BTN_MAIN = `${DUEL_BTN} bg-accent-lo text-white enabled:hover:bg-accent`;
 export const DUEL_BTN_LINE = `${DUEL_BTN} border border-line/20 text-ink enabled:hover:border-accent enabled:hover:text-accent`;

@@ -9,8 +9,8 @@
   "display": "standalone",
   "orientation": "portrait",
   "categories": ["games", "sports"],
-  "background_color": "#0b1430",
-  "theme_color": "#0b1430",
+  "background_color": "#06070c",
+  "theme_color": "#06070c",
   "icons": [
     {
       "src": "/icon-192.png",

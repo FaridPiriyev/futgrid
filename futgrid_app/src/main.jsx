@@ -23,14 +23,14 @@ for (const [rel, href, sizes] of [
 if (!document.head.querySelector('meta[name="theme-color"]')) {
   const meta = document.createElement('meta')
   meta.name = 'theme-color'
-  meta.content = '#0b1430'
+  meta.content = '#06070c'
   document.head.appendChild(meta)
 }
 
 const FONTS =
-  'https://fonts.googleapis.com/css2?family=Fira+Sans+Extra+Condensed:wght@400;500;600;700;800;900&family=Onest:wght@400;500;600;700&family=Tektur:wght@500;600;700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans+Extra+Condensed:wght@400;500;600&family=JetBrains+Mono:wght@500;700;800&family=Onest:wght@400;500;600;700&display=swap'
 
-if (!document.querySelector('link[href^="https://fonts.googleapis.com/css2"][href*="Tektur"]')) {
+if (!document.querySelector('link[href^="https://fonts.googleapis.com/css2"][href*="Anton"]')) {
   for (const [rel, href, cors] of [
     ['preconnect', 'https://fonts.googleapis.com'],
     ['preconnect', 'https://fonts.gstatic.com', true],

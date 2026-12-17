@@ -7,7 +7,7 @@ import TierBadge from "../../social/TierBadge";
 import { FONT } from "./ui";
 import { tr } from "../../../i18n";
 
-const DIGITS = "font-['Tektur',sans-serif]";
+const DIGITS = "font-num";
 const REACTION_SET = ["👏", "🔥", "😮", "😂", "😤", "🤝"];
 const REACTION_KEYFRAMES = `
 @keyframes fgReact {
