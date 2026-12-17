@@ -1631,5 +1631,8 @@
   "Reytinq: hər {right} düz cavab": "Rating: every {right} right answers",
   "hər {wrong} səhv cavab": "every {wrong} wrong answers",
   "Hər iki karta uyğun oyunçunu tap.": "Find a player who fits both cards.",
-  "{game}: reytinq dəyişmədi. Yığılan: düz {right}/{needRight}, səhv {wrong}/{needWrong}.": "{game}: rating unchanged. So far: right {right}/{needRight}, wrong {wrong}/{needWrong}."
+  "{game}: reytinq dəyişmədi. Yığılan: düz {right}/{needRight}, səhv {wrong}/{needWrong}.": "{game}: rating unchanged. So far: right {right}/{needRight}, wrong {wrong}/{needWrong}.",
+  "Sən vs Bot": "You vs Bot",
+  "Kimi axtarırıq?": "Who are we looking for?",
+  "Günün 5 hərfli sözü": "5-letter word of the day"
 }

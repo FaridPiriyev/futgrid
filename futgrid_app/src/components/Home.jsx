@@ -25,7 +25,7 @@ import { playingNow, useLive } from "../lib/live";
 import LiveBadge from "./games/common/LiveBadge";
 import TierBadge from "./social/TierBadge";
 import InstallCard from "./InstallCard";
-import heroPhoto from "../assets/slider2.webp";
+import HeroArt from "./HeroArt";
 
 import { tr, langBase } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/contact";
@@ -285,68 +285,6 @@ const roundDown = (n, step = 1000) =>
 
 const HIGHLIGHT = "text-yellow light:text-gold-hi";
 
-function DailyCard() {
-  const day = pad(new Date().getDate());
-  return (
-    <Link
-      to="/oyunlar/karyera-yolu"
-      aria-label={tr("Günün oyunçusu: Karyera yolu oyunu")}
-      className="fg-fade group/daily relative z-10 mx-3.5 -mt-14 flex items-center gap-3.5 rounded-2xl border border-line/10 bg-surface/95 p-4 shadow-[0_24px_48px_-20px_var(--fg-shadow)] backdrop-blur-sm transition-[translate,border-color] duration-300 [animation-delay:.6s] hover:-translate-y-1 hover:border-accent/50 sm:absolute sm:bottom-9 sm:left-0 sm:mx-0 sm:mt-0 sm:block sm:w-75 sm:p-5"
-    >
-      <span
-        aria-hidden="true"
-        className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-current ${HERO_FONT} text-[22px] font-bold sm:hidden ${HIGHLIGHT}`}
-      >
-        ?
-      </span>
-      <span className="min-w-0 flex-1 sm:block">
-        <span className="flex items-center justify-between gap-3">
-          <span
-            className={`${FONT} text-[11px] font-bold uppercase tracking-[0.16em] sm:text-xs ${HIGHLIGHT}`}
-          >
-            {tr("Günün oyunçusu")}
-          </span>
-          <span
-            className={`hidden ${HERO_FONT} text-base font-bold text-accent sm:inline`}
-          >
-            #{day}
-          </span>
-        </span>
-        <span
-          className={`mt-1 block ${FONT} text-lg font-bold text-ink sm:mt-2.5 sm:text-[21px]`}
-        >
-          {tr("Bu gün kim gizlənib?")}
-        </span>
-        <span
-          aria-hidden="true"
-          className="mt-3.5 hidden grid-cols-6 gap-1.5 sm:grid"
-        >
-          {Array.from({ length: 6 }, (_, i) => (
-            <span
-              key={i}
-              className={`grid h-9.5 place-items-center rounded-md border border-line/15 ${HERO_FONT} text-base font-bold text-faint`}
-            >
-              ?
-            </span>
-          ))}
-        </span>
-        <span
-          className={`mt-4 hidden items-center gap-2 ${FONT} text-[15px] font-bold tracking-[0.04em] text-accent sm:inline-flex`}
-        >
-          {tr("Tapmacanı həll et")}
-          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/daily:translate-x-1" />
-        </span>
-      </span>
-      <span
-        aria-hidden="true"
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-accent/15 text-accent sm:hidden"
-      >
-        <ArrowRight className="h-4.5 w-4.5" />
-      </span>
-    </Link>
-  );
-}
-
 function HeroStat({ value, label, first = false }) {
   return (
     <div
@@ -374,7 +312,7 @@ function Hero({ stats }) {
   const live = useLive();
   const visitors = live?.visitors ?? live?.online ?? 0;
   return (
-    <section aria-label={tr("FutGrid oyunları")} className="relative bg-page">
+    <section aria-label={tr("FutGrid oyunları")} className="relative overflow-x-clip bg-page">
       <div className="mx-auto grid grid-cols-1 w-full max-w-330 items-center gap-10 px-4 pb-12 pt-8 sm:pb-14 md:px-6 md:pt-12 lg:grid-cols-2 lg:gap-14 lg:pb-16 lg:pt-14">
         <div className="flex min-w-0 flex-col items-start">
           <p
@@ -451,26 +389,10 @@ function Hero({ stats }) {
           </div>
         </div>
 
-        <div className="relative min-w-0 sm:h-115 lg:h-140">
-          <div
-            aria-hidden="true"
-            className="absolute left-0 top-4.5 z-10 sm:left-3 sm:top-12"
-          >
-            <div className="h-27.5 w-2.5 -skew-x-10 sm:h-47.5 sm:w-3.5">
-              <div className="fg-bar-in h-full w-full bg-yellow" />
-            </div>
-          </div>
-          <div className="fg-frame-in relative h-57.5 overflow-hidden rounded-2xl bg-surface [animation-delay:.2s] sm:absolute sm:inset-y-0 sm:left-10 sm:right-0 sm:h-auto sm:rounded-none sm:[clip-path:polygon(10%_0,100%_0,100%_100%,0_100%)]">
-            <img
-              src={heroPhoto}
-              alt={tr("Stadionda telefonda FutGrid oynayan azarkeş")}
-              fetchPriority="high"
-              decoding="async"
-              className="fg-kb absolute inset-0 h-full w-full object-cover object-[center_40%]"
-            />
-          </div>
-          <DailyCard />
-        </div>
+        <HeroArt
+          day={pad(new Date().getDate())}
+          className="fg-fade mx-auto w-full max-w-180 min-w-0 [animation-delay:.2s] lg:mx-0 lg:max-w-none lg:w-[106%] lg:-ml-[3%] xl:w-[115%] xl:-ml-[5.5%]"
+        />
       </div>
 
     </section>

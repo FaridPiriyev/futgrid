@@ -1629,5 +1629,8 @@
   "Reytinq: hər {right} düz cavab": "Рейтинг: за каждые {right} верных",
   "hər {wrong} səhv cavab": "за каждые {wrong} ошибки",
   "Hər iki karta uyğun oyunçunu tap.": "Найди игрока, подходящего под обе карты.",
-  "{game}: reytinq dəyişmədi. Yığılan: düz {right}/{needRight}, səhv {wrong}/{needWrong}.": "{game}: рейтинг не изменился. Накоплено: верных {right}/{needRight}, ошибок {wrong}/{needWrong}."
+  "{game}: reytinq dəyişmədi. Yığılan: düz {right}/{needRight}, səhv {wrong}/{needWrong}.": "{game}: рейтинг не изменился. Накоплено: верных {right}/{needRight}, ошибок {wrong}/{needWrong}.",
+  "Sən vs Bot": "Ты против бота",
+  "Kimi axtarırıq?": "Кого ищем?",
+  "Günün 5 hərfli sözü": "Слово дня из 5 букв"
 }
