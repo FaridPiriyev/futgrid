@@ -1,13 +1,17 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Falling snow over the whole site: the "Klasik Kar" effect of the Snowveil app at its medium
- * ("Orta") intensity, drawn on a canvas. Nothing to configure. It never takes clicks, stops while
- * the tab is hidden and stays off for visitors who ask their system for less motion.
+ * Falling snow over the whole site: the "Klasik Kar" effect of the Snowveil app, a little bigger
+ * and denser than its medium ("Orta") intensity, drawn on a canvas. Nothing to configure. It never
+ * takes clicks, stops while the tab is hidden and stays off for visitors who ask their system for
+ * less motion.
  */
 
-// Medium: 145 flakes on a 1920×1080 screen, scaled by area. Phones get fewer, large screens more.
-const FLAKES = 145;
+// Flakes on a 1920×1080 screen (Snowveil: medium 145, heavy 250), scaled by area: phones get
+// fewer, large screens more.
+const FLAKES = 220;
+// Flake size against Snowveil's own.
+const SIZE = 1.3;
 const BASE_AREA = 1920 * 1080;
 const MIN_SCALE = 0.3;
 const MAX_SCALE = 2;
@@ -45,7 +49,7 @@ const bucketOf = (depth) => clamp(Math.floor(((depth - 0.28) / 0.72) * BUCKETS),
 function makeSprites(dpr, light) {
   return Array.from({ length: BUCKETS }, (_, i) => {
     const depth = bucketDepth(i);
-    const radius = 0.95 + 1.85 * depth;
+    const radius = SIZE * (0.95 + 1.85 * depth);
     const size = Math.ceil(radius * 2 * dpr) + 2;
     const canvas = document.createElement("canvas");
     canvas.width = size;
