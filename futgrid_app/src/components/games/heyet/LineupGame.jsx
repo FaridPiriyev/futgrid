@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, Eye, Send, Shuffle } from "lucide-react";
 import { buildMatcher, dateLabel, layout } from "../../../lib/games/lineups";
 import { POS_SHORT, initials } from "../../../lib/games/playerInfo";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
+import SoloRule from "../common/SoloRule";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE, useMobileInput } from "../common/ui";
 
 import { tr } from "../../../i18n";
@@ -142,7 +143,10 @@ export default function LineupGame({ match, sides, onNext, onList }) {
     } else {
       const again = matcher(guess, new Set());
       setMessage(cue({ ok: false, text: again ? tr("Bu oyunçu artıq tapılıb") : tr("“{guess}” bu heyətdə yoxdur", { guess }) }));
-      if (!again) setMisses((m) => m + 1);
+      if (!again) {
+        setMisses((m) => m + 1);
+        if (rankedReady) ranked.record({ round: 0, playerName: guess.slice(0, 120) });
+      }
       setShake((s) => s + 1);
       setValue("");
     }
@@ -225,6 +229,7 @@ export default function LineupGame({ match, sides, onNext, onList }) {
               {tr("Təslim ol")}
             </button>
           </div>
+          {rankedReady && <SoloRule className="mt-3" />}
         </form>
       ) : (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border border-line/10 bg-surface p-4 animate-[luIn_0.4s_ease-out_both]">

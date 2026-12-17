@@ -6,6 +6,7 @@ import { checkClub, nextEmpty, orderPool, pickPlayers } from "../../../lib/games
 import { POS_NAME, ageOf, countryOf } from "../../../lib/games/playerInfo";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import ClubBadge from "../common/ClubBadge";
+import SoloRule from "../common/SoloRule";
 import EntitySearch from "../common/EntitySearch";
 import PlayerAvatar, { Flag } from "../common/PlayerAvatar";
 import { BTN_PRIMARY, FONT, SWEEP_WHITE } from "../common/ui";
@@ -167,11 +168,13 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
   if (!target) return <Summary results={results} onAgain={restart} />;
   if (filled.length !== path.length) return null;
 
-  const finish = (nextFilled) => {
+  const finish = (nextFilled, wrongs = mistakes) => {
     const n = nextFilled.filter(Boolean).length;
     ranked.record({
       round: idx,
       clubIds: path.map((step, i) => (nextFilled[i] ? step.club.id : -1)),
+      // "Cavabı göstər" without a single mistake is giving up, not a wrong answer.
+      ...(n < path.length && !wrongs ? { skip: true } : {}),
     });
     setResults((r) => [...r, { player: target, found: n, total: path.length }]);
     setStatus(n === path.length ? "won" : "lost");
@@ -187,7 +190,7 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
     setShake((s) => s + 1);
     const m = mistakes + 1;
     setMistakes(m);
-    if (limited && m >= lives) finish(filled);
+    if (limited && m >= lives) finish(filled, m);
   };
 
   const pick = (entity) => {
@@ -338,6 +341,7 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
           </div>
         )}
       </div>
+      <SoloRule difficulty={difficulty} />
     </div>
   );
 }

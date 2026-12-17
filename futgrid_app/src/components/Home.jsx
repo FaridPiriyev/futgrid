@@ -956,9 +956,9 @@ function HowToScore({ signedIn }) {
     {
       Icon: Trophy,
       tone: "bg-accent/15 text-accent",
-      title: tr("Botla seriya yığ: +1"),
+      title: tr("Tək oyna: düzə +1, səhvə −1"),
       text: tr(
-        "Tək oyunda ardıcıl düzgün cavablar reytinq qazandırır: asan səviyyədə 4, normalda 3, çətində 2 düzgün cavab +1 verir. Səhv cavab seriyanı sıfırlayır, amma xal aparmır.",
+        "Asan: 5 düz cavab +1, 2 səhv −1. Normal: 3 düz +1, 3 səhv −1. Çətin: 2 düz +1, 4 səhv −1. Cavabların ardıcıl olması şərt deyil, artıq qalanlar növbəti oyuna keçir.",
       ),
     },
     {

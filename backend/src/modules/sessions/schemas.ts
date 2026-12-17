@@ -16,6 +16,8 @@ export const answerSchema = z.object({
   guess: z.string().max(80).optional(),
   direction: z.enum(["up", "down"]).optional(),
   won: z.boolean().optional(),
+  /** The player gave the question up without a wrong try. */
+  skip: z.boolean().optional(),
   hints: z.number().int().min(0).max(20).optional(),
   ms: z.number().int().min(0).max(2 * 60 * 60 * 1000).optional(),
 });

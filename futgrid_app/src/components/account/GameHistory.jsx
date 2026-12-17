@@ -195,12 +195,12 @@ function EloSummary({ summary }) {
             </ul>
           ) : null}
           <p className={`mt-3 ${BODY} text-xs text-muted`}>
-            {tr("Hamı 1000 xalla başlayır · botla ardıcıl düzgün cavablar +1 (asan 4, normal 3, çətin 2) · duel qələbəsi təxminən +20")}
+            {tr("Hamı 1000 xalla başlayır · tək oyunda +1: asan 5, normal 3, çətin 2 düz cavab; −1: asan 2, normal 3, çətin 4 səhv · duel qələbəsi təxminən +20")}
           </p>
         </>
       ) : (
         <p className={`mt-2 ${BODY} text-sm text-muted`}>
-          {tr("Hələ reytinqli oyun oynamamısan. Hamı 1000 xalla başlayır: botla ardıcıl düzgün cavablar +1 verir (asan 4, normal 3, çətin 2), dostunu udmaq təxminən +20 verir.")}
+          {tr("Hələ reytinqli oyun oynamamısan. Hamı 1000 xalla başlayır: tək oyunda düz cavablar xal gətirir, səhvlər xal aparır, dostunu udmaq təxminən +20 verir.")}
         </p>
       )}
     </section>

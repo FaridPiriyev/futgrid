@@ -4,6 +4,7 @@ import { ArrowRight, Flag, RotateCcw, Settings2 } from "lucide-react";
 import { commonPlayers, isCommon, randomPair } from "../../../lib/games/common";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import PlayerSearch from "../common/PlayerSearch";
+import SoloRule from "../common/SoloRule";
 import ResultModal from "../common/ResultModal";
 import { Notice } from "../common/GameStatus";
 import {
@@ -233,7 +234,7 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
             }`}
           >
             {feedback?.text ??
-              tr("Hər iki karta uyğun oyunçunu tap. Düz cavab +1 xal, səhv cavab xal aparmır.")}
+              tr("Hər iki karta uyğun oyunçunu tap.")}
           </div>
         )}
 
@@ -257,6 +258,7 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
             {tr("Parametrlər")}
           </button>
         </div>
+        <SoloRule difficulty={settings.difficulty} className="mt-2" />
       </div>
 
       <ResultModal

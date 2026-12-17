@@ -13,6 +13,7 @@ import { POS_NAME, countryOf } from "../../../lib/games/playerInfo";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import ClubBadge from "../common/ClubBadge";
 import PlayerAvatar, { Flag } from "../common/PlayerAvatar";
+import SoloRule from "../common/SoloRule";
 import PlayerSearch from "../common/PlayerSearch";
 import { BTN_PRIMARY, FONT, SWEEP_WHITE } from "../common/ui";
 
@@ -182,7 +183,13 @@ export default function CareerGame({ data, difficulty }) {
     const next = [...wrong, p];
     setWrong(next);
     setShake((s) => s + 1);
-    if (next.length >= MAX_WRONG) finish(0);
+    if (next.length >= MAX_WRONG) lose(p);
+  };
+
+  // A round lost after a wrong name is one wrong answer; "Bilmirəm" without a try is not.
+  const lose = (lastWrong) => {
+    if (lastWrong) ranked.record({ round: idx, playerId: lastWrong.id, hints });
+    finish(0);
   };
 
   const next = () => {
@@ -254,7 +261,7 @@ export default function CareerGame({ data, difficulty }) {
               <p className={`${FONT} text-sm text-faint`}>
                 {tr("İndi düzgün cavab:")}{" "} <span className="font-bold text-ink">{tr("+{n} xal", { n: roundPoints(hints) })}</span>
               </p>
-              <button type="button" onClick={() => finish(0)} className={`inline-flex items-center gap-1.5 ${FONT} text-sm font-bold uppercase tracking-wide text-muted hover:text-ink`}>
+              <button type="button" onClick={() => lose(wrong[wrong.length - 1])} className={`inline-flex items-center gap-1.5 ${FONT} text-sm font-bold uppercase tracking-wide text-muted hover:text-ink`}>
                 <SkipForward className="h-4 w-4" />
                 {tr("Bilmirəm")}
               </button>
@@ -277,6 +284,7 @@ export default function CareerGame({ data, difficulty }) {
           </div>
         )}
       </div>
+      <SoloRule difficulty={difficulty} />
     </div>
   );
 }

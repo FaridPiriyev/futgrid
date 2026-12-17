@@ -13,6 +13,7 @@ import {
 import { POS_NAME, clubOf, countryOf } from "../../../lib/games/playerInfo";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import PlayerAvatar, { ClubLogo, Flag } from "../common/PlayerAvatar";
+import SoloRule from "../common/SoloRule";
 import ResultModal from "../common/ResultModal";
 import { Notice } from "../common/GameStatus";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
@@ -344,6 +345,7 @@ export default function HLGame({ data, settings, onSettings }) {
       <p className={`mt-4 hidden text-center ${FONT} text-xs uppercase tracking-[0.2em] text-dim md:block`}>
         {tr("Klaviatura: ↑ daha çox · ↓ daha az")}
       </p>
+      <SoloRule difficulty={difficulty} className="mt-3" />
 
       <ResultModal
         open={game.phase === "over"}

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../src/app.js";
 import { prisma } from "../src/lib/prisma.js";
 import { closeRedis, getRedis } from "../src/lib/redis.js";
-import { applyRatingChanges, applySoloResult, soloRunDelta } from "../src/modules/ratings/service.js";
+import { applyRatingChanges, applySoloResult } from "../src/modules/ratings/service.js";
 
 let app: Awaited<ReturnType<typeof buildApp>>;
 
@@ -34,31 +34,24 @@ afterAll(async () => {
 });
 
 describe("unified rating", () => {
-  it("bot games: +1 per run of correct answers in a row (easy 4, normal 3, hard 2), never minus", () => {
-    const right = (n: number) => Array.from({ length: n }, () => true);
-    expect(soloRunDelta(right(4), "easy")).toEqual({ delta: 1, streak: 0, need: 4 });
-    expect(soloRunDelta(right(3), "normal").delta).toBe(1);
-    expect(soloRunDelta(right(2), "hard").delta).toBe(1);
-    expect(soloRunDelta(right(9), "easy")).toMatchObject({ delta: 2, streak: 1 });
-    // a few right, then one wrong: the run is lost, nothing is taken away
-    expect(soloRunDelta([true, true, false], "normal")).toEqual({ delta: 0, streak: 0, need: 3 });
-    expect(soloRunDelta([false, false, false], "easy").delta).toBe(0);
-    // an unfinished run carries into the next game
-    expect(soloRunDelta([true], "normal", 2)).toMatchObject({ delta: 1, streak: 0 });
-  });
-
-  it("the unfinished run is kept per game and level between games", async () => {
+  it("leftover right and wrong answers are kept per game and level", async () => {
     const user = await makeUser("runner");
-    await applySoloResult(user.id, "higherLower", 0.1, "normal", [true, true, false]);
-    expect(await rating(user.id, "higherLower")).toBe(1000);
-    await applySoloResult(user.id, "wordle", 1, "normal", [true]);
+    const first = await applySoloResult(user.id, "orta", 0.5, "normal", [true, true, false, false]);
+    expect(first).toMatchObject({ delta: 0, right: 2, wrong: 2, needRight: 3, needWrong: 3 });
+    expect(await rating(user.id, "orta")).toBe(1000);
+    // another level has its own count
+    await applySoloResult(user.id, "orta", 0.5, "easy", [false, false]);
+    expect(await rating(user.id, "orta")).toBe(999);
+    expect(await rating(user.id, "overall")).toBe(999);
+    // back on normal: 2 + 1 right = +1
+    await applySoloResult(user.id, "orta", 1, "normal", [true]);
+    expect(await rating(user.id, "orta")).toBe(1000);
+    // and 2 + 1 wrong = −1
+    await applySoloResult(user.id, "orta", 0, "normal", [false]);
+    expect(await rating(user.id, "orta")).toBe(999);
+    // other games are not touched
     await applySoloResult(user.id, "wordle", 1, "normal", [true]);
     expect(await rating(user.id, "wordle")).toBe(1000);
-    await applySoloResult(user.id, "wordle", 1, "normal", [true]);
-    expect(await rating(user.id, "wordle")).toBe(1001);
-    // switching level starts the run again
-    await applySoloResult(user.id, "wordle", 1, "hard", [true]);
-    expect(await rating(user.id, "wordle")).toBe(1001);
   });
 
   it("each game starts at 1000 and the overall rating sums every change", async () => {

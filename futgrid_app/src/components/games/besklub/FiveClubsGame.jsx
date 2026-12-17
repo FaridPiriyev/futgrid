@@ -4,6 +4,7 @@ import { Check, Flag as FlagIcon, RotateCcw, Timer, Trophy } from "lucide-react"
 import { clubsOf, pickClubs } from "../../../lib/games/fiveClubs";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import ClubBadge from "../common/ClubBadge";
+import SoloRule from "../common/SoloRule";
 import PlayerSearch from "../common/PlayerSearch";
 import { BTN_PRIMARY, FONT, SWEEP_WHITE } from "../common/ui";
 
@@ -195,10 +196,12 @@ export default function FiveClubsGame({ data, difficulty, seconds }) {
     if (found.some((f) => f.player.id === p.id)) return bad(tr("{name} artıq yazılıb", { name: p.name }));
     const played = new Set(clubsOf(set.clubs, p).map((c) => c.id));
     const missing = chosen.filter((c) => !played.has(c.id));
+    const clubIds = chosen.map((c) => c.id);
+    if (missing.length) ranked.record({ round: found.length, playerId: p.id, clubIds });
     if (missing.length)
       return bad(tr("{name} bu klubda oynamayıb: {v2}", { name: p.name, v2: missing.map((c) => c.name).join(", ") }));
     const clubs = chosen;
-    ranked.record({ round: found.length, playerId: p.id });
+    ranked.record({ round: found.length, playerId: p.id, clubIds });
     setFound((f) => [{ player: p, clubs, count: clubs.length }, ...f]);
     setSelected([]);
     setMessage(cue({ bad: false, text: `${tr("+{n} xal", { n: clubs.length })} · ${p.name}` }));
@@ -356,6 +359,7 @@ export default function FiveClubsGame({ data, difficulty, seconds }) {
           ))}
         </ul>
       )}
+      <SoloRule difficulty={difficulty} />
     </div>
   );
 }

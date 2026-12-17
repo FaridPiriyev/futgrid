@@ -16,29 +16,25 @@ const notice = (detail) => {
 /** Tell the player when a finished game earned no points, instead of failing silently. */
 function announce(result, game) {
   if (result?.rating && typeof window !== "undefined") {
-    const { after, delta, overallAfter, streak = 0, need } = result.rating;
+    const { after, delta, overallAfter, right = 0, wrong = 0, needRight, needWrong } = result.rating;
     let detail;
-    if (delta > 0 || !need) {
+    if (delta || !needRight) {
       if (delta > 0) play("coin");
       detail = tr("{game} reytinqi: {after} ({sign}{delta}) · Ümumi reytinq: {overall}", {
         game: gameName(game),
         after: Math.round(after),
-        sign: delta > 0 ? "+" : "",
-        delta: Math.round(delta),
+        sign: delta > 0 ? "+" : delta < 0 ? "−" : "",
+        delta: Math.abs(Math.round(delta)),
         overall: Math.round(overallAfter),
       });
-    } else if (streak > 0) {
-      // Bot games: +1 per run of correct answers in a row; show how far the run is.
-      detail = tr("{game}: ardıcıl {streak}/{need} düzgün cavab. Daha {left} düzgün cavab +1 reytinq verəcək.", {
-        game: gameName(game),
-        streak,
-        need,
-        left: need - streak,
-      });
     } else {
-      detail = tr("{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.", {
+      // What is left over counts in the next game of the same level.
+      detail = tr("{game}: reytinq dəyişmədi. Yığılan: düz {right}/{needRight}, səhv {wrong}/{needWrong}.", {
         game: gameName(game),
-        need,
+        right,
+        needRight,
+        wrong,
+        needWrong,
       });
     }
     window.dispatchEvent(new CustomEvent("fg:notice", { detail }));

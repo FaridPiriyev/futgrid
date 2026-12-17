@@ -17,6 +17,7 @@ import { api } from "../../../lib/api";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import PlayerAvatar, { ClubLogo, Flag } from "../common/PlayerAvatar";
 import { BTN_PRIMARY, FONT, SWEEP_WHITE } from "../common/ui";
+import SoloRule from "../common/SoloRule";
 import NextGames from "../common/NextGames";
 
 import { tr } from "../../../i18n";
@@ -376,6 +377,7 @@ export default function WordleGame({ data, mode, difficulty, showHints = true })
                 )}
               </div>
             ))}
+            {mode === "endless" && <SoloRule difficulty={difficulty} className="pt-3" />}
           </div>
         )}
       </div>

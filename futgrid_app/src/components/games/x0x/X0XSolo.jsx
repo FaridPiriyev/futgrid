@@ -18,6 +18,7 @@ import {
 import { seeded, seedFrom, todayKey, todayLabel } from "../../../lib/random";
 import { useRankedGame } from "../../../lib/games/useRankedSession";
 import PlayerSearch from "../common/PlayerSearch";
+import SoloRule from "../common/SoloRule";
 import ResultModal from "../common/ResultModal";
 import { Notice } from "../common/GameStatus";
 import {
@@ -153,6 +154,10 @@ export default function X0XSolo({ data, settings, onSettings }) {
       setBoard(next);
       setFeedback(cue({ type: "ok", text: tr("{name} düzgündür!", { name: player.name }) }));
     } else {
+      // A player already on the board only costs a try, it is not a wrong answer.
+      if (!daily && status === "wrong") {
+        ranked.record({ round: cell, playerId: player.id, ms: Math.max(0, Date.now() - lastMoveRef.current) });
+      }
       setFeedback(cue({
         type: "wrong",
         text:
@@ -237,6 +242,7 @@ export default function X0XSolo({ data, settings, onSettings }) {
           {feedback?.text ??
             tr("Hər cavab bir cəhd aparır. Az adamın tapdığı xanalar daha çox nadirlik xalı verir.")}
         </div>
+        {!daily && <SoloRule difficulty={settings.difficulty} className="" />}
       </div>
 
       <div className="mx-auto w-full lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-w-[calc((100svh-25rem)*1.33)]">
