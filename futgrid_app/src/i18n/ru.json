@@ -1623,5 +1623,7 @@
   "Reklam": "Реклама",
   "Bunu da sına": "Попробуй ещё",
   "{game}: ardıcıl {streak}/{need} düzgün cavab. Daha {left} düzgün cavab +1 reytinq verəcək.": "{game}: {streak}/{need} верных подряд. Ещё {left} — и +1 к рейтингу.",
-  "{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.": "{game}: серия прервалась, рейтинг не изменился. {need} верных подряд дают +1."
+  "{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.": "{game}: серия прервалась, рейтинг не изменился. {need} верных подряд дают +1.",
+  "Discord serverimizə qoşul": "Присоединяйся к нашему серверу Discord",
+  "Discord": "Discord"
 }

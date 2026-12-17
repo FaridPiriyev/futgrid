@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Globe, ChevronDown, ChevronRight } from "lucide-react";
-import { SOCIAL_LINKS } from "../lib/socials";
+import { DISCORD_URL, SOCIAL_LINKS } from "../lib/socials";
+import { FaDiscord } from "react-icons/fa";
 import ThemeToggle from "./ThemeToggle";
 import SoundToggle from "./SoundToggle";
 import logoUrl from "../assets/futgrid-logo.webp";
@@ -284,6 +285,22 @@ function MobileMenu({
   );
 }
 
+function DiscordButton({ className = "" }) {
+  return (
+    <a
+      href={DISCORD_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={tr("Discord serverimizə qoşul")}
+      title={tr("Discord serverimizə qoşul")}
+      className={`h-8 items-center gap-1.5 rounded-full bg-[#5865F2] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#4752C4] ${className}`}
+    >
+      <FaDiscord className="h-4 w-4" />
+      <span>Discord</span>
+    </a>
+  );
+}
+
 function LanguageMenu({ language, setLanguage }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -531,38 +548,15 @@ export default function Navbar() {
               {tr("FutGrid-ə xoş gəldin — futbol biliyini sına")}
             </span>
 
-            <div className="flex items-center gap-4 lg:hidden">
-              {SOCIALS.map(({ Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href?.startsWith("http") ? "_blank" : undefined}
-                  rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                  aria-label={label}
-                  className="text-nav-soft transition-colors hover:text-nav-ink"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              ))}
-            </div>
+            <DiscordButton className="inline-flex lg:hidden" />
 
-            <div className="flex items-center gap-5 lg:gap-7">
-              <LanguageMenu language={language} setLanguage={setLanguage} />
-              <span className="h-4 w-px bg-nav-line lg:hidden" />
-              <SoundToggle className="h-6 w-6" />
-              <ThemeToggle className="h-6 w-6" />
-              {SOCIALS.map(({ Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target={href?.startsWith("http") ? "_blank" : undefined}
-                  rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                  aria-label={label}
-                  className="hidden text-ink transition-colors hover:text-accent lg:block"
-                >
-                  <Icon className="h-4.5 w-4.5" />
-                </a>
-              ))}
+            <div className="flex items-center gap-3">
+              <div className="flex h-8 items-center gap-4 rounded-full border border-nav-line px-3.5">
+                <LanguageMenu language={language} setLanguage={setLanguage} />
+                <SoundToggle className="h-6 w-6" mono />
+                <ThemeToggle className="h-6 w-6" mono />
+              </div>
+              <DiscordButton className="hidden lg:inline-flex" />
             </div>
           </div>
         </div>

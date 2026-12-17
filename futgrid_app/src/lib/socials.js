@@ -1,5 +1,7 @@
-import { FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa";
+import { FaDiscord, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa";
 import { tr } from "../i18n";
+
+export const DISCORD_URL = "https://discord.gg/7h9FGarwef";
 
 export const SOCIAL_LINKS = [
   {
@@ -24,6 +26,14 @@ export const SOCIAL_LINKS = [
     href: "https://www.youtube.com/@futgridaz",
     get label() {
       return tr("YouTube");
+    },
+  },
+  {
+    key: "discord",
+    Icon: FaDiscord,
+    href: DISCORD_URL,
+    get label() {
+      return tr("Discord");
     },
   },
 ];

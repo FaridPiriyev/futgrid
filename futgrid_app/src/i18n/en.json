@@ -1625,5 +1625,7 @@
   "Reklam": "Advertisement",
   "Bunu da sına": "Try this next",
   "{game}: ardıcıl {streak}/{need} düzgün cavab. Daha {left} düzgün cavab +1 reytinq verəcək.": "{game}: {streak}/{need} correct in a row. {left} more for +1 rating.",
-  "{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.": "{game}: the run broke, your rating stays the same. {need} correct in a row gives +1."
+  "{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.": "{game}: the run broke, your rating stays the same. {need} correct in a row gives +1.",
+  "Discord serverimizə qoşul": "Join our Discord server",
+  "Discord": "Discord"
 }
