@@ -10,7 +10,7 @@ import { duelErrorText } from "../../../lib/games/useDuelRoom";
 import FriendsPanel from "../../social/FriendsPanel";
 import MatchHeader from "./MatchHeader";
 
-const DIGITS = "font-num";
+const DIGITS = "font-['Tektur',sans-serif]";
 const BTN = `inline-flex h-12 items-center justify-center gap-2.5 rounded-[10px] px-5 ${FONT} text-[15px] font-bold uppercase tracking-[0.08em] transition-[background-color,border-color,color,translate] duration-200 disabled:cursor-not-allowed disabled:opacity-45`;
 const BTN_MAIN = `${BTN} bg-accent-lo text-white hover:-translate-y-0.5 hover:bg-accent disabled:translate-y-0`;
 const BTN_LINE = `${BTN} border border-line/20 text-ink hover:border-accent hover:text-accent`;

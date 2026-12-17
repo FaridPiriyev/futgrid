@@ -33,7 +33,7 @@ import { BUILD_ID } from "../lib/buildId";
 import AdSlot from "./AdSlot";
 const FONT = "font-display";
 const BODY = "font-sans";
-const HERO_FONT = "font-num";
+const HERO_FONT = "font-['Tektur',sans-serif]";
 
 const PERIODS = [
   {
@@ -1714,7 +1714,7 @@ export default function Home() {
             style={{ transitionDelay: "150ms" }}
           >
             <div className="grid grid-cols-1 bg-surface shadow-[0_40px_80px_-50px_var(--fg-shadow)] lg:grid-cols-[0.85fr_1.4fr]">
-              <aside className="relative flex flex-col overflow-hidden bg-deep p-7 text-white shadow-[inset_4px_0_0_var(--fg-accent)] md:p-10 lg:pr-16 lg:[clip-path:polygon(0_0,100%_0,92%_100%,0_100%)]">
+              <aside className="relative flex flex-col overflow-hidden bg-accent p-7 text-white md:p-10 lg:pr-16 lg:[clip-path:polygon(0_0,100%_0,92%_100%,0_100%)]">
                 <span
                   aria-hidden="true"
                   className="fg-halftone-w fg-drift absolute bottom-0 right-0 h-3/5 w-[70%]"

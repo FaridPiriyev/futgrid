@@ -6,11 +6,11 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  /* Type, as in the "Tarix" video: Anton for headings and labels, JetBrains Mono for
-     numbers and button labels, Onest for reading. All three cover Azerbaijani (Ə ə ğ ı). */
+  /* Type: Onest for reading, Fira Sans Extra Condensed for headings and labels
+     (scoreboard feel), Tektur only for numbers. All three cover Azerbaijani (Ə ə ğ ı)
+     and Cyrillic. */
   --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Anton", "Onest", ui-sans-serif, sans-serif;
-  --font-num: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Fira Sans Extra Condensed", "Onest", ui-sans-serif, sans-serif;
   --color-page: var(--fg-page);
   --color-page-2: var(--fg-page-2);
   --color-surface: var(--fg-surface);
@@ -56,47 +56,6 @@ body {
   background-color: var(--fg-page);
   color: var(--fg-ink);
   font-family: var(--font-sans);
-  /* Anton has one weight: never fake a bold over it. */
-  font-synthesis-weight: none;
-}
-
-/* Anton is for bold headings and labels only. Display text set at a normal weight (short
-   descriptions, captions) keeps the narrow Fira, like the video's condensed captions,
-   so it stays readable and takes the same width as before. */
-.font-display:not(.font-bold, .font-extrabold, .font-black, h1, h2, h3) {
-  font-family: "Fira Sans Extra Condensed", "Onest", ui-sans-serif, sans-serif;
-}
-
-/* Buttons, as in the "Tarix" video. Outside Tailwind's layers on purpose, so these win
-   over the utility classes in the components without touching any component.
-   - Lime fills carry dark text (the old blue buttons said text-white).
-   - Labelled buttons are pills with JetBrains Mono labels; the filled one is solid lime,
-     the outlined one is dark with a lime edge and lime text. */
-[data-theme="dark"] :is(.bg-accent, .bg-accent-lo, .bg-accent-hi, .bg-gold, .bg-yellow),
-[data-theme="dark"] :is(.hover\:bg-accent, .hover\:bg-accent-hi, .hover\:bg-accent-lo):hover {
-  color: var(--fg-on-yellow);
-}
-[data-theme="dark"] :is(.bg-accent, .bg-accent-lo, .bg-accent-hi, .bg-gold, .bg-yellow) :is(.text-white, .text-ink) {
-  color: inherit;
-}
-:is(button, a)[class*="uppercase"]:is(.bg-accent, .bg-accent-lo, .bg-accent-hi, .bg-gold, .bg-yellow) {
-  border-radius: 999px;
-  font-family: var(--font-num);
-  letter-spacing: 0.1em;
-}
-[data-theme="dark"] :is(button, a)[class*="uppercase"]:is(.bg-accent, .bg-accent-lo, .bg-accent-hi, .bg-gold, .bg-yellow) {
-  box-shadow: 0 0 0 4px rgba(208, 252, 0, 0.12);
-}
-:is(button, a)[class*="uppercase"][class*="border-line"]:not(.bg-accent, .bg-accent-lo, .bg-accent-hi, .bg-gold, .bg-yellow) {
-  border-radius: 999px;
-  border-color: color-mix(in srgb, var(--fg-accent) 70%, transparent);
-  color: var(--fg-accent);
-  font-family: var(--font-num);
-  letter-spacing: 0.1em;
-}
-:is(button, a)[class*="uppercase"][class*="border-line"]:not(.bg-accent, .bg-accent-lo, .bg-accent-hi, .bg-gold, .bg-yellow):hover {
-  border-color: var(--fg-accent);
-  background-color: color-mix(in srgb, var(--fg-accent) 12%, transparent);
 }
 
 h1,
