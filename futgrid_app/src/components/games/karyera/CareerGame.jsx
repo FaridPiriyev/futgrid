@@ -166,6 +166,11 @@ export default function CareerGame({ data, difficulty }) {
   const finish = (points) => {
     setResults((r) => [...r, { player: target, points }]);
     setStatus(points ? "right" : "lost");
+    // Saved with the last round, not with the "Nəticə" button: closing the page there lost the game.
+    if (idx + 1 >= rounds.length && !finishedRef.current) {
+      finishedRef.current = true;
+      void ranked.complete();
+    }
   };
 
   const guess = (p) => {
@@ -181,10 +186,6 @@ export default function CareerGame({ data, difficulty }) {
   };
 
   const next = () => {
-    if (idx + 1 >= rounds.length && !finishedRef.current) {
-      finishedRef.current = true;
-      void ranked.complete();
-    }
     setIdx((i) => i + 1);
     setHints(0);
     setWrong([]);

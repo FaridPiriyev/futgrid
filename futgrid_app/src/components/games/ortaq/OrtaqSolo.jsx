@@ -50,7 +50,7 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
   const ranked = useRankedGame({
     game: "orta",
     difficulty: settings.difficulty,
-    settings: { difficulty: settings.difficulty, rounds: settings.rounds },
+    settings: { difficulty: settings.difficulty, rounds: settings.rounds, era: settings.era },
   });
   const randomRef = useRef(Math.random);
   const finishedRef = useRef(false);
@@ -107,6 +107,14 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
   );
   const last = index >= total;
 
+  // Saved as soon as the last question is answered: leaving without pressing "Nəticə" used to lose
+  // the whole game.
+  useEffect(() => {
+    if (phase !== "done" || !last || finishedRef.current) return;
+    finishedRef.current = true;
+    void ranked.complete();
+  }, [phase, last, ranked.complete]);
+
   const guess = (player) => {
     ranked.record({ round: index - 1, playerId: player.id });
     if (isCommon(pair.a, pair.b, player)) {
@@ -116,11 +124,10 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
       setPhase("done");
       setFeedback(cue({ type: "ok", text: tr("Düzdür! +1 xal") }));
     } else {
-      setScore((s) => s - 1);
       setStats((s) => ({ ...s, wrong: s.wrong + 1 }));
       setFeedback(cue({
         type: "wrong",
-        text: tr("{name} ortaq oyunçu deyil. −1 xal", { name: player.name }),
+        text: tr("{name} ortaq oyunçu deyil. Başqasını yoxla.", { name: player.name }),
       }));
     }
   };
@@ -132,13 +139,7 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
   };
 
   const next = () => {
-    if (last) {
-      if (!finishedRef.current) {
-        finishedRef.current = true;
-        void ranked.complete();
-      }
-      return setShowModal(true);
-    }
+    if (last) return setShowModal(true);
     setIndex((i) => i + 1);
     deal(randomRef.current);
   };
@@ -165,7 +166,6 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
           label={tr("Xal")}
           value={score}
           sub={tr("{correct} düz · {wrong} səhv", { correct: stats.correct, wrong: stats.wrong })}
-          tone={score < 0 ? "text-bad" : "text-ink"}
         />
       </div>
 
@@ -200,7 +200,6 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
               label={tr("Xal")}
               value={score}
               sub={tr("{correct} düz · {wrong} səhv", { correct: stats.correct, wrong: stats.wrong })}
-              tone={score < 0 ? "text-bad" : "text-ink"}
             />
           </div>
         </div>
@@ -234,7 +233,7 @@ export default function OrtaqSolo({ data, settings, onSettings }) {
             }`}
           >
             {feedback?.text ??
-              tr("Hər iki karta uyğun oyunçunu tap. Düz cavab +1, səhv cavab −1 xal.")}
+              tr("Hər iki karta uyğun oyunçunu tap. Düz cavab +1 xal, səhv cavab xal aparmır.")}
           </div>
         )}
 

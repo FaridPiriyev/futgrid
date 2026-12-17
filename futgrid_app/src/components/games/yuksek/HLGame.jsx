@@ -27,6 +27,8 @@ export const HL_KEYFRAMES = `
 @keyframes hlFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 `;
 
+// Cards the server deals for a ranked run; a longer run goes on without rating.
+const RANKED_ROUNDS = 50;
 const REVEAL_MS = 900;
 const NEXT_MS = 1500;
 
@@ -173,7 +175,7 @@ export default function HLGame({ data, settings, onSettings }) {
   const ranked = useRankedGame({
     game: "higherLower",
     difficulty,
-    settings: { difficulty, rounds: 20 },
+    settings: { difficulty, rounds: RANKED_ROUNDS, v: 2 },
   });
   const randomRef = useRef(Math.random);
   const finishedRef = useRef(false);
@@ -202,7 +204,7 @@ export default function HLGame({ data, settings, onSettings }) {
 
   const guess = useCallback((dir) => {
     if (!game || game.phase !== "guess") return;
-    ranked.record({ round: game.round - 1, direction: dir });
+    if (game.round <= RANKED_ROUNDS) ranked.record({ round: game.round - 1, direction: dir });
     const ok = isCorrect(game.a, game.b, dir);
     play(ok ? (game.streak + 1) % 5 === 0 ? "streak" : "correct" : "wrong");
     setGame((g) => (g ? { ...g, phase: ok ? "reveal" : "wrong", correct: ok } : g));

@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   buildPuzzle,
   createGameData,
+  pathKey,
   RANKED_GAME_KEYS,
   scoreResult,
   verifyAnswer,
@@ -146,5 +147,80 @@ describe("known scoring inputs", () => {
     ]);
     expect(result.correct).toBe(1);
     expect(result.ratio).toBeCloseTo(1 / 9, 3);
+  });
+});
+
+describe("solo scoring is fair", () => {
+  type Orta = Puzzle & { pairs: { a: { key: string; ids: Set<number> }; b: { key: string; ids: Set<number> } }[] };
+  const common = (pair: Orta["pairs"][number]) => [...pair.a.ids].find((id) => pair.b.ids.has(id))!;
+
+  it("orta: a wrong try never takes points away and a solved question counts once", () => {
+    const puzzle = buildPuzzle("orta", data, 5, { difficulty: "normal", rounds: 5 }) as Orta;
+    const right = puzzle.pairs.map((pair, round) => ({ round, playerId: common(pair) }));
+    const wrong = { round: 0, playerId: -1 };
+    expect(scoreResult("orta", puzzle, right).ratio).toBe(1);
+    expect(scoreResult("orta", puzzle, [wrong, wrong, ...right]).ratio).toBe(1);
+    expect(scoreResult("orta", puzzle, Array(50).fill(right[0])).correct).toBe(1);
+  });
+
+  it("orta: never pairs a club with itself and respects the chosen era", () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const era of ["active", "all"]) {
+        const puzzle = buildPuzzle("orta", data, seed, { difficulty: "easy", rounds: 10, era }) as Orta;
+        for (const pair of puzzle.pairs) {
+          expect(pair.a.key).not.toBe(pair.b.key);
+          if (era === "active") {
+            for (const id of pair.a.ids) expect(data.playersById.get(id)?.is_active).not.toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it("pyramid: every player counts, a full pyramid is a perfect score", () => {
+    const puzzle = buildPuzzle("pyramid", data, 4, { difficulty: "easy" }) as Puzzle & {
+      levels: { need: number; aIds: number[]; bIds: number[] }[];
+    };
+    const answers = puzzle.levels.flatMap((level, round) => {
+      const b = new Set(level.bIds);
+      return level.aIds.filter((id) => b.has(id)).slice(0, level.need).map((playerId) => ({ round, playerId }));
+    });
+    expect(scoreResult("pyramid", puzzle, answers)).toMatchObject({ correct: 15, wrong: 0, ratio: 1 });
+    expect(scoreResult("pyramid", puzzle, [answers[0]!, answers[0]!]).correct).toBe(1);
+  });
+
+  it("career: a player with the same club path is also right", () => {
+    const byPath = new Map<string, number[]>();
+    for (const player of data.players) {
+      const key = pathKey(data, player);
+      byPath.set(key, [...(byPath.get(key) ?? []), player.id]);
+    }
+    let checked = 0;
+    for (let seed = 1; seed < 4000 && !checked; seed++) {
+      const puzzle = buildPuzzle("career", data, seed, { difficulty: "hard" }) as Puzzle & {
+        targets: { playerId: number }[];
+      };
+      puzzle.targets.forEach((target, round) => {
+        const twins = byPath.get(pathKey(data, data.playersById.get(target.playerId)!)) ?? [];
+        for (const playerId of twins.filter((id) => id !== target.playerId)) {
+          expect(verifyAnswer("career", puzzle, { round, playerId })).toBe(true);
+          checked++;
+        }
+      });
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it("higher/lower v2: no equal values, no repeats, and the same answer sent again counts once", () => {
+    const puzzle = buildPuzzle("higherLower", data, 21, { difficulty: "normal", rounds: 50, v: 2 }) as Puzzle & {
+      sequence: { aId: number; bId: number; aValue: number; bValue: number }[];
+    };
+    expect(puzzle.sequence).toHaveLength(50);
+    puzzle.sequence.forEach((round, index) => {
+      expect(round.aValue).not.toBe(round.bValue);
+      if (index) expect(round.aId).toBe(puzzle.sequence[index - 1]!.bId);
+    });
+    const first = { round: 0, direction: puzzle.sequence[0]!.bValue > puzzle.sequence[0]!.aValue ? "up" : "down" } as const;
+    expect(scoreResult("higherLower", puzzle, Array(30).fill(first)).correct).toBe(1);
   });
 });

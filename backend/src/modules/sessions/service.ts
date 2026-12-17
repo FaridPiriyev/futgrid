@@ -5,7 +5,6 @@ import {
   normalizeGameKey,
   pointsFromRatio,
   scoreResult,
-  verifyAnswer,
   type Answer,
   type GameKey,
   type Puzzle,
@@ -21,6 +20,7 @@ import { enforceScopedLimit, rateLimitKey } from "../../lib/rate-limit.js";
 import { dayStartBaku, isoWeekKey, monthKey } from "../../lib/time.js";
 import { applyPoints, getMyRank } from "../leaderboard/service.js";
 import type { CreateSessionInput, FinishSessionInput, AnswerInput } from "./schemas.js";
+import { DUEL_ONLY_RATING, soloOutcomes } from "../ratings/outcomes.js";
 import { applySoloResult } from "../ratings/service.js";
 
 function actorWhere(identity: { userId?: string; guestId?: string }) {
@@ -173,31 +173,6 @@ function validateShape(
   }
 }
 
-/**
- * The answers of a finished game as right/wrong, in the order they were given, for the
- * bot-game rating (runs of correct answers). Wordle counts the whole word as one answer:
- * a solved word is "right", a word not found in 6 tries is "wrong". In Açıq Artırma a lot
- * counts when it was won. X0X does not count the same player twice.
- */
-function ratingOutcomes(
-  game: GameKey,
-  puzzle: Puzzle,
-  answers: Answer[],
-  breakdown: { correct: number },
-): boolean[] {
-  if (game === "wordle") return answers.length ? [breakdown.correct > 0] : [];
-  if (game === "auction") return answers.map((answer) => verifyAnswer(game, puzzle, answer) && answer.won === true);
-  const used = new Set<number>();
-  return answers.map((answer) => {
-    const ok = verifyAnswer(game, puzzle, answer);
-    if (game !== "xox" || !ok) return ok;
-    const id = Number(answer.playerId);
-    if (used.has(id)) return false;
-    used.add(id);
-    return true;
-  });
-}
-
 function validateTiming(input: FinishSessionInput, game: GameKey): void {
   const answers = input.answers;
   const timed = answers.filter((answer) => answer.ms !== undefined);
@@ -218,6 +193,7 @@ async function isFlagged(
   identity: { userId?: string; guestId?: string },
   game: GameKey,
   input: FinishSessionInput,
+  score: number,
 ): Promise<boolean> {
   const recent = await prisma.pointsLedger.findMany({
     where: { ...actorWhere(identity), gameId: game, reason: "session" },
@@ -225,7 +201,9 @@ async function isFlagged(
     take: 20,
     select: { score: true },
   });
-  if (recent.length >= 19 && recent.every((row) => row.score >= 0.999)) return true;
+  // Only another perfect game is suspicious. Without this check one long perfect run blocked the
+  // player's points for good: flagged games are not in the list above, so it never changed.
+  if (score >= 0.999 && recent.length >= 19 && recent.every((row) => row.score >= 0.999)) return true;
 
   const timed = input.answers.filter((answer) => answer.ms !== undefined);
   if (timed.length >= 5) {
@@ -266,12 +244,18 @@ export async function finishSession(
     throw new AppError("INTERNAL");
   }
 
+  if (game === "higherLower") {
+    // A run longer than the dealt cards is played on without rating: count what was dealt instead
+    // of refusing the whole game.
+    const rounds = Number(puzzle.rounds ?? 0);
+    input = { ...input, answers: input.answers.filter((answer) => (answer.round ?? 0) < rounds) };
+  }
   input.answers.forEach((answer, index) => validateShape(game, puzzle, answer, index));
   validateTiming(input, game);
 
   const answers = input.answers as Answer[];
   const breakdown = scoreResult(game, puzzle, answers);
-  const flagged = await isFlagged(identity, game, input);
+  const flagged = await isFlagged(identity, game, input, breakdown.score);
   const now = new Date();
   const todayStart = dayStartBaku(now);
   const dailyCount = await prisma.pointsLedger.count({
@@ -282,7 +266,7 @@ export async function finishSession(
       createdAt: { gte: todayStart },
     },
   });
-  const ranked = session.mode === "ranked";
+  const ranked = session.mode === "ranked" && !DUEL_ONLY_RATING.has(game);
   const counts = ranked && !flagged && dailyCount < config.DAILY_RANKED_LIMIT;
   const points = counts ? pointsFromRatio(breakdown.score, session.difficulty) : 0;
   const reason = !ranked
@@ -362,11 +346,14 @@ export async function finishSession(
   });
 
   let rating: Awaited<ReturnType<typeof applySoloResult>> = null;
+  // Whose result this is, so the site can say why a game did not move a rating.
+  let account: "guest" | "unverified" | "ok" = "guest";
   if (counts && identity.userId) {
     const user = await prisma.user.findUnique({
       where: { id: identity.userId },
       select: { teamId: true, emailVerifiedAt: true, blockedAt: true, deletedAt: true },
     });
+    account = user?.emailVerifiedAt ? "ok" : "unverified";
     if (user?.emailVerifiedAt && !user.blockedAt && !user.deletedAt) {
       // Site-wide rating: this game's rating and the overall rating (both start at 1000).
       try {
@@ -375,7 +362,7 @@ export async function finishSession(
           game,
           breakdown.score,
           session.difficulty,
-          ratingOutcomes(game, puzzle, answers, breakdown),
+          soloOutcomes(game, puzzle, answers, breakdown),
           session.id,
         );
       } catch (error) {
@@ -415,6 +402,7 @@ export async function finishSession(
     flagged,
     counted: counts,
     reason,
+    account,
     rating,
     details: breakdown,
   };

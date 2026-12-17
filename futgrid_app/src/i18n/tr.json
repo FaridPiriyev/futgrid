@@ -288,7 +288,6 @@
   "Hələ təklif yoxdur": "Henüz teklif yok",
   "Hər cavab bir cəhd aparır. Az adamın tapdığı xanalar daha çox nadirlik xalı verir.": "Her cevap bir deneme götürür. Az kişinin bulduğu kareler daha çok nadirlik puanı verir.",
   "Hər dəfə iki əfsanə qarşılaşır, daha yaxşı hesab etdiyini seç. Qalib növbəti tura keçir, sonda tarixin ən yaxşısı qalır.": "Her seferinde iki efsane karşılaşır, daha iyi bulduğunu seç. Kazanan bir sonraki tura geçer, sonunda tarihin en iyisi kalır.",
-  "Hər iki karta uyğun oyunçunu tap. Düz cavab +1, səhv cavab −1 xal.": "Her iki karta uyan oyuncuyu bul. Doğru cevap +1, yanlış cevap −1 puan.",
   "Hər iki komanda": "Her iki takım",
   "Hər iki oyunçu eyni şeyi seçib.": "İki oyuncu da aynı şeyi seçti.",
   "Hər iki şərtə uyğun {n} futbolçu yaz": "Her iki şarta uyan {n} futbolcu yaz",
@@ -753,7 +752,6 @@
   "{name} düzgündür!": "{name} doğru!",
   "{name} ekrana baxmasın": "{name} ekrana bakmasın",
   "{name} hazırdır, seçimə başla": "{name} hazır, seçime başla",
-  "{name} ortaq oyunçu deyil. −1 xal": "{name} ortak oyuncu değil. −1 puan",
   "{name} qalib gəldi!": "{name} kazandı!",
   "{name} seçəndən sonra növbə sənə keçəcək.": "{name} seçtikten sonra sıra sana geçecek.",
   "{name} tapdı!": "{name} buldu!",
@@ -1627,5 +1625,10 @@
   "{game}: ardıcıl {streak}/{need} düzgün cavab. Daha {left} düzgün cavab +1 reytinq verəcək.": "{game}: üst üste {streak}/{need} doğru. {left} doğru daha +1 reyting getirir.",
   "{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.": "{game}: seri bozuldu, reyting değişmedi. Üst üste {need} doğru +1 reyting verir.",
   "Discord serverimizə qoşul": "Discord sunucumuza katıl",
-  "Discord": "Discord"
+  "Discord": "Discord",
+  "{name} ortaq oyunçu deyil. Başqasını yoxla.": "{name} ortak oyuncu değil. Başkasını dene.",
+  "Hər iki karta uyğun oyunçunu tap. Düz cavab +1 xal, səhv cavab xal aparmır.": "Her iki karta uyan oyuncuyu bul. Doğru cevap +1 puan, yanlış cevap puan götürmez.",
+  "E-poçtunu təsdiqlə — xallar yalnız təsdiqlənmiş hesaba yazılır.": "E-postanı onayla — puanlar yalnızca onaylı hesaba yazılır.",
+  "Nəticən saxlanıldı — server cavab verən kimi reytinqinə yazılacaq.": "Sonucun kaydedildi — sunucu yanıt verince reytingine yazılacak.",
+  "Bu oyun reytinqə yazılmadı: serverlə əlaqə qurulmadı. Növbəti oyun adi qaydada sayılacaq.": "Bu oyun reytinge yazılmadı: sunucuya ulaşılamadı. Sonraki oyun normal sayılacak."
 }

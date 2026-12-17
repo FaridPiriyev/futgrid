@@ -288,7 +288,6 @@
   "Hələ təklif yoxdur": "Ставок пока нет",
   "Hər cavab bir cəhd aparır. Az adamın tapdığı xanalar daha çox nadirlik xalı verir.": "Каждый ответ тратит одну попытку. Клетки, которые решают немногие, дают больше очков редкости.",
   "Hər dəfə iki əfsanə qarşılaşır, daha yaxşı hesab etdiyini seç. Qalib növbəti tura keçir, sonda tarixin ən yaxşısı qalır.": "Каждый раз встречаются две легенды: выбери того, кого считаешь лучше. Победитель проходит дальше, и в конце остаётся лучший в истории.",
-  "Hər iki karta uyğun oyunçunu tap. Düz cavab +1, səhv cavab −1 xal.": "Найди игрока, подходящего под обе карты. Верно +1, неверно −1 очко.",
   "Hər iki komanda": "Обе команды",
   "Hər iki oyunçu eyni şeyi seçib.": "Оба игрока выбрали одно и то же.",
   "Hər iki şərtə uyğun {n} futbolçu yaz": "Назови {n} игроков, подходящих под оба условия",
@@ -753,7 +752,6 @@
   "{name} düzgündür!": "{name} — верно!",
   "{name} ekrana baxmasın": "{name}, не смотри на экран",
   "{name} hazırdır, seçimə başla": "{name} готов(а), начать выбор",
-  "{name} ortaq oyunçu deyil. −1 xal": "{name} — не общий игрок. −1 очко",
   "{name} qalib gəldi!": "{name} побеждает!",
   "{name} seçəndən sonra növbə sənə keçəcək.": "Когда {name} выберет, наступит твой ход.",
   "{name} tapdı!": "{name} угадал!",
@@ -1625,5 +1623,10 @@
   "{game}: ardıcıl {streak}/{need} düzgün cavab. Daha {left} düzgün cavab +1 reytinq verəcək.": "{game}: {streak}/{need} верных подряд. Ещё {left} — и +1 к рейтингу.",
   "{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.": "{game}: серия прервалась, рейтинг не изменился. {need} верных подряд дают +1.",
   "Discord serverimizə qoşul": "Присоединяйся к нашему серверу Discord",
-  "Discord": "Discord"
+  "Discord": "Discord",
+  "{name} ortaq oyunçu deyil. Başqasını yoxla.": "{name} — не общий игрок. Попробуй другого.",
+  "Hər iki karta uyğun oyunçunu tap. Düz cavab +1 xal, səhv cavab xal aparmır.": "Найди игрока, подходящего под обе карты. Верно +1, за ошибку очки не снимаются.",
+  "E-poçtunu təsdiqlə — xallar yalnız təsdiqlənmiş hesaba yazılır.": "Подтверди почту — очки сохраняются только на подтверждённый аккаунт.",
+  "Nəticən saxlanıldı — server cavab verən kimi reytinqinə yazılacaq.": "Результат сохранён и попадёт в рейтинг, как только сервер ответит.",
+  "Bu oyun reytinqə yazılmadı: serverlə əlaqə qurulmadı. Növbəti oyun adi qaydada sayılacaq.": "Эта игра не попала в рейтинг: нет связи с сервером. Следующая будет засчитана как обычно."
 }

@@ -94,7 +94,8 @@ export default function LineupGame({ match, sides, onNext, onList }) {
 
   useEffect(() => {
     finishedRef.current = false;
-    if (rankedReady) void ranked.begin();
+    // The line-up is known before the server answers, so names typed meanwhile count.
+    if (rankedReady) void ranked.begin({ keepAnswers: true });
   }, [ranked.begin, rankedReady, match.id, sideKey]);
 
   const done = revealed || found.size === total;

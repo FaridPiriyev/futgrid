@@ -1,5 +1,4 @@
 import { norm } from "../data";
-import { shuffle } from "../random";
 import { buildCategoryPool, countryFlag, countryName } from "./x0xCategories";
 
 import { tr } from "../../i18n";
@@ -108,9 +107,10 @@ export function randomPair(data, { difficulty = "normal", random = Math.random, 
       if (avoid.has(key)) continue;
       const n = intersect(a.ids, b.ids).length;
       if (n < Math.max(1, minAnswers - step)) continue;
-      const [first, other] = b.type === "country" ? [a, b] : shuffle([a, b], random);
+      // No extra random() call here: the server deals the same pairs from the same seed
+      // (packages/game-core randomPair), one more call would shift every following question.
       const byKey = entityIndex(data).byKey;
-      return { a: byKey.get(first.key), b: byKey.get(other.key), key, answers: n };
+      return { a: byKey.get(a.key), b: byKey.get(b.key), key, answers: n };
     }
   }
   return null;

@@ -6,6 +6,13 @@ import { gameName } from "./names";
 import { play } from "../sound";
 import { checkAchievements } from "../achievements";
 
+/** How long a game waits for the server before it starts as an unrated practice game. */
+const START_TIMEOUT_MS = 2500;
+
+const notice = (detail) => {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("fg:notice", { detail }));
+};
+
 /** Tell the player when a finished game earned no points, instead of failing silently. */
 function announce(result, game) {
   if (result?.rating && typeof window !== "undefined") {
@@ -37,7 +44,21 @@ function announce(result, game) {
     window.dispatchEvent(new CustomEvent("fg:notice", { detail }));
     return;
   }
-  if (result?.counted && !result.rating && result.reason === "session" && typeof window !== "undefined") {
+  if (result?.counted && !result.rating && result.account === "unverified" && typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("fg:notice", {
+        detail: tr("E-poçtunu təsdiqlə — xallar yalnız təsdiqlənmiş hesaba yazılır."),
+      }),
+    );
+    return;
+  }
+  if (
+    result?.counted &&
+    !result.rating &&
+    result.account !== "ok" &&
+    result.reason === "session" &&
+    typeof window !== "undefined"
+  ) {
     // A guest finished a game: points aren't saved without an account.
     window.dispatchEvent(
       new CustomEvent("fg:notice", {
@@ -115,6 +136,7 @@ export function useRankedSession({ game, mode = "ranked", difficulty = "normal",
     } catch (error) {
       if (!error?.status || error.status >= 500 || error.status === 429) {
         queuePendingResult({ sessionId: current.sessionId, answers: payload.answers });
+        notice(tr("Nəticən saxlanıldı — server cavab verən kimi reytinqinə yazılacaq."));
       }
       return null;
     } finally {
@@ -125,18 +147,20 @@ export function useRankedSession({ game, mode = "ranked", difficulty = "normal",
 
   const random = session ? seeded(session.seed) : null;
 
-  return { start, finish, cancel, session, random, busy, active: Boolean(session) };
+  const isOpen = useCallback(() => Boolean(sessionRef.current), []);
+
+  return { start, finish, cancel, isOpen, session, random, busy, active: Boolean(session) };
 }
 
 export function useRankedGame({ game, difficulty = "normal", settings = {} }) {
   const session = useRankedSession({ game, difficulty, settings });
   const answersRef = useRef([]);
 
-  const begin = useCallback(async () => {
+  const begin = useCallback(async ({ keepAnswers = false } = {}) => {
     answersRef.current = [];
     let timer;
     const timeout = new Promise((resolve) => {
-      timer = setTimeout(() => resolve(null), 1500);
+      timer = setTimeout(() => resolve(null), START_TIMEOUT_MS);
     });
     const started = await Promise.race([session.start(), timeout]);
     clearTimeout(timer);
@@ -144,6 +168,9 @@ export function useRankedGame({ game, difficulty = "normal", settings = {} }) {
       session.cancel();
       return null;
     }
+    // The board is dealt again from the server's seed, so an answer given to the board shown while
+    // waiting must not be sent: the server would count it as wrong and break the run.
+    if (!keepAnswers) answersRef.current = [];
     return seeded(started.seed);
   }, [session.start, session.cancel]);
 
@@ -154,8 +181,12 @@ export function useRankedGame({ game, difficulty = "normal", settings = {} }) {
   const complete = useCallback(async () => {
     const answers = answersRef.current;
     answersRef.current = [];
+    if (!session.isOpen()) {
+      if (answers.length) notice(tr("Bu oyun reytinqə yazılmadı: serverlə əlaqə qurulmadı. Növbəti oyun adi qaydada sayılacaq."));
+      return null;
+    }
     return session.finish(answers);
-  }, [session.finish]);
+  }, [session.finish, session.isOpen]);
 
   return { begin, record, complete, session: session.session, busy: session.busy };
 }

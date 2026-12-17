@@ -59,10 +59,10 @@ function Match({ duel, data }) {
         <p
           key={`${last.aId}-${last.bId}`}
           className={`flex items-center justify-center gap-2 rounded-[10px] px-3 py-2 text-center ${FONT} text-sm font-bold animate-[duelIn_0.3s_ease-out] ${
-            myLast === last.correctDirection ? "bg-good/12 text-good-hi" : "bg-bad/10 text-bad-hi"
+            myLast === last.correctDirection || (myLast && last.aValue === last.bValue) ? "bg-good/12 text-good-hi" : "bg-bad/10 text-bad-hi"
           }`}
         >
-          {myLast === last.correctDirection ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
+          {myLast === last.correctDirection || (myLast && last.aValue === last.bValue) ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}
           {lastB?.name ?? "?"}: {euro(last.bValue)}
           <span className="font-normal opacity-80">
             · {lastA?.name ?? ""}: {euro(last.aValue)} · {last.correctDirection === "up" ? tr("Daha çox") : tr("Daha az")}

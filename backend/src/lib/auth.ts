@@ -29,6 +29,7 @@ export async function resolveIdentity(request: FastifyRequest): Promise<void> {
 
   if (token) {
     const claims = await verifyAccessToken(token);
+    if (!claims) request.identity.expired = true;
     if (claims) {
       const user = await prisma.user.findUnique({
         where: { id: claims.sub },
@@ -74,6 +75,9 @@ export function requireAdmin(request: FastifyRequest): SessionUser {
 
 export function requirePlayer(request: FastifyRequest): { userId?: string; guestId?: string } {
   if (request.identity?.userId) return { userId: request.identity.userId };
+  // A signed-in player whose 15-minute token ran out is not a guest: 401 makes the client refresh
+  // the token and repeat the request. Treating them as a guest lost the points of that game.
+  if (request.identity?.expired) throw new AppError("UNAUTHENTICATED");
   if (request.identity?.guestId) return { guestId: request.identity.guestId };
   throw new AppError("UNAUTHENTICATED", {
     message: "Authentication or X-Guest-Id header required",
@@ -102,7 +106,9 @@ export function setAuthCookies(
   };
   reply.setCookie(ACCESS_COOKIE, tokens.accessToken, {
     ...common,
-    maxAge: config.ACCESS_TOKEN_TTL_MINUTES * 60,
+    // The token inside still expires after ACCESS_TOKEN_TTL_MINUTES. The cookie itself stays, so the
+    // server can tell "signed in, token ran out" from "guest" (see requirePlayer).
+    maxAge: config.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60,
   });
   reply.setCookie(REFRESH_COOKIE, tokens.refreshToken, {
     ...common,

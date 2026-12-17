@@ -14,7 +14,8 @@ function resolveRound(room: Room, ctx: Ctx) {
   if (!round) return;
   const correctDirection = round.bValue >= round.aValue ? "up" : "down";
   for (const [id, direction] of Object.entries(state.answers as Record<string, string>)) {
-    if (direction === correctDirection) state.scores[id] = (state.scores[id] ?? 0) + 1;
+    // Equal values: both directions are right, as in the solo game.
+    if (direction === correctDirection || round.bValue === round.aValue) state.scores[id] = (state.scores[id] ?? 0) + 1;
   }
   state.revealed = { ...round, answers: state.answers, correctDirection };
   state.answers = {};

@@ -105,7 +105,11 @@ export async function registerAuthRoutes(fastify: FastifyInstance): Promise<void
     async (request, reply) => {
       const body = request.body ?? {};
       const raw = body.refreshToken ?? request.cookies[REFRESH_COOKIE];
-      const { user, tokens } = await refresh(raw, request);
+      const { user, tokens } = await refresh(raw, request).catch((error: unknown) => {
+        // The login is over: drop the old cookies so the visitor can go on playing as a guest.
+        if (!isMobileClient(request) && !body.refreshToken) clearAuthCookies(reply);
+        throw error;
+      });
       if (isMobileClient(request) || body.refreshToken) {
         return reply.send({
           user: toPublicUser(user),

@@ -175,6 +175,11 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
     });
     setResults((r) => [...r, { player: target, found: n, total: path.length }]);
     setStatus(n === path.length ? "won" : "lost");
+    // Saved with the last round, not with the "Nəticə" button: closing the page there lost the game.
+    if (idx + 1 >= players.length && !finishedRef.current) {
+      finishedRef.current = true;
+      void ranked.complete();
+    }
   };
 
   const fail = (text) => {
@@ -211,10 +216,6 @@ export default function ClubOrderGame({ data, difficulty, lives, showYears }) {
   const slotState = (i) => (filled[i] ? "hit" : status !== "play" ? "lost" : "empty");
 
   const next = () => {
-    if (idx + 1 >= players.length && !finishedRef.current) {
-      finishedRef.current = true;
-      void ranked.complete();
-    }
     setIdx((i) => i + 1);
   };
 

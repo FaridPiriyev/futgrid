@@ -6,6 +6,8 @@ export interface Identity {
   role?: string;
   locale: Locale;
   transport: "cookie" | "bearer" | "guest" | "anonymous";
+  /** A token was sent but it is no longer valid (see requirePlayer). */
+  expired?: boolean;
 }
 
 declare module "fastify" {

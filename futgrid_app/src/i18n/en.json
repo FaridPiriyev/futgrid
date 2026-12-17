@@ -288,7 +288,6 @@
   "Hələ təklif yoxdur": "No bids yet",
   "Hər cavab bir cəhd aparır. Az adamın tapdığı xanalar daha çox nadirlik xalı verir.": "Each answer uses one guess. Cells few people solve give more rarity points.",
   "Hər dəfə iki əfsanə qarşılaşır, daha yaxşı hesab etdiyini seç. Qalib növbəti tura keçir, sonda tarixin ən yaxşısı qalır.": "Two legends face off each time: pick the one you think is better. The winner goes through, and in the end only the greatest of all time remains.",
-  "Hər iki karta uyğun oyunçunu tap. Düz cavab +1, səhv cavab −1 xal.": "Find a player who fits both cards. Correct +1, wrong −1 point.",
   "Hər iki komanda": "Both teams",
   "Hər iki oyunçu eyni şeyi seçib.": "Both players picked the same thing.",
   "Hər iki şərtə uyğun {n} futbolçu yaz": "Name {n} players who match both",
@@ -753,7 +752,6 @@
   "{name} düzgündür!": "{name} is correct!",
   "{name} ekrana baxmasın": "{name}, don't look at the screen",
   "{name} hazırdır, seçimə başla": "{name} is ready, start picking",
-  "{name} ortaq oyunçu deyil. −1 xal": "{name} is not a common player. −1 point",
   "{name} qalib gəldi!": "{name} wins!",
   "{name} seçəndən sonra növbə sənə keçəcək.": "After {name} picks, it's your turn.",
   "{name} tapdı!": "{name} got it!",
@@ -1627,5 +1625,10 @@
   "{game}: ardıcıl {streak}/{need} düzgün cavab. Daha {left} düzgün cavab +1 reytinq verəcək.": "{game}: {streak}/{need} correct in a row. {left} more for +1 rating.",
   "{game}: seriya qırıldı, reytinq dəyişmədi. Ardıcıl {need} düzgün cavab +1 reytinq verir.": "{game}: the run broke, your rating stays the same. {need} correct in a row gives +1.",
   "Discord serverimizə qoşul": "Join our Discord server",
-  "Discord": "Discord"
+  "Discord": "Discord",
+  "{name} ortaq oyunçu deyil. Başqasını yoxla.": "{name} is not a common player. Try another one.",
+  "Hər iki karta uyğun oyunçunu tap. Düz cavab +1 xal, səhv cavab xal aparmır.": "Find a player who fits both cards. A correct answer is +1, a wrong one costs nothing.",
+  "E-poçtunu təsdiqlə — xallar yalnız təsdiqlənmiş hesaba yazılır.": "Confirm your email — points are only saved to a confirmed account.",
+  "Nəticən saxlanıldı — server cavab verən kimi reytinqinə yazılacaq.": "Your result is saved and will be added to your rating as soon as the server responds.",
+  "Bu oyun reytinqə yazılmadı: serverlə əlaqə qurulmadı. Növbəti oyun adi qaydada sayılacaq.": "This game was not rated: the server could not be reached. The next one will count as usual."
 }

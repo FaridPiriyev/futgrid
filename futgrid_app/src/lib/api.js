@@ -150,7 +150,9 @@ export async function retryPendingResults() {
     try {
       await api.post(`/sessions/${item.sessionId}/finish`, { answers: item.answers });
     } catch (error) {
-      if (error instanceof ApiError && error.status >= 400 && error.status < 500) continue;
+      // 401 (signed out for a moment) and 429 (too many requests) pass; the result is sent later.
+      const final = error instanceof ApiError && error.status >= 400 && error.status < 500;
+      if (final && error.status !== 401 && error.status !== 429) continue;
       remaining.push(item);
     }
   }

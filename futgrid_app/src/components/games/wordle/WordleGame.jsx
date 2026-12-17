@@ -141,7 +141,11 @@ export default function WordleGame({ data, mode, difficulty, showHints = true })
     setRows([]);
     setCurrent("");
     const random = await ranked.begin();
-    if (random) setTarget(randomTarget(targets, random));
+    // Without the server the next player still has to change (it used to stay the same one), and
+    // letters typed while waiting belong to the old word.
+    setTarget(randomTarget(targets, random ?? Math.random));
+    setRows([]);
+    setCurrent("");
   }, [ranked.begin, targets]);
 
   useEffect(() => {
