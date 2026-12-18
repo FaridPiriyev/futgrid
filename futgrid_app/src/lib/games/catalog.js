@@ -301,7 +301,7 @@ export const GAME_CATALOG = [
     get description() {
     return tr("Klub loqosunun rəngi silinib. Rəng xəritəsində əsl rəngi tap: nə qədər yaxınsansa, o qədər çox xal.");
   },
-    image: `/images/game16.webp?v=${BUILD_ID}`,
+    image: `/images/game16.png?v=${BUILD_ID}`,
     href: "/oyunlar/rengi-tap",
     get tags() {
     return ["Tək oyunçu", "2 oyunçu", "1000 xal"].map((s) => tr(s));
