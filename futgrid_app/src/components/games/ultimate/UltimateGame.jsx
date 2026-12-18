@@ -12,6 +12,7 @@ import {
   spin,
   swapSlots,
   teamScore,
+  ultimateSquads,
   verdict,
 } from "../../../lib/games/ultimate";
 import { countryOf, POS_SHORT, POS_STYLE } from "../../../lib/games/playerInfo";
@@ -20,6 +21,7 @@ import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common
 import NextGames from "../common/NextGames";
 import { matchResult } from "../../../lib/games/matchView";
 import UltimateMatch from "./UltimateMatch";
+import MatchReport from "../auksion/MatchReport";
 import { tr } from "../../../i18n";
 
 export const ULTIMATE_KEYFRAMES = `
@@ -259,6 +261,9 @@ function MatchCard({ opponent, last, overall, onMatch }) {
             })}
             {result.pens ? <span className="whitespace-nowrap text-gold-hi"> · {tr("penaltilər {a} : {b}", { a: result.pens.A, b: result.pens.B })}</span> : null}
           </p>
+          <a href="#u11-report" className={`mt-1 inline-block ${FONT} text-sm font-bold text-accent-hi underline-offset-4 hover:underline`}>
+            {tr("Oyunçu reytinqləri və MVP ↓")}
+          </a>
         </div>
       ) : null}
       <p className={`${FONT} text-xs font-bold uppercase tracking-[0.2em] text-accent-hi`}>
@@ -287,7 +292,28 @@ function MatchCard({ opponent, last, overall, onMatch }) {
   );
 }
 
-function Result({ lineup, onAgain, onSettings, opponent, last, onMatch }) {
+/** Every player's rating in the last match against a legend, with the MVP. */
+function LastMatchReport({ data, lineup, last }) {
+  const { squads, people } = useMemo(() => ultimateSquads(lineup, last.opponent.combo), [lineup, last]);
+  const labels = useMemo(() => new Map(lineup.filter((s) => s.pick).map((s) => [s.pick.player.id, s.label])), [lineup]);
+  const club = last.opponent.combo.club;
+  return (
+    <div id="u11-report" className="scroll-mt-28">
+      <MatchReport
+        match={last.match}
+        squads={squads}
+        labels={labels}
+        teams={[
+          { key: "A", name: tr("Sənin 11-in") },
+          { key: "B", name: `${club.name} ${last.opponent.combo.eraText ?? ""}`.trim() },
+        ]}
+        lookup={(id) => (typeof id === "string" && id.startsWith("L:") ? people.get(id) : data.playersById.get(id))}
+      />
+    </div>
+  );
+}
+
+function Result({ data, lineup, onAgain, onSettings, opponent, last, onMatch }) {
   const score = useMemo(() => teamScore(lineup), [lineup]);
   const picks = lineup.map((s) => ({ ...s.pick, label: s.label }));
   const best = picks.reduce((b, p) => (!b || p.rating > b.rating ? p : b), null);
@@ -373,6 +399,11 @@ function Result({ lineup, onAgain, onSettings, opponent, last, onMatch }) {
         <NextGames className="mt-6 border-t border-line/10 pt-5" />
       </div>
       <Pitch lineup={lineup} reveal />
+      {last ? (
+        <div className="min-w-0 lg:col-span-2">
+          <LastMatchReport data={data} lineup={lineup} last={last} />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -475,6 +506,7 @@ export default function UltimateGame({ data, formation, difficulty, onAgain, onS
   if (done)
     return (
       <Result
+        data={data}
         lineup={lineup}
         onAgain={onAgain}
         onSettings={onSettings}

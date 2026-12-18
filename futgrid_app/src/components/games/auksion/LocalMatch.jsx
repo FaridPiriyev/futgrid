@@ -67,6 +67,7 @@ export default function LocalMatch({ data, squads, board, solo, onDone, lookup }
     <MatchBoard
       data={data}
       match={match.phase === "over" ? { ...match, phase: "end" } : match}
+      squads={squads}
       now={now}
       teams={board}
       picks={picks}

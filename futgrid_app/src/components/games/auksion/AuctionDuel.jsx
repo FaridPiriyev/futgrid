@@ -11,7 +11,7 @@ import { FONT } from "../common/ui";
 import { AUCTION_KEYFRAMES, BidControls, Feed, LotCard, MiniTeam, PriceRow, TeamPanel } from "./AuctionParts";
 import AuctionResult from "./AuctionResult";
 import MatchBoard from "./MatchBoard";
-import { matchResult } from "../../../lib/games/matchView";
+import { auctionSquads, matchResult } from "../../../lib/games/matchView";
 import { useTopWhen } from "../../../lib/games/useInView";
 import { tr } from "../../../i18n";
 
@@ -93,6 +93,14 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
     [finalists, me, them],
   );
   const state = useMemo(() => toLocal(data, raw, pair[0], pair[1], offset), [data, raw, pair, offset]);
+  // The two squads as the match sees them (the players on the pitch, the ratings).
+  const squadsA = state?.teams?.A;
+  const squadsB = state?.teams?.B;
+  const squads = useMemo(() => {
+    if (!squadsA || !squadsB) return null;
+    const both = auctionSquads({ A: squadsA, B: squadsB }, data);
+    return { [pair[0]]: both.A, [pair[1]]: both.B };
+  }, [squadsA, squadsB, data, pair]);
   const [feedback, setFeedback] = useStepFeedback(stepKeyOf(raw));
   const playerOf = (seat) => duel.room?.players?.find((player) => player.id === seat);
   const names = { A: pair[0] === me ? tr("Sən") : nameOf(playerOf(pair[0])), B: nameOf(playerOf(pair[1]) ?? duel.opponent) };
@@ -182,6 +190,7 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
           <MatchBoard
             data={data}
             match={match}
+            squads={squads}
             now={localNow + offset}
             teams={pair.map((seat) => ({
               key: seat,

@@ -14,9 +14,9 @@ import {
 import { teamStrength } from "./auction";
 
 /** How long one moment of play stays on the pitch. */
-export const MOMENT_MS = 2600;
-/** When the ball of a moment reaches its end (the goal, the keeper's gloves…). */
-export const LAND_MS = 1250;
+export const MOMENT_MS = 3000;
+/** When the ball of a moment reaches its end (the goal, the keeper's gloves…): until then its result is not told. */
+export const LAND_MS = 1500;
 
 export function matchFrame(match, now) {
   const { sides, phase } = match;

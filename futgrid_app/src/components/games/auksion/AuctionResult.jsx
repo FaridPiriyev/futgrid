@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link2, RotateCcw, Settings2, Shield, Trophy } from "lucide-react";
 import { BUDGET, CHEM, money, pitchSpots, slotPos, teamStrength } from "../../../lib/games/auction";
 import { isGoal } from "../../../lib/games/matchSim";
-import { matchResult } from "../../../lib/games/matchView";
+import { auctionSquads, matchResult } from "../../../lib/games/matchView";
 import { countryOf } from "../../../lib/games/playerInfo";
 import PlayerAvatar, { ClubLogo, Flag } from "../common/PlayerAvatar";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
 import { shortName } from "./AuctionParts";
+import MatchReport from "./MatchReport";
 import { SIDES } from "./settings";
 
 import { tr } from "../../../i18n";
@@ -241,6 +242,10 @@ export default function AuctionResult({ data, state, match, sides = ["A", "B"], 
   const goals = { A: result.score[sides[0]], B: result.score[sides[1]] };
   const pens = result.pens ? { A: result.pens[sides[0]], B: result.pens[sides[1]] } : null;
   const winner = result.winner === sides[0] ? "A" : result.winner === sides[1] ? "B" : null;
+  const squads = useMemo(() => {
+    const both = auctionSquads(state.teams, data);
+    return { [sides[0]]: both.A, [sides[1]]: both.B };
+  }, [state.teams, data, sides]);
   const title = !winner
     ? tr("Bərabərlik!")
     : solo
@@ -275,6 +280,16 @@ export default function AuctionResult({ data, state, match, sides = ["A", "B"], 
           </div>
         </div>
       </div>
+
+      <MatchReport
+        match={match}
+        squads={squads}
+        teams={[
+          { key: sides[0], name: names.A },
+          { key: sides[1], name: names.B },
+        ]}
+        lookup={(id) => data.playersById.get(id)}
+      />
 
       <div className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-2">
         <TeamCard data={data} side="A" name={names.A} team={state.teams.A} res={res.A} place={winner === "A" ? 1 : 2} delay="150ms" />
