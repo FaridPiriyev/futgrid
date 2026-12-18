@@ -11,7 +11,10 @@ export const TACTICS = ["attack", "balance", "defend"];
 export const DIRS = ["L", "C", "R"];
 export const SIM = {
   introMs: 3000,
-  halfMs: 30000,
+  /** the 45 minutes of a half without the moments on the pitch */
+  runMs: 12000,
+  /** the clock stands still this long while an event is played on the pitch */
+  momentMs: 3000,
   breakMs: 12000,
   /** time to choose a corner (kicker) or a dive (keeper) */
   spotMs: 8000,
@@ -98,14 +101,15 @@ const otherOf = (sides, side) => (side === sides[0] ? sides[1] : sides[0]);
 const sentOff = (events) => new Set(events.filter((e) => e.type === "red").map((e) => e.playerId));
 
 /**
- * Plays one half. `sides` are the two keys of `teams`; `events` are those of the first half,
- * so bookings and red cards carry over. Returns only the new events, at most one per minute.
- * A penalty comes back undecided (no `ok`): the players take it.
+ * Plays one half. `sides` are the two keys of `teams`; `events` are those already played (the
+ * first half, or this half up to `from`), so bookings and red cards carry over. `from`: the first
+ * minute to play (a tactic changed during the half). Returns only the new events, at most one per
+ * minute. A penalty comes back undecided (no `ok`): the players take it.
  */
-export function playHalf({ sides, teams, tactics, half, events = [] }, random) {
+export function playHalf({ sides, teams, tactics, half, events = [], from }, random) {
   const out = [];
   const all = () => [...events, ...out];
-  const first = half === 1 ? 1 : 46;
+  const first = from ?? (half === 1 ? 1 : 46);
   const last = half === 1 ? 45 : 90;
   for (let minute = first; minute <= last; minute++) {
     const order = random() < 0.5 ? sides : [sides[1], sides[0]];
@@ -253,17 +257,33 @@ export function shootoutOver(sides, kicks) {
 
 const inHalf = (event, half) => (half === 1 ? event.minute <= 45 : event.minute > 45);
 
-/** When `minute` comes up on the clock of the half being played. */
+/**
+ * How long the clock stands still on an event: it is played out on the pitch meanwhile, so the
+ * moments never overlap (a penalty has its own screen and does not stop the clock).
+ */
+export const holdOf = (e) => (e.type === "penalty" ? 0 : SIM.momentMs);
+
+/** The length of a half: 45 minutes of play and every moment of it on the pitch. */
+export function halfLength(events, half) {
+  let ms = SIM.runMs;
+  for (const e of events) if (inHalf(e, half)) ms += holdOf(e);
+  return ms;
+}
+
+/** When `minute` comes up on the clock of the half being played (after the moments before it). */
 export function minuteAt(match, minute) {
-  return match.startAt + ((minute - (match.half === 1 ? 0 : 45)) / 45) * SIM.halfMs;
+  let held = 0;
+  for (const e of match.events) if (e.minute < minute && inHalf(e, match.half)) held += holdOf(e);
+  return match.startAt + ((minute - (match.half === 1 ? 0 : 45)) / 45) * SIM.runMs + held;
 }
 
 /** The minute on the scoreboard. */
 export function matchMinute(match, now) {
   if (match.phase === "first" || match.phase === "second") {
-    const run = Math.max(0, now - match.startAt);
     const base = match.half === 1 ? 0 : 45;
-    return Math.min(base + 45, base + Math.floor((run / SIM.halfMs) * 45));
+    let minute = base;
+    for (let m = base + 1; m <= base + 45 && minuteAt(match, m) <= now; m++) minute = m;
+    return minute;
   }
   if (match.phase === "spot") return match.events[match.spot.index]?.minute ?? 0;
   if (match.phase === "break") return 45;
@@ -273,18 +293,36 @@ export function matchMinute(match, now) {
 export function startMatch({ sides, teams, tactics, now }, random) {
   const even = tactics ?? Object.fromEntries(sides.map((side) => [side, "balance"]));
   const startAt = now + SIM.introMs;
-  return {
+  const match = {
     sides: [...sides],
     phase: "first",
     half: 1,
     startAt,
-    endsAt: startAt + SIM.halfMs,
+    endsAt: 0,
     paused: 0,
     events: playHalf({ sides, teams, tactics: even, half: 1 }, random),
     tactics: even,
     spot: null,
     shootout: null,
   };
+  return { ...match, endsAt: startAt + halfLength(match.events, 1) };
+}
+
+/**
+ * A side changes its tactic while the ball is rolling: what has been played stays, the rest of
+ * the half is played again with the new tactic. At half-time or a penalty the tactic only waits.
+ */
+export function changeTactic(match, side, tactic, { teams, now }, random) {
+  if (!TACTICS.includes(tactic) || !match.sides.includes(side) || match.tactics[side] === tactic) return match;
+  const tactics = { ...match.tactics, [side]: tactic };
+  if (match.phase !== "first" && match.phase !== "second") return { ...match, tactics };
+  const minute = matchMinute(match, now);
+  const last = match.half === 1 ? 45 : 90;
+  if (minute >= last) return { ...match, tactics };
+  const kept = match.events.filter((e) => e.minute <= minute || !inHalf(e, match.half));
+  const rest = playHalf({ sides: match.sides, teams, tactics, half: match.half, events: kept, from: minute + 1 }, random);
+  const events = [...kept, ...rest];
+  return { ...match, tactics, events, endsAt: match.startAt + halfLength(events, match.half) };
 }
 
 /** The break is over: the second half is played with these tactics. */
@@ -294,7 +332,7 @@ export function secondHalf(match, { teams, tactics, now }, random) {
     ...playHalf({ sides: match.sides, teams, tactics, half: 2, events: match.events }, random),
   ];
   const startAt = now + 600;
-  return { ...match, tactics, events, phase: "second", half: 2, startAt, endsAt: startAt + SIM.halfMs, paused: 0 };
+  return { ...match, tactics, events, phase: "second", half: 2, startAt, endsAt: startAt + halfLength(events, 2), paused: 0 };
 }
 
 function openGameSpot(match, index, { teams, now }) {
@@ -388,7 +426,7 @@ function closeSpot(match, { teams, now }) {
       events,
       phase: match.half === 1 ? "first" : "second",
       startAt,
-      endsAt: startAt + SIM.halfMs,
+      endsAt: startAt + halfLength(events, match.half),
       paused: 0,
       spot: null,
     };

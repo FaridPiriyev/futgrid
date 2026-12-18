@@ -1,27 +1,20 @@
 import {
-  TACTICS,
   buildAuctionPool,
-  matchDeadline,
   matchPlayer,
   matchTeam,
   matchWinner,
-  pickSpot,
   playerRating,
   scoreOf,
-  secondHalf,
   seeded,
-  spotRole,
-  startMatch,
-  stepMatch,
   type GameData,
   type Match,
   type MatchTeam,
   type RawPlayer,
-  type Tactic,
 } from "@futgrid/game-core";
 import type { Room } from "../store.js";
 import { pickClue } from "../auctionClues.js";
-import { asObject, event, oneOf, otherSeat, seats, voteReady, type Ctx, type GameModule } from "./common.js";
+import { asObject, event, oneOf, otherSeat, seats, type Ctx, type GameModule } from "./common.js";
+import { advanceMatch as stepPlay, beginMatch, matchMove, matchView } from "./matchPlay.js";
 
 export const BUDGET = 40;
 export const MIN_BID = 2;
@@ -274,12 +267,6 @@ function matchTeams(room: Room, data: GameData, sides: readonly string[]): Recor
   );
 }
 
-/** A fresh seeded random for each step of the match that needs one (half, kick, missing choice). */
-function matchRandom(room: Room) {
-  room.state.rng = Number(room.state.rng ?? 0) + 1;
-  return random(room, 600 + Number(room.state.rng) * 97);
-}
-
 function finishAuction(room: Room, ctx: Ctx) {
   const state = room.state;
   state.lot = null;
@@ -290,29 +277,13 @@ function finishAuction(room: Room, ctx: Ctx) {
   const ranked = [...seats(room)].sort((x, y) => state.strength[y].total - state.strength[x].total);
   const finalists = new Set(ranked.slice(0, 2));
   const sides = seats(room).filter((seat) => finalists.has(seat));
-  state.match = startMatch({ sides, teams: matchTeams(room, ctx.data, sides), now: ctx.now }, random(room, 501));
-  state.phase = "match";
-  state.ready = [];
-  state.deadline = matchDeadline(state.match as Match);
+  beginMatch(room, ctx, sides, matchTeams(room, ctx.data, sides));
 }
 
 /** The deadline has passed: the match moves on (one or more steps) and gets its next deadline. */
 function advanceMatch(room: Room, ctx: Ctx) {
-  const state = room.state;
-  let match = state.match as Match;
-  const teams = matchTeams(room, ctx.data, match.sides);
-  for (let i = 0; i < 6 && match.phase !== "over" && matchDeadline(match) <= ctx.now; i++) {
-    const before = match.phase;
-    match = stepMatch(match, { teams, now: ctx.now, tactics: match.tactics }, matchRandom(room));
-    if (match.phase === "break" && before !== "break") state.ready = [];
-    if (match === state.match) break;
-  }
-  state.match = match;
-  if (match.phase === "over") {
-    finishMatch(room, ctx);
-    return;
-  }
-  state.deadline = matchDeadline(match);
+  const match = room.state.match as Match;
+  if (stepPlay(room, ctx, matchTeams(room, ctx.data, match.sides))) finishMatch(room, ctx);
 }
 
 function finishMatch(room: Room, ctx: Ctx) {
@@ -333,14 +304,6 @@ function finishMatch(room: Room, ctx: Ctx) {
     ? others.reduce((low, seat) => (state.strength[seat].total < state.strength[low].total ? seat : low))
     : runnerUp;
   ctx.finish(winner, winner ? "win" : "draw", winner ? last : null);
-}
-
-function matchView(room: Room) {
-  const match = room.state.match as Match | null;
-  if (!match?.spot || match.spot.result) return match;
-  // A choice stays secret until both have chosen: the rival sees only that it was made.
-  const { picks } = match.spot;
-  return { ...match, spot: { ...match.spot, picks: { shot: Boolean(picks.shot), dive: Boolean(picks.dive) } } };
 }
 
 function openLot(room: Room, ctx: Ctx) {
@@ -444,31 +407,8 @@ export const auction: GameModule = {
 
   move(room, seat, payload, ctx) {
     const state = room.state;
-    if (payload.action === "tactic") {
-      const match = state.match as Match | null;
-      if (state.phase !== "match" || match?.phase !== "break") return "ROUND_OVER";
-      if (!match.sides.includes(seat)) return "NOT_YOUR_TURN";
-      if (!TACTICS.includes(payload.tactic as Tactic)) return "INVALID_MOVE";
-      match.tactics = { ...match.tactics, [seat]: payload.tactic as Tactic };
-      voteReady(room, seat);
-      if (match.sides.every((side) => (state.ready as string[]).includes(side))) {
-        const teams = matchTeams(room, ctx.data, match.sides);
-        state.match = secondHalf(match, { teams, tactics: match.tactics, now: ctx.now }, matchRandom(room));
-        state.deadline = matchDeadline(state.match as Match);
-      }
-      return null;
-    }
-    if (payload.action === "spot") {
-      const match = state.match as Match | null;
-      if (state.phase !== "match" || !match?.spot || match.spot.result) return "ROUND_OVER";
-      const role = spotRole(match, seat);
-      if (!role) return "NOT_YOUR_TURN";
-      if (match.spot.picks[role] || !["L", "C", "R"].includes(String(payload.dir))) return "INVALID_MOVE";
-      const teams = matchTeams(room, ctx.data, match.sides);
-      state.match = pickSpot(match, seat, String(payload.dir), { teams, now: ctx.now }, matchRandom(room));
-      state.deadline = matchDeadline(state.match as Match);
-      return null;
-    }
+    const played = matchMove(room, seat, payload, ctx, () => matchTeams(room, ctx.data, (state.match as Match).sides));
+    if (played !== undefined) return played;
     const lot = state.lot as Lot | null;
     if (state.phase !== "bid" || !lot) return "LOT_CLOSED";
     if (payload.action === "pass") {

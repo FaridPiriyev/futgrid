@@ -120,6 +120,30 @@ describe("match after the auction", () => {
     expect(spots).toBeGreaterThan(10);
   });
 
+  it("a tactic changed during the half replays the rest of it the same way on both", () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const setup = server.seeded(seed + 900);
+      const teams = { A: squad(setup, ["GK", "DF", "MF", "FW", "FW"]), B: squad(setup, ["GK", "DF", "MF", "MF", "FW"]) };
+      const run = (sim: typeof server) => {
+        const random = server.seeded(seed * 13);
+        let match = sim.startMatch({ sides, teams, now: 0 }, random);
+        // Minute ~20 of the first half, then minute ~70: A attacks, B defends.
+        const at = (minute: number) => sim.minuteAt(match, minute) + 1;
+        const before = match.events.filter((e) => e.minute <= 20);
+        match = sim.changeTactic(match, "A", "attack", { teams, now: at(20) }, random);
+        expect(match.events.filter((e) => e.minute <= 20)).toEqual(before);
+        match = sim.secondHalf(match, { teams, tactics: match.tactics, now: 50_000 }, random);
+        match = sim.changeTactic(match, "B", "defend", { teams, now: at(70) }, random);
+        return match;
+      };
+      const result = run(server);
+      expect(run(siteMatch as unknown as typeof server)).toEqual(result);
+      expect(result.tactics).toEqual({ A: "attack", B: "defend" });
+      const minutes = result.events.map((e) => e.minute);
+      expect(new Set(minutes).size).toBe(minutes.length);
+    }
+  });
+
   it("a guessed corner is mostly saved, the wrong way is mostly a goal", () => {
     const random = server.seeded(77);
     const taker = server.matchPlayer({ id: 1, position: "FW" } as server.RawPlayer, 85);

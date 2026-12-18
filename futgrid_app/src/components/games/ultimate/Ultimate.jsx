@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { Play } from "lucide-react";
+import { ArrowLeft, Play } from "lucide-react";
 import { loadData } from "../../../lib/data";
+import { hasDuelEntry } from "../../../lib/games/useDuelRoom";
 import { Field, Segmented, SETTINGS_CARD, SettingsHeader } from "../common/controls";
 import GameLayout from "../common/GameLayout";
 import { Loader, Notice } from "../common/GameStatus";
-import { BTN_PRIMARY, SWEEP_WHITE } from "../common/ui";
+import ModeSelect from "../common/ModeSelect";
+import { BTN_GHOST, BTN_PRIMARY, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
+import UltimateDuel from "./UltimateDuel";
 import UltimateGame, { ULTIMATE_KEYFRAMES } from "./UltimateGame";
 import { tr } from "../../../i18n";
 
 const KEY = "futgrid:ultimate:settings";
-const DEFAULTS = { formation: "4-3-3", difficulty: "normal" };
+const DEFAULTS = { formation: "4-3-3", difficulty: "normal", time: 25 };
 
 const FORMATION_OPTS = ["4-3-3", "4-4-2", "3-5-2"].map((v) => ({ value: v, label: v }));
 const LEVELS = [
@@ -19,10 +22,11 @@ const LEVELS = [
 ];
 function load() {
   try {
-    const { formation, difficulty } = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const { formation, difficulty, time } = JSON.parse(localStorage.getItem(KEY) ?? "{}");
     return {
       formation: ["4-3-3", "4-4-2", "3-5-2"].includes(formation) ? formation : DEFAULTS.formation,
       difficulty: ["easy", "normal", "hard"].includes(difficulty) ? difficulty : DEFAULTS.difficulty,
+      time: [15, 25, 40].includes(time) ? time : DEFAULTS.time,
     };
   } catch {
     return DEFAULTS;
@@ -33,7 +37,10 @@ export default function Ultimate() {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   const [settings, setSettings] = useState(load);
-  const [game, setGame] = useState(0);
+  // A friend's invite link opens straight in the online room.
+  const [invited] = useState(() => hasDuelEntry("ultimate"));
+  const [mode, setMode] = useState(invited ? "friend" : null);
+  const [game, setGame] = useState(invited ? 1 : 0);
 
   useEffect(() => {
     loadData()
@@ -41,17 +48,33 @@ export default function Ultimate() {
       .catch((e) => setError(e.message));
   }, []);
 
-  const change = (key) => (value) => {
-    const next = { ...settings, [key]: value };
+  const save = (next) => {
     setSettings(next);
     try {
       localStorage.setItem(KEY, JSON.stringify(next));
     } catch {}
   };
+  const change = (key) => (value) => save({ ...settings, [key]: value });
 
   let body;
   if (error) body = <Notice title={tr("Data yüklənmədi")} text={error} />;
   else if (!data) body = <Loader text={tr("Oyunçular yüklənir...")} />;
+  else if (!mode)
+    body = (
+      <div className="mx-auto max-w-5xl">
+        <ModeSelect
+          friends
+          hide={["same"]}
+          onPick={(key) => {
+            setMode(key);
+            if (key === "friend") setGame((g) => g + 1);
+          }}
+          texts={{ solo: tr("11 raundda heyət qur, əfsanəvi komandalarla oyna") }}
+        />
+      </div>
+    );
+  else if (mode === "friend")
+    body = <UltimateDuel key={game} data={data} settings={settings} onSettingsChange={save} onSettings={() => setMode(null)} />;
   else if (!game)
     body = (
       <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
@@ -68,11 +91,16 @@ export default function Ultimate() {
             <Segmented label={tr("Çətinlik")} options={LEVELS} value={settings.difficulty} onChange={change("difficulty")} />
           </Field>
         </div>
-        <div className="mt-7 border-t border-edge pt-5">
+        <div className="mt-7 flex flex-wrap gap-3 border-t border-edge pt-5">
           <button type="button" onClick={() => setGame((g) => g + 1)} className={BTN_PRIMARY}>
             <span aria-hidden="true" className={SWEEP_WHITE} />
             <Play className="h-4 w-4" />
             {tr("Oyuna başla")}
+          </button>
+          <button type="button" onClick={() => setMode(null)} className={BTN_GHOST}>
+            <span aria-hidden="true" className={SWEEP_BLUE} />
+            <ArrowLeft className="h-4 w-4" />
+            {tr("Rejimlər")}
           </button>
         </div>
       </section>

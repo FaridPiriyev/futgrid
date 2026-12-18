@@ -50,7 +50,7 @@ function useShuffle(active, list, ms = 85) {
   return list.length ? list[i % list.length] : null;
 }
 
-function ClubMark({ club, size = "h-12 w-12" }) {
+export function ClubMark({ club, size = "h-12 w-12" }) {
   const [broken, setBroken] = useState(false);
   if (!club) return null;
   return club.logo_url && !broken ? (
@@ -67,9 +67,24 @@ function ClubMark({ club, size = "h-12 w-12" }) {
   );
 }
 
-const clubLabel = (club) => (club.nation ? club.name : club.short_name || club.name);
+export const clubLabel = (club) => (club.nation ? club.name : club.short_name || club.name);
 
-function Reels({ round, spinning, shuffleClubs, shuffleEras }) {
+/** What the reels flick through while they spin: clubs (a legend every few) and eras. */
+export function reelLists(combos) {
+  const seen = new Map();
+  for (const c of combos) if (!seen.has(c.club.id)) seen.set(c.club.id, c.club);
+  const all = [...seen.values()];
+  const legends = all.filter((c) => String(c.id).startsWith("legend:"));
+  const rest = all.filter((c) => !String(c.id).startsWith("legend:")).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const clubs = [];
+  rest.slice(0, 18).forEach((c, i) => {
+    clubs.push(c);
+    if (i % 2 === 1 && legends[i >> 1]) clubs.push(legends[i >> 1]);
+  });
+  return { clubs, eras: [...new Set(combos.map((c) => comboEra(c)))].sort() };
+}
+
+export function Reels({ round, spinning, shuffleClubs, shuffleEras }) {
   const sClub = useShuffle(spinning, shuffleClubs);
   const sEra = useShuffle(spinning, shuffleEras, 70);
   const club = spinning ? sClub : round?.combo.club;
@@ -123,7 +138,7 @@ function Reels({ round, spinning, shuffleClubs, shuffleEras }) {
   );
 }
 
-function Pitch({ lineup, lastSeat, selected, onSlot, reveal = false }) {
+export function Pitch({ lineup, lastSeat, selected, onSlot, reveal = false }) {
   const pickedPos = selected != null ? lineup[selected]?.pos : null;
   return (
     <div
@@ -216,7 +231,7 @@ function Pitch({ lineup, lastSeat, selected, onSlot, reveal = false }) {
   );
 }
 
-function OptionCard({ data, player, onPick, index, disabled }) {
+export function OptionCard({ data, player, onPick, index, disabled }) {
   const country = countryOf(data, player);
   return (
     <button
@@ -420,20 +435,7 @@ export default function UltimateGame({ data, formation, difficulty, onAgain, onS
   lineupRef.current = lineup;
   const seenRef = useRef(new Set());
 
-  const shuffleClubs = useMemo(() => {
-    const seen = new Map();
-    for (const c of combos) if (!seen.has(c.club.id)) seen.set(c.club.id, c.club);
-    const all = [...seen.values()];
-    const legends = all.filter((c) => String(c.id).startsWith("legend:"));
-    const rest = all.filter((c) => !String(c.id).startsWith("legend:")).sort((a, b) => String(a.id).localeCompare(String(b.id)));
-    const mixed = [];
-    rest.slice(0, 18).forEach((c, i) => {
-      mixed.push(c);
-      if (i % 2 === 1 && legends[i >> 1]) mixed.push(legends[i >> 1]);
-    });
-    return mixed;
-  }, [combos]);
-  const shuffleEras = useMemo(() => [...new Set(combos.map((c) => comboEra(c)))].sort(), [combos]);
+  const { clubs: shuffleClubs, eras: shuffleEras } = useMemo(() => reelLists(combos), [combos]);
 
   const roll = (fn) => {
     setSpinning(true);

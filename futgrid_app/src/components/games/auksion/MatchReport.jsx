@@ -27,6 +27,7 @@ import { initials } from "../../../lib/games/playerInfo";
 import { FONT } from "../common/ui";
 import { shortName } from "./AuctionParts";
 
+import { shirtNumbers } from "../../../lib/games/shirtNumbers";
 import { tr } from "../../../i18n";
 
 const SKILL_ICON = {
@@ -98,7 +99,7 @@ function Label({ children }) {
   return <p className={`${FONT} text-[11px] font-bold uppercase tracking-[0.16em] text-muted`}>{children}</p>;
 }
 
-function PlayerCard({ stat, player, team, label, mvp }) {
+function PlayerCard({ stat, player, team, label, number, mvp }) {
   const style = playStyle(stat);
   const skills = signatureSkills(stat);
   const rows = statRows(stat);
@@ -113,7 +114,7 @@ function PlayerCard({ stat, player, team, label, mvp }) {
           className={`absolute left-2.5 top-1 ${FONT} text-6xl font-black leading-none text-transparent sm:text-8xl`}
           style={{ WebkitTextStroke: "2px rgb(255 255 255 / .75)" }}
         >
-          {label}
+          {number ?? label}
         </span>
         {mvp ? (
           <span
@@ -128,7 +129,10 @@ function PlayerCard({ stat, player, team, label, mvp }) {
         </span>
         <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-[var(--fg-navy)] to-transparent" />
         <span className="absolute inset-x-0 bottom-0 p-3">
-          <span className={`block truncate ${FONT} text-[11px] font-bold uppercase tracking-wider text-white/70`}>{team}</span>
+          <span className={`block truncate ${FONT} text-[11px] font-bold uppercase tracking-wider text-white/70`}>
+            {number != null ? `${label} · ` : ""}
+            {team}
+          </span>
           <span className={`block break-words ${FONT} text-2xl font-black uppercase leading-[0.95] sm:text-4xl`}>{shortName(player?.name ?? "") || "—"}</span>
         </span>
       </div>
@@ -208,6 +212,8 @@ export default function MatchReport({ match, squads, teams, lookup, labels }) {
   if (!stat) return null;
   const teamName = (side) => teams.find((t) => t.key === side)?.name ?? "";
   const labelOf = (s) => labels?.get?.(s.id) ?? POS_LABEL[s.pos] ?? s.pos;
+  // The same shirt numbers as on the pitch during the match.
+  const numberOf = (s) => shirtNumbers(squads?.[s.side]?.players ?? []).get(s.id);
   const mvpPlayer = lookup(report.mvp.id);
 
   return (
@@ -225,7 +231,7 @@ export default function MatchReport({ match, squads, teams, lookup, labels }) {
       </header>
 
       <div>
-        <PlayerCard key={stat.id} stat={stat} player={lookup(stat.id)} team={teamName(stat.side)} label={labelOf(stat)} mvp={stat.id === report.mvp.id} />
+        <PlayerCard key={stat.id} stat={stat} player={lookup(stat.id)} team={teamName(stat.side)} label={labelOf(stat)} number={numberOf(stat)} mvp={stat.id === report.mvp.id} />
 
         <div className="grid gap-x-5 gap-y-3 border-t border-edge p-3 md:grid-cols-2">
           {teams.map((team) => {

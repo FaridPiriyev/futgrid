@@ -284,9 +284,9 @@ export const GAME_CATALOG = [
     image: `/images/game15.webp?v=${BUILD_ID}`,
     href: "/oyunlar/ultimate-11",
     get tags() {
-    return ["Tək oyunçu", "Gündəlik", "11 raund"].map((s) => tr(s));
+    return ["Tək oyunçu", "2 oyunçu", "11 raund"].map((s) => tr(s));
   },
-    modes: ["solo"],
+    modes: ["solo", "duo"],
     status: "live",
     isNew: true,
   },

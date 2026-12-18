@@ -10,6 +10,7 @@ const NAMES = {
   sual: () => tr("20 sual"),
   sekil: () => tr("Kimdir bu?"),
   reng: () => tr("Rəngi tap"),
+  ultimate: () => tr("Ultimate 11"),
   wordle: () => tr("Futbol Wordle"),
   career: () => tr("Karyera yolu"),
   lineups: () => tr("Heyəti xatırla"),
@@ -20,7 +21,7 @@ const NAMES = {
 
 export const gameName = (id) => (NAMES[id] ? NAMES[id]() : id);
 
-export const DUEL_GAME_IDS = ["xox", "orta", "auction", "higherLower", "twoLetters", "sual", "sekil", "reng"];
+export const DUEL_GAME_IDS = ["xox", "orta", "auction", "higherLower", "twoLetters", "sual", "sekil", "reng", "ultimate"];
 
 /** Online duel game id → page path (used for friend invites). */
 export const DUEL_GAME_PATHS = {
@@ -32,6 +33,7 @@ export const DUEL_GAME_PATHS = {
   sual: "/oyunlar/20-sual",
   sekil: "/oyunlar/kimdir-bu",
   reng: "/oyunlar/rengi-tap",
+  ultimate: "/oyunlar/ultimate-11",
 };
 
 /** Games that have their own rating (each starts at 1000), in menu order. */
@@ -44,6 +46,7 @@ export const RATED_GAME_IDS = [
   "sual",
   "sekil",
   "reng",
+  "ultimate",
   "wordle",
   "career",
   "lineups",
@@ -68,4 +71,5 @@ export const CATALOG_GAME_ID = {
   sual: "sual",
   sekil: "sekil",
   reng: "reng",
+  ultimate: "ultimate",
 };

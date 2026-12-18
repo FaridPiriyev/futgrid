@@ -1,8 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Bot, Check, Scale, Shield, Swords } from "lucide-react";
+import { TACTICS } from "../../../lib/games/matchSim";
 import { LAND_MS, matchFrame } from "../../../lib/games/matchView";
 import { DIRS, SIM, isGoal, spotRole } from "../../../lib/games/matchSim";
 import { matchReport, teamTotals } from "../../../lib/games/matchStats";
+import { vary } from "../../../lib/games/matchScene";
+import { shirtNumbers } from "../../../lib/games/shirtNumbers";
+import MatchPitch from "./MatchPitch";
 import { useInView } from "../../../lib/games/useInView";
 import { play, useCountdownTicks } from "../../../lib/sound";
 import { FONT } from "../common/ui";
@@ -21,6 +25,12 @@ export const MATCH_KEYFRAMES = `
 @keyframes mtIdle { 0%,100% { left: 50%; top: 50%; } 25% { left: 44%; top: 40%; } 50% { left: 56%; top: 58%; } 75% { left: 47%; top: 63%; } }
 @keyframes mtFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mtLine { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes gsBall { 0%,28% { left: 50%; top: 136%; transform: translate(-50%,-50%) scale(1.35); } 100% { left: var(--bx); top: var(--by); transform: translate(-50%,-50%) scale(.6); } }
+@keyframes gsBallOff { 0%,26% { left: 50%; top: 136%; transform: translate(-50%,-50%) scale(1.35); } 64% { left: var(--bx); top: var(--by); transform: translate(-50%,-50%) scale(.6); } 100% { left: var(--rx); top: var(--ry); transform: translate(-50%,-50%) scale(var(--rs)); } }
+@keyframes gsDive { 0%,30% { left: 50%; bottom: 2%; transform: translateX(-50%) rotate(0deg); } 100% { left: var(--kx); bottom: var(--ky); transform: translateX(-50%) rotate(var(--kr)); } }
+@keyframes gsSway { 0%,100% { transform: translateX(-56%); } 50% { transform: translateX(-44%); } }
+@keyframes gsNet { 0%,62% { transform: scale(1); } 74% { transform: scale(1.03,1.07); } 100% { transform: scale(1); } }
+@keyframes gsWord { 0%,62% { opacity: 0; transform: translate(-50%,-50%) scale(.5); } 76% { opacity: 1; transform: translate(-50%,-50%) scale(1.12); } 100% { opacity: 1; transform: translate(-50%,-50%) scale(1); } }
 @media (prefers-reduced-motion: reduce) { [data-match] * { animation-duration: 1ms !important; animation-iteration-count: 1 !important; } }
 `;
 
@@ -80,8 +90,6 @@ function Ball({ className = "h-5 w-5" }) {
 
 /* ---------- Who did what ---------- */
 
-/** A stable small number from an event, so the same moment always reads and moves the same way. */
-const vary = (e, n) => (e.minute * 31 + String(e.playerId).length * 7 + String(e.playerId).charCodeAt(0)) % n;
 
 function useNames(lookup) {
   return (id) => {
@@ -130,7 +138,8 @@ function commentary(e, nameOf, keeperOf) {
     case "save":
       return line(tr("{p} qapıya zərbə endirir", { p }), [tr("{k} topu qurtarır!", { k: a }), tr("{k} yerindədir!", { k: a })][v % 2]);
     case "miss":
-      return v % 2
+      // the same pick as the pitch (lib/games/matchScene.js): over the bar or past the post
+      return vary(e, 2) === 1
         ? line(tr("{p} üstdən vurur", { p }), tr("top tribunaya uçdu"))
         : line(tr("{p} vurur", { p }), tr("top qapının yanından keçdi"));
     case "post":
@@ -140,9 +149,9 @@ function commentary(e, nameOf, keeperOf) {
         ? line(tr("{p} topu tora göndərir", { p }), tr("amma bayraq qalxır — ofsayd, qol sayılmır!"))
         : line(tr("{p} qapıya doğru qaçır", { p }), tr("ofsayd! Hakim oyunu dayandırır"));
     case "corner":
-      return line(tr("Künc zərbəsi"), tr("{p} topu cərimə meydançasına göndərir", { p }));
+      return line(tr("Künc zərbəsi: {p} topu cərimə meydançasına göndərir", { p }), tr("Müdafiə başla uzaqlaşdırır"));
     case "freekick":
-      return line(tr("Kobud oyun, cərimə zərbəsi"), tr("{p} topu divarın üstündən vurur", { p }));
+      return line(tr("Cərimə zərbəsi: {p} topu divarın üstündən vurur", { p }), tr("top qapının üstündən keçir"));
     case "yellow":
       return line(tr("Sarı vərəqə: {p} kobud oynadı", { p }));
     case "red":
@@ -244,180 +253,6 @@ function Feed({ groups, teams, className }) {
   );
 }
 
-/* ---------- The stage: the pitch ---------- */
-
-function PitchLines() {
-  return (
-    <svg viewBox="0 0 800 420" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-      <g fill="none" stroke="#fff" strokeOpacity=".32" strokeWidth="2" vectorEffect="non-scaling-stroke">
-        <rect x="20" y="16" width="760" height="388" rx="4" />
-        <line x1="400" y1="16" x2="400" y2="404" />
-        <circle cx="400" cy="210" r="56" />
-        <rect x="20" y="104" width="112" height="212" />
-        <rect x="20" y="160" width="40" height="100" />
-        <rect x="668" y="104" width="112" height="212" />
-        <rect x="740" y="160" width="40" height="100" />
-      </g>
-    </svg>
-  );
-}
-
-/** Moments played out on the pitch: a shot and where it ends. The rest is told in words only. */
-const LIVE = new Set(["goal", "save", "post", "miss"]);
-const isLive = (e) => LIVE.has(e.type) || (e.type === "offside" && e.goal);
-
-const LANES = [28, 50, 72];
-
-/** Four points of the ball's path for a team attacking to the right (x, y in % of the pitch). */
-function pathOf(e) {
-  const y = LANES[vary(e, 3)];
-  const wing = y < 50 ? 10 : 90;
-  switch (e.type) {
-    case "goal":
-      if (e.how === "header") return [[66, wing], [82, wing < 50 ? 24 : 76], [89, 46], [98.5, 49]];
-      if (e.how === "long") return [[52, y], [68, y], [96, 42], [98.5, 43]];
-      if (e.how === "solo") return [[54, y], [76, y < 50 ? y + 10 : y - 10], [88, 50], [98.5, 51]];
-      if (e.how === "tap") return [[80, 38], [89, 58], [93, 47], [98.5, 49]];
-      return [[56, y], [78, y], [95, 48], [98.5, 50]];
-    case "save":
-      return [[58, y], [79, y], [95, 47], [90, y < 50 ? 34 : 66]];
-    case "post":
-      return [[58, y], [79, y], [97, 40], [86, 22]];
-    case "miss":
-      return [[58, y], [79, y], [97, y < 50 ? 30 : 70], [101, y < 50 ? 16 : 84]];
-    case "offside":
-      return [[54, y], [74, y], [90, 50], [98.5, 50]];
-    default:
-      return [[50, y], [52, y], [54, y], [55, y]];
-  }
-}
-
-const LINE_X = { GK: 5, DF: 20, MF: 34, FW: 46 };
-
-/** Where everybody stands; `push` moves an attacking side up and pulls a defending one back. */
-function formation(players, push) {
-  const out = new Map();
-  for (const pos of ["GK", "DF", "MF", "FW"]) {
-    const line = players.filter((p) => (LINE_X[p.pos] === undefined ? "MF" : p.pos) === pos);
-    const gap = Math.min(22, 76 / Math.max(1, line.length));
-    line.forEach((p, i) => {
-      let x = LINE_X[pos];
-      // Attacking: up the pitch. Defending: back, and standing between the attackers, not on them.
-      if (push > 0) x = { GK: 9, DF: 44, MF: 60, FW: 75 }[pos];
-      if (push < 0) x = { GK: 4, DF: 11, MF: 22, FW: 38 }[pos];
-      const y = 50 + (i - (line.length - 1) / 2) * gap + (push < 0 && pos !== "GK" ? gap / 2 : 0);
-      out.set(p.id, [x, Math.max(9, Math.min(91, y))]);
-    });
-  }
-  return out;
-}
-
-function Stage({ frame, now, teams, squads, sides, nameOf }) {
-  const moment = frame.moment && isLive(frame.moment.event) ? frame.moment : null;
-  const e = moment?.event;
-  const landed = moment ? now - moment.at >= LAND_MS : false;
-  const left = teams[0].key;
-  const right = (side) => side === left; // the left team attacks to the right
-  const flip = (side, [x, y]) => (right(side) ? [x, y] : [100 - x, y]);
-  const sentOff = new Set(frame.events.filter((x) => x.type === "red").map((x) => x.playerId));
-
-  // Everybody's spot this instant.
-  const dots = [];
-  for (const side of sides) {
-    const players = (squads?.[side]?.players ?? []).filter((p) => !sentOff.has(p.id));
-    const push = !e ? 0 : e.side === side ? 1 : -1;
-    const spots = formation(players, push);
-    for (const p of players) dots.push({ id: p.id, side, gk: p.pos === "GK", at: flip(side, spots.get(p.id)) });
-  }
-  let path = null;
-  if (e) {
-    path = pathOf(e).map((pt) => flip(e.side, pt));
-    const shooter = dots.find((d) => d.id === e.playerId);
-    if (shooter) shooter.at = path[e.how === "header" ? 2 : 1];
-    const helper = e.type === "goal" && e.assistId ? dots.find((d) => d.id === e.assistId) : null;
-    if (helper) helper.at = path[0];
-    for (const d of dots) if (d.id === e.playerId || d.id === helper?.id) d.star = true;
-  }
-  const vars = path ? Object.fromEntries(path.flatMap(([x, y], i) => [[`--x${i}`, `${x}%`], [`--y${i}`, `${y}%`]])) : null;
-  const caption = e ? commentary(e, nameOf, () => "") : null;
-
-  return (
-    <div className="relative h-full overflow-hidden rounded-2xl bg-[repeating-linear-gradient(90deg,#2f6b2c_0_6.25%,#357632_6.25%_12.5%)] shadow-[inset_0_0_50px_rgba(0,0,0,.35)]">
-      <PitchLines />
-      <span aria-hidden="true" className="absolute left-0 top-[40%] h-[20%] w-[1.6%] rounded-r-sm border-y-2 border-r-2 border-white/80" />
-      <span aria-hidden="true" className="absolute right-0 top-[40%] h-[20%] w-[1.6%] rounded-l-sm border-y-2 border-l-2 border-white/80" />
-
-      {dots.map((d) => (
-        <span
-          key={`${d.side}-${d.id}`}
-          className="absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-700 ease-out"
-          style={{ left: `${d.at[0]}%`, top: `${d.at[1]}%` }}
-        >
-          <span
-            className={`grid h-5 w-5 place-items-center rounded-full border-2 ${FONT} text-[10px] font-black shadow-[0_2px_4px_rgba(0,0,0,.4)] sm:h-6 sm:w-6 sm:text-[11px] ${
-              d.side === left
-                ? d.gk
-                  ? "border-white bg-[#0d1530] text-white"
-                  : "border-white bg-[#2b5dff] text-white"
-                : d.gk
-                  ? "border-[#1c1300] bg-white text-[#1c1300]"
-                  : "border-[#1c1300]/70 bg-[#f5b83d] text-[#1c1300]"
-            } ${d.star ? "ring-2 ring-white ring-offset-1 ring-offset-black/30" : ""}`}
-          >
-            {mark(nameOf(d.id).replace(/^\S\.\s*/, ""))}
-          </span>
-          {d.star ? (
-            <span className={`absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded bg-black/70 px-1.5 ${FONT} text-[10px] font-bold text-white sm:text-xs`}>
-              {nameOf(d.id)}
-            </span>
-          ) : null}
-        </span>
-      ))}
-
-      {path ? (
-        <span
-          key={`${e.minute}-${e.type}-${e.playerId}`}
-          aria-hidden="true"
-          className="absolute z-20 -ml-2 -mt-2 block h-4 w-4"
-          style={{ ...vars, animation: `mtPath ${LAND_MS + 100}ms cubic-bezier(.35,.6,.45,1) both` }}
-        >
-          <Ball className="h-4 w-4 drop-shadow-[0_0_6px_rgba(255,255,255,.8)]" />
-        </span>
-      ) : (
-        <span aria-hidden="true" className="absolute z-20 -ml-2 -mt-2 block h-4 w-4" style={{ animation: "mtIdle 8s ease-in-out infinite" }}>
-          <Ball className="h-4 w-4 drop-shadow-[0_2px_3px_rgba(0,0,0,.5)]" />
-        </span>
-      )}
-
-      {/* Live: a badge and the line being said, over the pitch */}
-      {moment ? (
-        <>
-          <span className={`absolute left-2.5 top-2.5 z-30 inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1 ${FONT} text-[11px] font-bold uppercase tracking-wider text-white`}>
-            <span className="h-2 w-2 rounded-full bg-[#ff5252]" style={{ animation: "mtPulse 1s ease-in-out infinite" }} />
-            {tr("Canlı an")}
-          </span>
-          <span
-            key={landed ? "end" : "lead"}
-            className={`absolute inset-x-3 bottom-3 z-30 mx-auto w-fit max-w-[calc(100%-1.5rem)] rounded-2xl px-4 py-2 text-center ${FONT} text-sm font-bold leading-snug shadow-lg sm:text-base ${
-              e.side === left ? "bg-accent text-white" : "bg-yellow text-on-yellow"
-            }`}
-            style={{ animation: "mtFade .3s ease-out both" }}
-          >
-            {landed && caption.end ? caption.end : `${caption.lead}…`}
-          </span>
-        </>
-      ) : null}
-
-      <span className={`absolute bottom-1 left-3 ${moment ? "hidden" : ""} max-w-[40%] truncate ${FONT} text-[10px] font-bold uppercase tracking-wider text-white/60 sm:text-xs`}>
-        {teams[0].name} ⟶
-      </span>
-      <span className={`absolute bottom-1 right-3 ${moment ? "hidden" : ""} max-w-[40%] truncate text-right ${FONT} text-[10px] font-bold uppercase tracking-wider text-white/60 sm:text-xs`}>
-        ⟵ {teams[1].name}
-      </span>
-    </div>
-  );
-}
-
 /* ---------- The stage: a penalty ---------- */
 
 function TimerRing({ leftMs, total }) {
@@ -435,29 +270,113 @@ function TimerRing({ leftMs, total }) {
 }
 
 function ShootoutTally({ frame, teams }) {
-  const rows = Math.max(5, Math.ceil(frame.kicks.length / 2));
   return (
-    <div className="space-y-1">
+    <div className="grid grid-cols-2 gap-x-3">
       {teams.map((team) => {
         const kicks = frame.kicks.filter((k) => k.side === team.key);
+        const shown = Array.from({ length: Math.max(5, kicks.length) }, (_, i) => kicks[i] ?? null).slice(-7);
         return (
-          <div key={team.key} className="flex items-center gap-2">
-            <span className={`w-20 shrink-0 truncate ${FONT} text-xs font-bold text-ink sm:w-32 sm:text-sm`}>{team.name}</span>
-            <span className="flex flex-wrap gap-1">
-              {Array.from({ length: Math.max(rows, kicks.length) }, (_, i) => (
+          <div key={team.key} className="flex min-w-0 items-center gap-1.5">
+            <span className={`min-w-0 truncate ${FONT} text-xs font-bold text-ink`}>{team.name}</span>
+            <span className="ml-auto flex shrink-0 gap-0.5">
+              {shown.map((k, i) => (
                 <span
                   key={i}
-                  className={`grid h-5 w-5 place-items-center rounded-full ${FONT} text-[10px] font-black ${
-                    !kicks[i] ? "border-2 border-line/20" : kicks[i].ok ? "bg-good text-white" : "bg-bad text-white"
+                  className={`grid h-4 w-4 place-items-center rounded-full ${FONT} text-[9px] font-black ${
+                    !k ? "border-2 border-line/20" : k.ok ? "bg-good text-white" : "bg-bad text-white"
                   }`}
                 >
-                  {kicks[i] ? (kicks[i].ok ? "✓" : "✕") : ""}
+                  {k ? (k.ok ? "✓" : "✕") : ""}
                 </span>
               ))}
             </span>
           </div>
         );
       })}
+    </div>
+  );
+}
+
+/** The keeper, from behind the kicker: gloves up, feet at the bottom (he dives around his feet). */
+function Keeper() {
+  return (
+    <svg viewBox="0 0 60 84" className="h-full w-auto" aria-hidden="true">
+      <circle cx="30" cy="12" r="8.5" fill="#f1c7a0" />
+      <path d="M25 6c2-4 8-4 10 0" stroke="#3a2a1d" strokeWidth="3" fill="none" />
+      <path d="M17 23h26l3 30H14Z" fill="#20c07a" />
+      <path d="M30 23v30" stroke="#139a5e" strokeWidth="2" />
+      <path d="M18 25 6 9M42 25l12-16" stroke="#20c07a" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="5" cy="7" r="5.2" fill="#f4f6fb" stroke="#0d1530" strokeWidth="1.4" />
+      <circle cx="55" cy="7" r="5.2" fill="#f4f6fb" stroke="#0d1530" strokeWidth="1.4" />
+      <path d="M16 53h12v28H17ZM32 53h12l-1 28H32Z" fill="#0d1530" />
+    </svg>
+  );
+}
+
+const ZONE_X = { L: 15, C: 50, R: 85 };
+
+/**
+ * The kick, played out: the keeper dives (or stays), the ball flies to the corner and ends in the
+ * net, in his gloves, against the post or past it. Positions in % of the goal frame.
+ */
+function GoalScene({ spot, seed }) {
+  const r = spot.result;
+  const high = seed % 2 === 0;
+  let ball = null;
+  let keeper = null;
+  if (r) {
+    const sx = ZONE_X[r.shot];
+    const dive = { L: ["30%", "10%", "-72deg"], C: ["50%", "16%", "0deg"], R: ["70%", "10%", "72deg"] }[r.dive];
+    keeper = { "--kx": dive[0], "--ky": dive[1], "--kr": dive[2] };
+    if (r.how === "save") {
+      // into his gloves: he reaches the corner he guessed
+      const glove = r.shot === "C" ? [50, 34] : [r.shot === "L" ? 13 : 87, 56];
+      ball = { name: "gsBall", vars: { "--bx": `${glove[0]}%`, "--by": `${glove[1]}%` } };
+    } else if (r.how === "goal") {
+      // past him (or past his fingertips into the very corner when he guessed right)
+      const corner = r.shot === r.dive && r.shot !== "C" ? [r.shot === "L" ? 7 : 93, 18] : [sx, high ? 26 : 70];
+      ball = { name: "gsBall", vars: { "--bx": `${corner[0]}%`, "--by": `${corner[1]}%` } };
+    } else if (r.how === "post") {
+      const right = r.shot === "R";
+      ball = { name: "gsBallOff", vars: { "--bx": right ? "99%" : "1%", "--by": "36%", "--rx": right ? "118%" : "-18%", "--ry": "120%", "--rs": ".9" } };
+    } else {
+      const right = r.shot === "R" || (r.shot === "C" && seed % 3 === 0);
+      ball = { name: "gsBallOff", vars: { "--bx": right ? "108%" : "-8%", "--by": "8%", "--rx": right ? "125%" : "-25%", "--ry": "-30%", "--rs": ".3" } };
+    }
+  }
+  return (
+    <div className="relative h-full overflow-hidden rounded-xl bg-[linear-gradient(#0e1631_0,#16244d_38%,#2f6b2c_38%,#367833_100%)]">
+      {/* the crowd behind the goal */}
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[36%] opacity-40 [background:radial-gradient(circle,#fff_1px,transparent_1.5px)_0_0/9px_7px]" />
+      <div className="absolute left-1/2 top-[8%] h-[58%] w-[78%] max-w-[30rem] -translate-x-1/2">
+        {/* the net */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 border-x-[5px] border-t-[5px] border-white bg-[repeating-linear-gradient(90deg,rgb(255_255_255/.18)_0_1px,transparent_1px_9px),repeating-linear-gradient(0deg,rgb(255_255_255/.18)_0_1px,transparent_1px_9px)] shadow-[0_6px_14px_rgba(0,0,0,.35)]"
+          style={r?.ok ? { animation: "gsNet 1.2s ease-out both", transformOrigin: "50% 0" } : undefined}
+        />
+        <span aria-hidden="true" className="absolute inset-x-[-6%] bottom-0 h-px bg-white/60" />
+        <span
+          className="absolute bottom-[2%] left-1/2 h-[72%]"
+          style={
+            keeper
+              ? { ...keeper, animation: "gsDive 1.1s cubic-bezier(.3,.6,.3,1) both", transformOrigin: "50% 100%" }
+              : { animation: "gsSway 2.4s ease-in-out infinite" }
+          }
+        >
+          <Keeper />
+        </span>
+        <span
+          key={r ? "kick" : "wait"}
+          aria-hidden="true"
+          className="absolute z-10 block h-6 w-6 sm:h-7 sm:w-7"
+          style={ball ? { ...ball.vars, animation: `${ball.name} 1.1s cubic-bezier(.25,.6,.35,1) both` } : { left: "50%", top: "136%", transform: "translate(-50%,-50%) scale(1.35)" }}
+        >
+          <Ball className="h-full w-full drop-shadow-[0_3px_4px_rgba(0,0,0,.5)]" />
+        </span>
+      </div>
+      {/* the spot */}
+      <span aria-hidden="true" className="absolute bottom-[10%] left-1/2 h-1 w-3 -translate-x-1/2 rounded-full bg-white/80" />
     </div>
   );
 }
@@ -482,73 +401,79 @@ function Penalty({ frame, match, now, teams, nameOf, onSpot, sameScreen }) {
   const keeperName = spot.keeperId != null ? nameOf(spot.keeperId) : tr("Qapıçı yoxdur");
   const result = spot.result;
   const word = result ? (result.ok ? tr("QOL!") : result.how === "save" ? tr("QURTARDI!") : result.how === "post" ? tr("DİRƏK!") : tr("YAN KEÇDİ!")) : "";
-  const picked = chooser ? null : spot.picks;
+  const prompt = chooser
+    ? chooser.role === "shot"
+      ? sameScreen
+        ? tr("{team}: topu hara vurursan? (rəqib baxmasın)", { team: chooser.team.name })
+        : tr("Hara vurursan?")
+      : sameScreen
+        ? tr("{team}: qapıçı hara tullanır?", { team: chooser.team.name })
+        : tr("Qapıçı hara tullansın?")
+    : result
+      ? tr("{p}: {shot} — {k}: {dive}", { p: nameOf(spot.takerId), shot: DIR_LABEL[result.shot](), k: keeperName, dive: DIR_LABEL[result.dive]() })
+      : mine
+        ? tr("Seçimin qəbul olundu, rəqib seçir…")
+        : tr("Oyunçular seçir…");
+  const picked = (dir) =>
+    !chooser && ((kicker?.controls && spot.picks.shot === dir) || (keeperTeam?.controls && spot.picks.dive === dir));
 
   return (
-    <div className="flex h-full flex-col gap-2.5 overflow-y-auto rounded-2xl border border-edge bg-surface-2 p-3 sm:gap-3 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
+    <div className="flex h-full flex-col gap-2 rounded-2xl border border-edge bg-surface-2 p-2.5 sm:gap-2.5 sm:p-4">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className={`${FONT} text-2xl font-black uppercase leading-none text-ink sm:text-3xl`}>
+          <p className={`truncate ${FONT} text-xl font-black uppercase leading-none text-ink sm:text-2xl`}>
             {shootout ? tr("Penaltilər") : tr("Penalti!")}
             {event ? <span className="ml-2 text-muted">{event.minute}'</span> : null}
+            <span className={`ml-2 align-middle ${FONT} text-xs font-semibold normal-case text-muted sm:text-sm`}>
+              {tr("{p} vurur · {k} qapıda", { p: nameOf(spot.takerId), k: keeperName })}
+            </span>
           </p>
-          <p className={`mt-1 truncate ${FONT} text-sm text-muted`}>
-            {tr("{p} vurur · {k} qapıda", { p: nameOf(spot.takerId), k: keeperName })}
-          </p>
+          <p className={`mt-1 truncate ${FONT} text-sm font-bold ${chooser ? "text-accent-hi" : "text-ink-soft"}`}>{prompt}</p>
         </div>
         {!result ? <TimerRing leftMs={leftMs} total={SIM.spotMs} /> : null}
       </div>
       {shootout ? <ShootoutTally frame={frame} teams={teams} /> : null}
 
-      {result ? (
-        <div className="grid flex-1 place-content-center gap-2 text-center">
-          <p className={`${FONT} text-base font-semibold text-ink-soft`}>
-            {tr("{p}: {shot} — {k}: {dive}", { p: nameOf(spot.takerId), shot: DIR_LABEL[result.shot](), k: keeperName, dive: DIR_LABEL[result.dive]() })}
-          </p>
-          <p className={`${FONT} text-4xl font-black uppercase tracking-[0.08em] sm:text-5xl ${result.ok ? "text-good-hi" : "text-bad-hi"}`}>{word}</p>
+      <div className="relative min-h-0 flex-1">
+        <GoalScene key={`${spot.kind}-${spot.index}`} spot={spot} seed={spot.index + (event?.minute ?? 0)} />
+        {result ? (
+          <span
+            className={`absolute left-1/2 top-[42%] z-20 rounded-xl px-4 py-1 ${FONT} text-3xl font-black uppercase tracking-[0.06em] shadow-xl sm:text-5xl ${
+              result.ok ? "bg-good text-white" : "bg-bad text-white"
+            }`}
+            style={{ animation: "gsWord 1.4s ease-out both" }}
+          >
+            {word}
+          </span>
+        ) : null}
+      </div>
+
+      {!result ? (
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {DIRS.map((dir) => {
+            const chosen = picked(dir);
+            return (
+              <button
+                key={dir}
+                type="button"
+                disabled={!chooser}
+                onClick={() => {
+                  play("tap");
+                  onSpot?.(chooser.team.key, dir);
+                }}
+                className={`relative h-12 rounded-xl border-2 ${FONT} text-base font-black uppercase transition-colors duration-150 sm:h-14 sm:text-xl ${
+                  chosen
+                    ? "border-accent bg-accent text-white"
+                    : "border-edge bg-surface text-ink enabled:hover:border-accent enabled:hover:text-accent-hi disabled:opacity-50"
+                }`}
+              >
+                {DIR_LABEL[dir]()}
+                {chosen ? <Check className="absolute right-1.5 top-1.5 h-4 w-4" strokeWidth={3} /> : null}
+              </button>
+            );
+          })}
         </div>
-      ) : (
-        <>
-          <p className={`${FONT} text-base font-bold text-ink sm:text-lg`}>
-            {chooser
-              ? chooser.role === "shot"
-                ? sameScreen
-                  ? tr("{team}: topu hara vurursan? (rəqib baxmasın)", { team: chooser.team.name })
-                  : tr("Hara vurursan?")
-                : sameScreen
-                  ? tr("{team}: qapıçı hara tullanır?", { team: chooser.team.name })
-                  : tr("Qapıçı hara tullansın?")
-              : mine
-                ? tr("Seçimin qəbul olundu, rəqib seçir…")
-                : tr("Oyunçular seçir…")}
-          </p>
-          <div className="grid grid-cols-3 gap-2 sm:gap-3">
-            {DIRS.map((dir) => {
-              const chosen = picked && ((kicker?.controls && picked.shot === dir) || (keeperTeam?.controls && picked.dive === dir));
-              return (
-                <button
-                  key={dir}
-                  type="button"
-                  disabled={!chooser}
-                  onClick={() => {
-                    play("tap");
-                    onSpot?.(chooser.team.key, dir);
-                  }}
-                  className={`relative h-14 rounded-xl border-2 ${FONT} text-lg font-black uppercase transition-colors duration-150 sm:h-20 sm:text-2xl ${
-                    chosen
-                      ? "border-accent bg-accent text-white"
-                      : "border-edge bg-surface text-ink enabled:hover:border-accent enabled:hover:text-accent-hi disabled:opacity-50"
-                  }`}
-                >
-                  {DIR_LABEL[dir]()}
-                  {chosen ? <Check className="absolute right-1.5 top-1.5 h-4 w-4" strokeWidth={3} /> : null}
-                </button>
-              );
-            })}
-          </div>
-          <p className={`${FONT} text-xs text-muted`}>{tr("Seçməsən, vaxt bitəndə təsadüfi seçilir.")}</p>
-        </>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -618,6 +543,57 @@ function Break({ frame, teams, picks, onTactic }) {
   );
 }
 
+/* ---------- The tactic while the ball is rolling ---------- */
+
+function TacticBar({ teams, match, onTactic, disabled }) {
+  const mine = teams.filter((t) => t.controls);
+  const rival = teams.filter((t) => !t.controls);
+  const name = { attack: () => tr("Hücum"), balance: () => tr("Balans"), defend: () => tr("Müdafiə") };
+  const Icon = { attack: Swords, balance: Scale, defend: Shield };
+  if (!mine.length) return null;
+  return (
+    <div className={`grid gap-2 ${mine.length > 1 ? "md:grid-cols-2" : ""}`}>
+      {mine.map((team) => (
+        <div key={team.key} className="flex flex-wrap items-center gap-2 rounded-2xl border border-edge bg-surface-2 px-3 py-2">
+          <span className={`${FONT} text-xs font-bold uppercase tracking-wider text-muted`}>
+            {mine.length > 1 ? team.name : tr("Taktika")}
+          </span>
+          <div role="group" aria-label={tr("Taktika")} className="flex flex-1 gap-1.5">
+            {TACTICS.map((key) => {
+              const T = Icon[key];
+              const on = (match.tactics?.[team.key] ?? "balance") === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={disabled}
+                  onClick={() => {
+                    if (on) return;
+                    play("tap");
+                    onTactic?.(team.key, key);
+                  }}
+                  className={`inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 px-2 ${FONT} text-sm font-bold transition-colors duration-150 ${
+                    on ? "border-accent bg-accent text-white" : "border-edge bg-surface text-ink enabled:hover:border-accent/60"
+                  } disabled:opacity-50`}
+                >
+                  <T className="h-4 w-4" />
+                  {name[key]()}
+                </button>
+              );
+            })}
+          </div>
+          {mine.length === 1 && rival[0] ? (
+            <span className={`${FONT} text-xs text-muted`}>
+              {tr("Rəqib: {tactic}", { tactic: name[match.tactics?.[rival[0].key] ?? "balance"]() })}
+            </span>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ---------- The scoreboard ---------- */
 
 function MinuteRing({ frame }) {
@@ -682,6 +658,23 @@ export default function MatchBoard({ data, match, now, teams, squads, picks = {}
   }, [whistleKey]);
 
   const groups = feedOf({ match, frame, now, nameOf, keeperOf });
+  // Shirt numbers: the same for a player all match (and on the ratings card after it).
+  const numbers = useMemo(() => {
+    const out = new Map();
+    for (const side of sides) for (const [id, n] of shirtNumbers(squads?.[side]?.players ?? [])) out.set(id, n);
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [squads]);
+  // What the commentator is saying now, over the pitch: the build-up, then how it ended.
+  const moment = frame.moment;
+  const caption = (() => {
+    if (!moment || frame.phase === "spot" || frame.phase === "pens") return null;
+    const line = commentary(moment.event, nameOf, keeperOf);
+    const landed = now - moment.at >= LAND_MS;
+    const attack = moment.event.type === "yellow" || moment.event.type === "red" ? sides.find((x) => x !== moment.event.side) : moment.event.side;
+    return { text: landed && line.end ? line.end : line.end ? `${line.lead}…` : line.lead, side: attack };
+  })();
+  const playing = (frame.phase === "first" || frame.phase === "second") && !frame.intro;
   const totals = teamTotals(sides, events);
   // The best player so far: worked out again only when something new has happened.
   const best = useMemo(() => {
@@ -717,7 +710,7 @@ export default function MatchBoard({ data, match, now, teams, squads, picks = {}
   else
     stage = (
       <div className="relative h-full">
-        <Stage frame={frame} now={now} teams={teams} squads={squads} sides={sides} nameOf={nameOf} />
+        <MatchPitch match={match} now={now} squads={squads} teams={teams} nameOf={nameOf} numbers={numbers} caption={caption} />
         {frame.intro || frame.phase === "end" || frame.phase === "over" || frame.phase === "pens" ? (
           <div className="absolute inset-0 z-40 grid place-items-center rounded-2xl bg-black/55 p-4 text-center" style={{ animation: "mtFade .4s ease-out both" }}>
             <div>
@@ -749,6 +742,10 @@ export default function MatchBoard({ data, match, now, teams, squads, picks = {}
         <div className="h-72 sm:h-80 lg:h-[26rem]">{stage}</div>
         <Feed groups={groups} teams={teams} className="h-72 sm:h-80 lg:h-[26rem]" />
       </div>
+
+      {frame.phase === "first" || frame.phase === "second" || frame.phase === "spot" ? (
+        <TacticBar teams={teams} match={match} onTactic={onTactic} disabled={!playing} />
+      ) : null}
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {tile(tr("Zərbə"), `${totals[a.key].shots} · ${totals[b.key].shots}`)}

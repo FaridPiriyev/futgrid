@@ -1,10 +1,11 @@
 // Duel rules driven directly, without sockets, Redis or the database.
 import { describe, expect, it } from "vitest";
-import { bestSpot, scoreOf } from "@futgrid/game-core";
+import { bestSpot, minuteAt, scoreOf } from "@futgrid/game-core";
 import { getGameData } from "../src/lib/data.js";
 import type { Room } from "../src/modules/duel/store.js";
 import type { GameModule } from "../src/modules/duel/games/common.js";
 import { auction } from "../src/modules/duel/games/auction.js";
+import { ultimate } from "../src/modules/duel/games/ultimate.js";
 import { clubColors, reng } from "../src/modules/duel/games/reng.js";
 import { roundPoints, sekil } from "../src/modules/duel/games/sekil.js";
 import { pairResults } from "../src/modules/duel/rating.js";
@@ -71,7 +72,9 @@ describe("auction match", () => {
       const first = t.room.state.match;
       expect(first.sides).toEqual(["a", "b"]);
       expect(first.events.every((e: { minute: number }) => e.minute <= 45)).toBe(true);
-      expect(t.move("a", { action: "tactic", tactic: "attack" })).toBe("ROUND_OVER");
+      // A tactic can change while the ball is rolling (it plays the rest of the half again).
+      expect(t.move("a", { action: "tactic", tactic: "attack" })).toBeNull();
+      expect(t.room.state.match.tactics.a).toBe("attack");
       until(t, "break");
       expect(t.room.state.match.phase).toBe("break");
       expect(t.move("a", { action: "tactic", tactic: "catenaccio" })).toBe("INVALID_MOVE");
@@ -92,6 +95,32 @@ describe("auction match", () => {
       expect(t.result.loser).toBe(by.a > by.b ? "b" : "a");
     }
     expect(shootouts).toBeGreaterThan(0);
+  });
+
+  it("a tactic during play keeps what was played and replays the rest of the half", () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const t = table(auction, "auction", ["a", "b"], {}, seed);
+      sellEverything(t);
+      const match = t.room.state.match;
+      // Minute 22 of the first half.
+      t.clock.now = minuteAt(match, 22) + 10;
+      const played = match.events.filter((e: { minute: number }) => e.minute <= 22);
+      expect(t.move("b", { action: "tactic", tactic: "defend" })).toBeNull();
+      const next = t.room.state.match;
+      expect(next.tactics).toEqual({ a: "balance", b: "defend" });
+      expect(next.events.filter((e: { minute: number }) => e.minute <= 22)).toEqual(played);
+      expect(next.events.every((e: { minute: number }) => e.minute <= 45)).toBe(true);
+      expect(t.move("c", { action: "tactic", tactic: "attack" })).toBe("NOT_YOUR_TURN");
+      expect(t.move("a", { action: "tactic", tactic: "sideways" })).toBe("INVALID_MOVE");
+      for (let i = 0; i < 160 && !t.result.done; i++) {
+        if (t.room.state.match.phase === "break") {
+          t.move("a", { action: "tactic", tactic: "balance" });
+          t.move("b", { action: "tactic", tactic: "balance" });
+        }
+        t.tick();
+      }
+      expect(t.result.done).toBe(true);
+    }
   });
 
   it("a penalty stops the clock: the kicker picks a corner, the keeper a dive, secretly", () => {
@@ -226,5 +255,73 @@ describe("Kimdir bu duel", () => {
       }
     }
     expect(t.result.winner).toBe("a");
+  });
+});
+
+describe("Ultimate 11 online", () => {
+  it("each round the two players get different clubs and eras, and both elevens fill up", () => {
+    for (const formation of ["4-3-3", "3-5-2"]) {
+      const t = table(ultimate, "ultimate", ["a", "b"], { formation, level: "normal", time: 15 }, 5);
+      t.start();
+      const seen = { a: new Set<string>(), b: new Set<string>() };
+      for (let round = 1; round <= 11; round++) {
+        const view = t.view();
+        expect(view.phase).toBe("draft");
+        expect(view.round).toBe(round);
+        const { a, b } = view.spins;
+        expect(a.combo.key).not.toBe(b.combo.key);
+        expect(seen.a.has(a.combo.key)).toBe(false);
+        seen.a.add(a.combo.key);
+        seen.b.add(b.combo.key);
+        expect(a.options.length).toBeGreaterThan(0);
+        expect(t.move("a", { action: "pick", index: 0 })).toBe("NOT_STARTED");
+        t.clock.now = view.startAt;
+        expect(t.move("a", { action: "pick", index: 9 })).toBe("INVALID_MOVE");
+        expect(t.move("a", { action: "pick", index: 0 })).toBeNull();
+        expect(t.move("a", { action: "pick", index: 1 })).toBe("ALREADY_ANSWERED");
+        // b is too slow every other round: the server picks for him when time is up
+        if (round % 2) expect(t.move("b", { action: "pick", index: a.options.length > 1 ? 1 : 0 })).toBeNull();
+        else t.tick();
+      }
+      const view = t.view();
+      expect(view.phase).toBe("lineups");
+      for (const seat of ["a", "b"]) {
+        expect(view.lineups[seat].every((slot: { pick: unknown }) => slot.pick)).toBe(true);
+        expect(view.strength[seat].total).toBeGreaterThan(50);
+      }
+      expect(t.move("a", { action: "ready" })).toBeNull();
+      expect(t.room.state.phase).toBe("lineups");
+      expect(t.move("b", { action: "ready" })).toBeNull();
+      expect(t.room.state.phase).toBe("match");
+      expect(t.view().squads.a.players).toHaveLength(11);
+      expect(t.view().squads.a.players.map((p: { label: string }) => p.label)).toEqual(view.lineups.a.map((s: { label: string }) => s.label));
+      for (let i = 0; i < 200 && !t.result.done; i++) {
+        if (t.room.state.match.phase === "break") {
+          t.move("a", { action: "tactic", tactic: "attack" });
+          t.move("b", { action: "tactic", tactic: "balance" });
+        }
+        t.tick();
+      }
+      expect(t.result.done).toBe(true);
+      expect(t.room.state.phase).toBe("done");
+      const { match } = t.room.state;
+      const score = scoreOf(match.sides, match.events);
+      if (score.a !== score.b) expect(t.result.winner).toBe(score.a > score.b ? "a" : "b");
+    }
+  });
+
+  it("a tactic can be changed while the ball is rolling", () => {
+    const t = table(ultimate, "ultimate", ["a", "b"], {}, 9);
+    t.start();
+    for (let i = 0; i < 11; i++) t.tick();
+    expect(t.room.state.phase).toBe("lineups");
+    t.tick();
+    expect(t.room.state.phase).toBe("match");
+    const match = t.room.state.match;
+    t.clock.now = minuteAt(match, 30) + 5;
+    const played = match.events.filter((e: { minute: number }) => e.minute <= 30);
+    expect(t.move("a", { action: "tactic", tactic: "defend" })).toBeNull();
+    expect(t.room.state.match.tactics.a).toBe("defend");
+    expect(t.room.state.match.events.filter((e: { minute: number }) => e.minute <= 30)).toEqual(played);
   });
 });

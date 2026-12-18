@@ -9,12 +9,13 @@ import {
   matchWinner,
   minuteAt,
   scoreOf,
+  SIM,
   stepMatch,
 } from "./matchSim";
 import { teamStrength } from "./auction";
 
-/** How long one moment of play stays on the pitch. */
-export const MOMENT_MS = 3000;
+/** How long one moment of play stays on the pitch (the clock stands still meanwhile). */
+export const MOMENT_MS = SIM.momentMs;
 /** When the ball of a moment reaches its end (the goal, the keeper's gloves…): until then its result is not told. */
 export const LAND_MS = 1500;
 

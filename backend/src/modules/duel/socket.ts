@@ -50,6 +50,7 @@ import { sual } from "./games/sual.js";
 import { sekil } from "./games/sekil.js";
 import { auction } from "./games/auction.js";
 import { reng } from "./games/reng.js";
+import { ultimate } from "./games/ultimate.js";
 import { friendIdIfAccepted, touchPresence } from "../social/service.js";
 import { applyRatingChanges, lockRatings, type RatingResult } from "../ratings/service.js";
 
@@ -62,6 +63,7 @@ const GAMES: Record<DuelGame, GameModule> = {
   sekil,
   auction,
   reng,
+  ultimate,
 };
 
 const MATCH_TICK_MS = 1500;

@@ -372,7 +372,11 @@ export function ultimateSquads(lineup, combo) {
   return {
     people,
     squads: {
-      A: matchTeam(picks.map((p) => matchPlayer(p.player, p.rating)), overall * picks.length),
+      // the slot's label ("LB", "ST"…) gives the classic shirt number on the pitch
+      A: matchTeam(
+        lineup.filter((s) => s.pick).map((s) => ({ ...matchPlayer(s.pick.player, s.pick.rating), label: s.label })),
+        overall * picks.length,
+      ),
       B: matchTeam([...people.values()].map((p) => matchPlayer(p, p._rating)), legendRating(combo) * xi.length),
     },
   };

@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import type Redis from "ioredis";
 
-export type DuelGame = "xox" | "higherLower" | "twoLetters" | "orta" | "sual" | "sekil" | "auction" | "reng";
-export const SUPPORTED_GAMES: DuelGame[] = ["xox", "higherLower", "twoLetters", "orta", "sual", "sekil", "auction", "reng"];
+export type DuelGame = "xox" | "higherLower" | "twoLetters" | "orta" | "sual" | "sekil" | "auction" | "reng" | "ultimate";
+export const SUPPORTED_GAMES: DuelGame[] = ["xox", "higherLower", "twoLetters", "orta", "sual", "sekil", "auction", "reng", "ultimate"];
 
 export interface DuelPlayer {
   seat: string;

@@ -46,6 +46,8 @@ export * from "./games/pyramid.js";
 export * from "./games/twoLetters.js";
 export * from "./games/colors.js";
 export * from "./games/match.js";
+export * from "./games/ultimate.js";
+export * from "./games/legendSquads.js";
 
 export const RANKED_GAME_KEYS: GameKey[] = [
   "xox",
