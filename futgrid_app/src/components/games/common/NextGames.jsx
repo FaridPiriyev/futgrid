@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { GAME_CATALOG } from "../../../lib/games/catalog";
 import { FONT } from "./ui";
 import { tr } from "../../../i18n";
+import { smallCover } from "../../../lib/cover";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -36,7 +37,7 @@ export default function NextGames({ className = "", count = 2 }) {
               className="group flex items-center gap-3 rounded-xl border border-line/10 bg-line/4 p-2 pr-3 transition-colors duration-200 hover:border-accent/50 hover:bg-accent/8"
             >
               <img
-                src={g.image}
+                src={smallCover(g.image)}
                 alt=""
                 loading="lazy"
                 decoding="async"

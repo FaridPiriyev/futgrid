@@ -12,6 +12,7 @@ export const SUAL_KEYFRAMES = `
 @keyframes sqIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes sqPop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
 @keyframes sqShake { 0%,100% { transform: translateX(0); } 25%,75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+@keyframes sqPulse { 0%,100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1); } }
 `;
 
 export function Mark({ value, size = "h-7 w-7", icon = "h-4 w-4" }) {

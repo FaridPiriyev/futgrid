@@ -68,20 +68,70 @@ describe("match after the auction", () => {
           { sides, teams, tactics: { A: "attack", B: "defend" }, half: 2, events: first },
           random,
         );
-        const events = [...first, ...second];
+        const events = sim.settlePenalties({ sides, teams, events: [...first, ...second] }, random);
         const shootout = sim.playShootout({ sides, teams, events }, random);
         return { events, shootout, winner: sim.matchWinner(sides, events, shootout) };
       };
       const result = play(server);
-      expect(play(siteMatch)).toEqual(result);
+      expect(play(siteMatch as unknown as typeof server)).toEqual(result);
       expect(result.winner).not.toBeNull();
       const minutes = result.events.map((e) => e.minute);
       expect(new Set(minutes).size).toBe(minutes.length);
       expect(result.events.every((e) => teams[e.side as "A" | "B"].players.some((p) => p.id === e.playerId))).toBe(true);
+      expect(result.events.some((e) => server.isPending(e))).toBe(false);
       const { kicks, score } = result.shootout;
       expect(score.A).not.toBe(score.B);
       expect(kicks.filter((k) => k.ok).length).toBe(score.A! + score.B!);
     }
+  });
+
+  it("the step-by-step match (clock, half-time, penalties chosen by a player) is the same on both", () => {
+    const kinds = new Set<string>();
+    let spots = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const setup = server.seeded(seed + 500);
+      const teams = { A: squad(setup, ["GK", "DF", "MF", "FW", "FW"]), B: squad(setup, ["GK", "DF", "MF", "MF", "FW"]) };
+      const run = (sim: typeof server) => {
+        const random = server.seeded(seed * 17);
+        let match = sim.startMatch({ sides, teams, now: 1000 }, random);
+        let now = 1000;
+        const steps: string[] = [];
+        for (let i = 0; i < 4000 && match.phase !== "over"; i++) {
+          // Side A always chooses the left corner (as kicker or keeper), at once; B never chooses.
+          if (match.spot && !match.spot.result && sim.spotRole(match, "A") && !match.spot.picks[sim.spotRole(match, "A")!])
+            match = sim.pickSpot(match, "A", "L", { teams, now }, random);
+          now = Math.max(now, sim.matchDeadline(match));
+          match = sim.stepMatch(match, { teams, now, tactics: { A: "attack", B: "balance" } }, random);
+          steps.push(`${match.phase}:${match.spot?.index ?? "-"}`);
+        }
+        return { match, steps };
+      };
+      const result = run(server);
+      expect(run(siteMatch as unknown as typeof server)).toEqual(result);
+      const { match } = result;
+      expect(match.phase).toBe("over");
+      expect(match.events.some((e) => server.isPending(e))).toBe(false);
+      expect(server.matchWinner(sides, match.events, match.shootout)).not.toBeNull();
+      for (const e of match.events) kinds.add(e.type);
+      spots += match.events.filter((e) => e.type === "penalty").length + (match.shootout?.kicks.length ?? 0);
+      for (const e of match.events.filter((x) => x.type === "penalty")) expect(["L", "C", "R"]).toContain(e.shot);
+    }
+    for (const type of ["goal", "save", "miss", "post", "offside", "corner", "freekick", "yellow", "chance"]) expect(kinds).toContain(type);
+    expect(spots).toBeGreaterThan(10);
+  });
+
+  it("a guessed corner is mostly saved, the wrong way is mostly a goal", () => {
+    const random = server.seeded(77);
+    const taker = server.matchPlayer({ id: 1, position: "FW" } as server.RawPlayer, 85);
+    const keeper = server.matchPlayer({ id: 2, position: "GK" } as server.RawPlayer, 85);
+    let guessed = 0;
+    let wrong = 0;
+    for (let i = 0; i < 4000; i++) {
+      if (server.penaltyResult({ shot: "L", dive: "L", taker, keeper }, random).ok) guessed++;
+      if (server.penaltyResult({ shot: "L", dive: "R", taker, keeper }, random).ok) wrong++;
+    }
+    expect(guessed / 4000).toBeLessThan(0.4);
+    expect(wrong / 4000).toBeGreaterThan(0.85);
   });
 
   it("the stronger squad wins more often, but not always", () => {
@@ -96,7 +146,10 @@ describe("match after the auction", () => {
       if (Math.abs(teams.A.power - teams.B.power) < 1) continue;
       const tactics = { A: "balance", B: "balance" } as const;
       const first = server.playHalf({ sides, teams, tactics, half: 1 }, random);
-      const events = [...first, ...server.playHalf({ sides, teams, tactics, half: 2, events: first }, random)];
+      const events = server.settlePenalties(
+        { sides, teams, events: [...first, ...server.playHalf({ sides, teams, tactics, half: 2, events: first }, random)] },
+        random,
+      );
       const winner = server.matchWinner(sides, events, server.playShootout({ sides, teams, events }, random));
       played++;
       if (winner === (teams.A.power > teams.B.power ? "A" : "B")) stronger++;

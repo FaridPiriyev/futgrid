@@ -192,6 +192,7 @@ export default function AuctionDuel({ data, settings, onSettingsChange, onSettin
             }))}
             picks={Object.fromEntries(ready.map((seat) => [seat, match.tactics[seat]]))}
             onTactic={(_seat, tactic) => void send({ action: "tactic", tactic })}
+            onSpot={(_seat, dir) => void send({ action: "spot", dir })}
           />
           {feedback ? <p className={`text-center ${FONT} text-sm font-bold text-bad-hi`}>{feedback}</p> : null}
           <DuelFooter duel={duel} onSettings={onSettings} />

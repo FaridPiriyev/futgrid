@@ -17,7 +17,7 @@ import {
 } from "../../../lib/games/auction";
 import { BTN_GHOST, FONT, SWEEP_BLUE } from "../common/ui";
 import AuctionResult from "./AuctionResult";
-import LocalMatch from "./LocalMatch";
+import { AuctionMatch } from "./LocalMatch";
 import { useTopWhen } from "../../../lib/games/useInView";
 import {
   BidControls,
@@ -183,7 +183,7 @@ export default function AuctionGame({ data, mode, settings, onSettings }) {
   };
 
   if (done && !match)
-    return <LocalMatch key={round} data={data} teams={state.teams} names={names} solo={solo} onDone={setMatch} />;
+    return <AuctionMatch key={round} data={data} teams={state.teams} names={names} solo={solo} onDone={setMatch} />;
 
   if (done)
     return (

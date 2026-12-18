@@ -49,7 +49,7 @@ function Section({ title, count, tone = "text-muted", children }) {
 }
 
 /** "Çağır" on a friend: pick which duel game, the game opens with that friend pre-selected. */
-function ChallengeButton({ username, onPick, open, setOpen }) {
+function ChallengeButton({ username, open, setOpen }) {
   return (
     <div className="relative">
       <button

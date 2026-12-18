@@ -1,21 +1,22 @@
 import {
-  SIM,
   TACTICS,
   buildAuctionPool,
+  matchDeadline,
   matchPlayer,
   matchTeam,
   matchWinner,
-  playHalf,
-  playShootout,
+  pickSpot,
   playerRating,
   scoreOf,
+  secondHalf,
   seeded,
+  spotRole,
+  startMatch,
+  stepMatch,
   type GameData,
-  type MatchEvent,
+  type Match,
   type MatchTeam,
   type RawPlayer,
-  type Shootout,
-  type Sides,
   type Tactic,
 } from "@futgrid/game-core";
 import type { Room } from "../store.js";
@@ -257,23 +258,15 @@ export function teamStrength(data: GameData, team: Team) {
 }
 
 /**
- * The squads are bought, now they play: 1st half → half-time (each side picks a tactic) →
- * 2nd half → penalties if level. `events` hold the half being played; the app shows them by clock.
+ * The squads are bought, now they play (packages/game-core/src/games/match.ts): 1st half →
+ * half-time (each side picks a tactic) → 2nd half → penalties if level. A penalty stops the
+ * clock: the kicker's seat picks a corner, the other seat the keeper's dive (move "spot").
+ * `events` hold the half being played; the app shows them by clock.
  */
-export interface MatchState {
-  sides: Sides;
-  phase: "first" | "break" | "second" | "pens" | "end";
-  startAt: number;
-  endsAt: number;
-  events: MatchEvent[];
-  tactics: Record<string, Tactic>;
-  shootout: Shootout | null;
-}
-
-function matchTeams(room: Room, data: GameData): Record<string, MatchTeam> {
+function matchTeams(room: Room, data: GameData, sides: readonly string[]): Record<string, MatchTeam> {
   const state = room.state;
   return Object.fromEntries(
-    (state.match as MatchState).sides.map((seat) => {
+    sides.map((seat) => {
       const picks = (state.teams[seat] as Team).slots.map((slot) => slot.pick).filter(Boolean) as Pick[];
       const players = picks.map((pick) => matchPlayer(data.playersById.get(pick.playerId), pick.rating));
       return [seat, matchTeam(players, state.strength[seat].total)];
@@ -281,7 +274,11 @@ function matchTeams(room: Room, data: GameData): Record<string, MatchTeam> {
   );
 }
 
-const BALANCED = (sides: Sides): Record<string, Tactic> => ({ [sides[0]]: "balance", [sides[1]]: "balance" });
+/** A fresh seeded random for each step of the match that needs one (half, kick, missing choice). */
+function matchRandom(room: Room) {
+  room.state.rng = Number(room.state.rng ?? 0) + 1;
+  return random(room, 600 + Number(room.state.rng) * 97);
+}
 
 function finishAuction(room: Room, ctx: Ctx) {
   const state = room.state;
@@ -292,75 +289,36 @@ function finishAuction(room: Room, ctx: Ctx) {
   // Two players meet each other. In a room of 3–4 the two strongest squads play the final.
   const ranked = [...seats(room)].sort((x, y) => state.strength[y].total - state.strength[x].total);
   const finalists = new Set(ranked.slice(0, 2));
-  const sides = seats(room).filter((seat) => finalists.has(seat)) as unknown as Sides;
-  const startAt = ctx.now + SIM.introMs;
-  const match: MatchState = {
-    sides,
-    phase: "first",
-    startAt,
-    endsAt: startAt + SIM.halfMs,
-    events: [],
-    tactics: BALANCED(sides),
-    shootout: null,
-  };
-  state.match = match;
+  const sides = seats(room).filter((seat) => finalists.has(seat));
+  state.match = startMatch({ sides, teams: matchTeams(room, ctx.data, sides), now: ctx.now }, random(room, 501));
   state.phase = "match";
   state.ready = [];
-  match.events = playHalf(
-    { sides, teams: matchTeams(room, ctx.data), tactics: match.tactics, half: 1 },
-    random(room, 501),
-  );
-  state.deadline = match.endsAt;
+  state.deadline = matchDeadline(state.match as Match);
 }
 
-function startSecondHalf(room: Room, ctx: Ctx) {
-  const state = room.state;
-  const match = state.match as MatchState;
-  const teams = matchTeams(room, ctx.data);
-  const rnd = random(room, 502);
-  match.events = [
-    ...match.events,
-    ...playHalf({ sides: match.sides, teams, tactics: match.tactics, half: 2, events: match.events }, rnd),
-  ];
-  const score = scoreOf(match.sides, match.events);
-  if (score[match.sides[0]] === score[match.sides[1]])
-    match.shootout = playShootout({ sides: match.sides, teams, events: match.events }, rnd);
-  match.phase = "second";
-  match.startAt = ctx.now + 600;
-  match.endsAt = match.startAt + SIM.halfMs;
-  state.deadline = match.endsAt;
-}
-
-/** Called when the running part of the match is over. */
+/** The deadline has passed: the match moves on (one or more steps) and gets its next deadline. */
 function advanceMatch(room: Room, ctx: Ctx) {
   const state = room.state;
-  const match = state.match as MatchState;
-  if (match.phase === "first") {
-    match.phase = "break";
-    match.startAt = ctx.now;
-    match.endsAt = ctx.now + SIM.breakMs;
-    state.ready = [];
-    state.deadline = match.endsAt;
+  let match = state.match as Match;
+  const teams = matchTeams(room, ctx.data, match.sides);
+  for (let i = 0; i < 6 && match.phase !== "over" && matchDeadline(match) <= ctx.now; i++) {
+    const before = match.phase;
+    match = stepMatch(match, { teams, now: ctx.now, tactics: match.tactics }, matchRandom(room));
+    if (match.phase === "break" && before !== "break") state.ready = [];
+    if (match === state.match) break;
+  }
+  state.match = match;
+  if (match.phase === "over") {
+    finishMatch(room, ctx);
     return;
   }
-  if (match.phase === "break") {
-    startSecondHalf(room, ctx);
-    return;
-  }
-  if (match.phase === "second") {
-    match.phase = match.shootout ? "pens" : "end";
-    match.startAt = ctx.now;
-    match.endsAt = ctx.now + (match.shootout ? match.shootout.kicks.length * SIM.kickMs : 0) + SIM.endMs;
-    state.deadline = match.endsAt;
-    return;
-  }
-  finishMatch(room, ctx);
+  state.deadline = matchDeadline(match);
 }
 
 function finishMatch(room: Room, ctx: Ctx) {
   const state = room.state;
-  const match = state.match as MatchState;
-  match.phase = "end";
+  const match = { ...(state.match as Match), phase: "end" as const };
+  state.match = match;
   state.phase = "done";
   state.scores = scoreOf(match.sides, match.events);
   const winner = matchWinner(match.sides, match.events, match.shootout);
@@ -378,10 +336,11 @@ function finishMatch(room: Room, ctx: Ctx) {
 }
 
 function matchView(room: Room) {
-  const match = room.state.match as MatchState | null;
-  if (!match) return null;
-  // Nobody learns about the shoot-out before the 90th minute.
-  return { ...match, shootout: match.phase === "pens" || match.phase === "end" ? match.shootout : null };
+  const match = room.state.match as Match | null;
+  if (!match?.spot || match.spot.result) return match;
+  // A choice stays secret until both have chosen: the rival sees only that it was made.
+  const { picks } = match.spot;
+  return { ...match, spot: { ...match.spot, picks: { shot: Boolean(picks.shot), dive: Boolean(picks.dive) } } };
 }
 
 function openLot(room: Room, ctx: Ctx) {
@@ -486,13 +445,28 @@ export const auction: GameModule = {
   move(room, seat, payload, ctx) {
     const state = room.state;
     if (payload.action === "tactic") {
-      const match = state.match as MatchState | null;
+      const match = state.match as Match | null;
       if (state.phase !== "match" || match?.phase !== "break") return "ROUND_OVER";
       if (!match.sides.includes(seat)) return "NOT_YOUR_TURN";
       if (!TACTICS.includes(payload.tactic as Tactic)) return "INVALID_MOVE";
-      match.tactics[seat] = payload.tactic as Tactic;
+      match.tactics = { ...match.tactics, [seat]: payload.tactic as Tactic };
       voteReady(room, seat);
-      if (match.sides.every((side) => (state.ready as string[]).includes(side))) startSecondHalf(room, ctx);
+      if (match.sides.every((side) => (state.ready as string[]).includes(side))) {
+        const teams = matchTeams(room, ctx.data, match.sides);
+        state.match = secondHalf(match, { teams, tactics: match.tactics, now: ctx.now }, matchRandom(room));
+        state.deadline = matchDeadline(state.match as Match);
+      }
+      return null;
+    }
+    if (payload.action === "spot") {
+      const match = state.match as Match | null;
+      if (state.phase !== "match" || !match?.spot || match.spot.result) return "ROUND_OVER";
+      const role = spotRole(match, seat);
+      if (!role) return "NOT_YOUR_TURN";
+      if (match.spot.picks[role] || !["L", "C", "R"].includes(String(payload.dir))) return "INVALID_MOVE";
+      const teams = matchTeams(room, ctx.data, match.sides);
+      state.match = pickSpot(match, seat, String(payload.dir), { teams, now: ctx.now }, matchRandom(room));
+      state.deadline = matchDeadline(state.match as Match);
       return null;
     }
     const lot = state.lot as Lot | null;

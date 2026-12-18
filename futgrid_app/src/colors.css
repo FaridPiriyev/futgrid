@@ -2,60 +2,63 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --fg-page: #f2f4f9;
-  --fg-page-2: #e8ecf5;
-  --fg-surface: #ffffff;
-  --fg-surface-2: #f5f7fc;
-  --fg-deep: #e3e8f2;
+  /* A calm light theme: no pure white, softer ink and a quieter blue. Pages sit on a cool
+     grey, cards one step lighter, so nothing glares; text still passes WCAG AA. */
 
-  --fg-ink: #0b1430;
-  --fg-ink-soft: #1a2342;
-  --fg-soft: #3a4562;
-  --fg-muted: #56607a;
-  --fg-faint: #6e7891;
-  --fg-dim: #9aa3b5;
-  --fg-line: #0b1430;
+  --fg-page: #e7eaf0;
+  --fg-page-2: #dfe3ea;
+  --fg-surface: #f4f6f9;
+  --fg-surface-2: #eceff4;
+  --fg-deep: #d8dde6;
 
-  --fg-accent: #1e4bff;
-  --fg-accent-hi: #1e4bff;
-  --fg-accent-lo: #0b2a8c;
+  --fg-ink: #19212f;
+  --fg-ink-soft: #232c3c;
+  --fg-soft: #3a4456;
+  --fg-muted: #525c6e;
+  --fg-faint: #5c6679;
+  --fg-dim: #8f98a8;
+  --fg-line: #19212f;
 
-  --fg-gold: #d97706;
-  --fg-gold-hi: #b45309;
-  --fg-gold-lo: #92400e;
+  --fg-accent: #3460d6;
+  --fg-accent-hi: #2b52bd;
+  --fg-accent-lo: #1f3f99;
 
-  --fg-good: #059669;
-  --fg-good-hi: #047857;
-  --fg-good-lo: #059669;
+  --fg-gold: #a9690b;
+  --fg-gold-hi: #94590a;
+  --fg-gold-lo: #7a4a0a;
 
-  --fg-bad: #dc2626;
-  --fg-bad-hi: #b91c1c;
-  --fg-bad-lo: #dc2626;
+  --fg-good: #157a55;
+  --fg-good-hi: #12704e;
+  --fg-good-lo: #157a55;
 
-  --fg-cell: #ffffff;
-  --fg-cell-2: #f1f4f9;
-  --fg-cell-hi: #e8eef8;
+  --fg-bad: #c43b3b;
+  --fg-bad-hi: #a82f2f;
+  --fg-bad-lo: #c43b3b;
 
-  --fg-nav: #ffffff;
-  --fg-nav-top: #e8ecf5;
-  --fg-nav-line: #d5dbe8;
-  --fg-nav-ink: #0b1430;
-  --fg-nav-soft: #56607a;
-  --fg-shield: #0b1430;
+  --fg-cell: #f4f6f9;
+  --fg-cell-2: #e9ecf1;
+  --fg-cell-hi: #e1e6ee;
 
-  --fg-navy: #0b1430;
-  --fg-navy-soft: #b9c1d6;
-  --fg-yellow: #ffc23d;
-  --fg-on-yellow: #0b1430;
-  --fg-edge: #d5dbe8;
-  --fg-pitch: #e6efe8;
-  --fg-pitch-stripe: rgba(255, 255, 255, 0.55);
-  --fg-pitch-line: rgba(255, 255, 255, 0.9);
-  --fg-halftone: rgba(30, 75, 255, 0.9);
-  --fg-outline-soft: rgba(11, 20, 48, 0.08);
-  --fg-tape: rgba(255, 194, 61, 0.75);
-  --fg-tape-2: rgba(30, 75, 255, 0.35);
-  --fg-shadow: rgba(11, 20, 48, 0.45);
+  --fg-nav: #f2f4f8;
+  --fg-nav-top: #e2e6ed;
+  --fg-nav-line: #d2d8e2;
+  --fg-nav-ink: #19212f;
+  --fg-nav-soft: #525c6e;
+  --fg-shield: #1a2338;
+
+  --fg-navy: #1a2338;
+  --fg-navy-soft: #b4bccd;
+  --fg-yellow: #f2b632;
+  --fg-on-yellow: #19212f;
+  --fg-edge: #d0d6e0;
+  --fg-pitch: #dfe7e2;
+  --fg-pitch-stripe: rgba(255, 255, 255, 0.35);
+  --fg-pitch-line: rgba(255, 255, 255, 0.75);
+  --fg-halftone: rgba(52, 96, 214, 0.7);
+  --fg-outline-soft: rgba(25, 33, 47, 0.07);
+  --fg-tape: rgba(242, 182, 50, 0.7);
+  --fg-tape-2: rgba(52, 96, 214, 0.3);
+  --fg-shadow: rgba(25, 33, 47, 0.28);
 }
 
 [data-theme="dark"] {

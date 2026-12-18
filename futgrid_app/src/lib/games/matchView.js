@@ -1,34 +1,59 @@
 // What the match screen shows at a given moment. Online and local matches share it:
-// `match` is either the server's state or the one LocalMatch keeps.
-import { SIM, isGoal, matchPlayer, matchTeam, matchWinner, playHalf, playShootout, scoreOf } from "./matchSim";
+// `match` is either the server's state or the one LocalMatch keeps (lib/games/matchSim.js).
+import {
+  isGoal,
+  matchDeadline,
+  matchMinute,
+  matchPlayer,
+  matchTeam,
+  matchWinner,
+  minuteAt,
+  scoreOf,
+  stepMatch,
+} from "./matchSim";
 import { teamStrength } from "./auction";
 
+/** How long one moment of play stays on the pitch. */
+export const MOMENT_MS = 2600;
+/** When the ball of a moment reaches its end (the goal, the keeper's gloves…). */
+export const LAND_MS = 1250;
+
 export function matchFrame(match, now) {
-  const { sides, phase, startAt, endsAt, events, shootout } = match;
-  const run = Math.max(0, now - startAt);
-  let minute = 90;
-  if (phase === "first") minute = Math.min(45, Math.floor((run / SIM.halfMs) * 45));
-  else if (phase === "break") minute = 45;
-  else if (phase === "second") minute = Math.min(90, 45 + Math.floor((run / SIM.halfMs) * 45));
-  const shown = events.filter((e) => e.minute <= minute);
-  const kicks =
-    phase === "pens"
-      ? (shootout?.kicks ?? []).slice(0, Math.floor(run / SIM.kickMs))
-      : phase === "end"
-        ? (shootout?.kicks ?? [])
-        : [];
+  const { sides, phase } = match;
+  const minute = matchMinute(match, now);
+  const intro = phase === "first" && now < match.startAt;
+  const shown = match.events.filter((e) => e.minute <= minute);
+  const kicks = match.shootout?.kicks ?? [];
   const made = Object.fromEntries(sides.map((s) => [s, kicks.filter((k) => k.side === s && k.ok).length]));
+  const deadline = matchDeadline(match);
+
+  // The moment being played on the pitch: the latest event of this half, for MOMENT_MS.
+  let moment = null;
+  if ((phase === "first" || phase === "second") && !intro) {
+    const last = shown[shown.length - 1];
+    // A penalty has had its own screen (the kick and the dive): no replay on the pitch.
+    if (last && last.type !== "penalty" && (match.half === 1 ? last.minute <= 45 : last.minute > 45)) {
+      const at = minuteAt(match, last.minute);
+      if (now - at < MOMENT_MS) moment = { event: last, at };
+    }
+  }
+
+  // Until the ball of the moment has arrived, its event is not on the board yet (no spoiler).
+  const settled = moment && now - moment.at < LAND_MS ? shown.filter((e) => e !== moment.event) : shown;
+
   return {
-    intro: phase === "first" && now < startAt,
+    intro,
     phase,
     minute,
-    events: shown,
-    score: scoreOf(sides, shown),
+    events: settled,
+    score: scoreOf(sides, settled),
     kicks,
     made,
-    nextKick: phase === "pens" ? (shootout?.kicks?.[kicks.length] ?? null) : null,
-    left: Math.max(0, Math.ceil((endsAt - now) / 1000)),
-    lastGoal: [...shown].reverse().find(isGoal) ?? null,
+    spot: match.spot ?? null,
+    moment,
+    deadline,
+    left: Math.max(0, Math.ceil((deadline - now) / 1000)),
+    lastGoal: [...settled].reverse().find(isGoal) ?? null,
   };
 }
 
@@ -37,62 +62,44 @@ export function matchResult(match) {
   const score = scoreOf(match.sides, match.events);
   return {
     score,
-    pens: match.shootout?.score ?? null,
+    pens: match.shootout?.kicks?.length ? match.shootout.score : null,
     winner: matchWinner(match.sides, match.events, match.shootout),
     events: match.events,
   };
 }
 
-/* ---------- Local matches (against the bot, on one screen) ---------- */
+/** Moves a local match on to `now`, as far as the clock allows. */
+export function runMatch(match, { teams, now, tactics }, random) {
+  let current = match;
+  for (let i = 0; i < 12 && current.phase !== "over" && matchDeadline(current) <= now; i++) {
+    const next = stepMatch(current, { teams, now, tactics: tactics?.(current) }, random);
+    if (next === current) break;
+    current = next;
+  }
+  return current;
+}
+
+/** Plays whatever is left at once ("straight to the score"): missing choices are made at random. */
+export function finishMatch(match, { teams, tactics }, random) {
+  let current = match;
+  let clock = Date.now();
+  for (let i = 0; i < 3000 && current.phase !== "over"; i++) {
+    clock = Math.max(clock, matchDeadline(current));
+    current = stepMatch(current, { teams, now: clock, tactics: tactics?.(current) }, random);
+  }
+  return current;
+}
+
+/* ---------- Squads ---------- */
 
 const SIDES = ["A", "B"];
 
-function teamsOf(teams, data) {
+/** The two auction squads as the match engine sees them. */
+export function auctionSquads(teams, data) {
   return Object.fromEntries(
     SIDES.map((side) => {
       const picks = teams[side].slots.map((s) => s.pick).filter(Boolean);
       return [side, matchTeam(picks.map((p) => matchPlayer(p.player, p.rating)), teamStrength(teams[side], data).total)];
     }),
   );
-}
-
-export function kickOff(teams, data, now) {
-  const tactics = { A: "balance", B: "balance" };
-  const startAt = now + SIM.introMs;
-  const squads = teamsOf(teams, data);
-  return {
-    sides: SIDES,
-    squads,
-    phase: "first",
-    startAt,
-    endsAt: startAt + SIM.halfMs,
-    events: playHalf({ sides: SIDES, teams: squads, tactics, half: 1 }, Math.random),
-    tactics,
-    shootout: null,
-  };
-}
-
-export function secondHalf(match, tactics, now) {
-  const { sides, squads } = match;
-  const events = [...match.events, ...playHalf({ sides, teams: squads, tactics, half: 2, events: match.events }, Math.random)];
-  const score = scoreOf(sides, events);
-  const startAt = now + 600;
-  return {
-    ...match,
-    tactics,
-    events,
-    shootout: score.A === score.B ? playShootout({ sides, teams: squads, events }, Math.random) : null,
-    phase: "second",
-    startAt,
-    endsAt: startAt + SIM.halfMs,
-  };
-}
-
-/** The running part is over (or skipped): go to the next one. Half-time waits for the tactics. */
-export function advance(match, now) {
-  if (match.phase === "first") return { ...match, phase: "break", startAt: now, endsAt: now + SIM.breakMs };
-  if (match.phase === "second" && match.shootout)
-    return { ...match, phase: "pens", startAt: now, endsAt: now + match.shootout.kicks.length * SIM.kickMs + SIM.endMs };
-  if (match.phase === "second") return { ...match, phase: "end", startAt: now, endsAt: now + SIM.endMs };
-  return { ...match, phase: "over" };
 }

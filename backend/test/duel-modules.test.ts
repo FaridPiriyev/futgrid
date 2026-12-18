@@ -58,26 +58,32 @@ function sellEverything(t: ReturnType<typeof table>) {
 }
 
 describe("auction match", () => {
+  /** Ticks until the match reaches `phase` (penalties in between are left to run out). */
+  const until = (t: ReturnType<typeof table>, phase: string) => {
+    for (let i = 0; i < 60 && t.room.state.match.phase !== phase && !t.result.done; i++) t.tick();
+  };
+
   it("plays two halves with a tactic at half-time and the match decides the winner", () => {
     let shootouts = 0;
     for (let seed = 1; seed <= 25; seed++) {
       const t = table(auction, "auction", ["a", "b"], {}, seed);
       sellEverything(t);
-      const { match } = t.room.state;
-      expect(match.sides).toEqual(["a", "b"]);
-      expect(match.events.every((e: { minute: number }) => e.minute <= 45)).toBe(true);
+      const first = t.room.state.match;
+      expect(first.sides).toEqual(["a", "b"]);
+      expect(first.events.every((e: { minute: number }) => e.minute <= 45)).toBe(true);
       expect(t.move("a", { action: "tactic", tactic: "attack" })).toBe("ROUND_OVER");
-      t.tick();
-      expect(match.phase).toBe("break");
+      until(t, "break");
+      expect(t.room.state.match.phase).toBe("break");
       expect(t.move("a", { action: "tactic", tactic: "catenaccio" })).toBe("INVALID_MOVE");
       expect(t.move("a", { action: "tactic", tactic: "attack" })).toBeNull();
-      expect(match.phase).toBe("break");
+      expect(t.room.state.match.phase).toBe("break");
       expect(t.move("b", { action: "tactic", tactic: "defend" })).toBeNull();
-      expect(match.phase).toBe("second");
-      expect(match.tactics).toEqual({ a: "attack", b: "defend" });
+      expect(t.room.state.match.phase).toBe("second");
+      expect(t.room.state.match.tactics).toEqual({ a: "attack", b: "defend" });
       expect(t.view().match.shootout).toBeNull();
-      for (let i = 0; i < 5 && !t.result.done; i++) t.tick();
+      for (let i = 0; i < 120 && !t.result.done; i++) t.tick();
       expect(t.result.done).toBe(true);
+      const match = t.room.state.match;
       const score = scoreOf(match.sides, match.events);
       expect(t.view().scores).toEqual(score);
       if (score.a === score.b) shootouts++;
@@ -88,10 +94,43 @@ describe("auction match", () => {
     expect(shootouts).toBeGreaterThan(0);
   });
 
-  it("nobody answers at half-time: the match goes on by itself", () => {
+  it("a penalty stops the clock: the kicker picks a corner, the keeper a dive, secretly", () => {
+    let taken = 0;
+    for (let seed = 1; seed <= 60 && taken < 3; seed++) {
+      const t = table(auction, "auction", ["a", "b"], {}, seed);
+      sellEverything(t);
+      for (let i = 0; i < 200 && !t.result.done; i++) {
+        const match = t.room.state.match;
+        if ((match.phase === "spot" || match.phase === "pens") && match.spot && !match.spot.result) {
+          const kicker = match.spot.side;
+          const keeper = kicker === "a" ? "b" : "a";
+          expect(t.move(kicker, { action: "spot", dir: "X" })).toBe("INVALID_MOVE");
+          expect(t.move(kicker, { action: "spot", dir: "L" })).toBeNull();
+          expect(t.move(kicker, { action: "spot", dir: "R" })).toBe("INVALID_MOVE");
+          // The keeper's side sees that a choice was made, not which one.
+          expect(t.view().match.spot.picks).toEqual({ shot: true, dive: false });
+          expect(t.move(keeper, { action: "spot", dir: "L" })).toBeNull();
+          const spot = t.room.state.match.spot;
+          expect(spot.result).toMatchObject({ shot: "L", dive: "L" });
+          expect(t.view().match.spot.picks).toEqual({ shot: "L", dive: "L" });
+          taken++;
+          break;
+        }
+        if (match.phase === "break") {
+          t.move("a", { action: "tactic", tactic: "balance" });
+          t.move("b", { action: "tactic", tactic: "balance" });
+          continue;
+        }
+        t.tick();
+      }
+    }
+    expect(taken).toBeGreaterThan(0);
+  });
+
+  it("nobody answers at half-time or at a penalty: the match goes on by itself", () => {
     const t = table(auction, "auction", ["a", "b"]);
     sellEverything(t);
-    for (let i = 0; i < 8 && !t.result.done; i++) t.tick();
+    for (let i = 0; i < 200 && !t.result.done; i++) t.tick();
     expect(t.result.done).toBe(true);
   });
 
@@ -101,9 +140,9 @@ describe("auction match", () => {
     const { match, strength } = t.room.state;
     const out = ["a", "b", "c"].find((seat) => !match.sides.includes(seat))!;
     for (const seat of match.sides) expect(strength[seat].total).toBeGreaterThanOrEqual(strength[out].total);
-    t.tick();
+    for (let i = 0; i < 60 && t.room.state.match.phase !== "break"; i++) t.tick();
     expect(t.move(out, { action: "tactic", tactic: "attack" })).toBe("NOT_YOUR_TURN");
-    for (let i = 0; i < 8 && !t.result.done; i++) t.tick();
+    for (let i = 0; i < 200 && !t.result.done; i++) t.tick();
     expect(t.result.loser).toBe(out);
     const pairs = pairResults({
       players: ["a", "b", "c"].map((seat) => ({ seat, id: seat, guest: false })),

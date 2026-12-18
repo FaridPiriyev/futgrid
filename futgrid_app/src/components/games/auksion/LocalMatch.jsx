@@ -1,43 +1,54 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FastForward } from "lucide-react";
-import { useAuth } from "../../../lib/auth";
-import { botTactic, scoreOf } from "../../../lib/games/matchSim";
-import { advance, kickOff, secondHalf } from "../../../lib/games/matchView";
+import { botDirection, botTactic, pickSpot, scoreOf, spotRole, startMatch } from "../../../lib/games/matchSim";
+import { auctionSquads, finishMatch, runMatch } from "../../../lib/games/matchView";
 import { teamStrength } from "../../../lib/games/auction";
+import { useAuth } from "../../../lib/auth";
 import { FONT } from "../common/ui";
 import MatchBoard from "./MatchBoard";
 
 import { tr } from "../../../i18n";
 
-/** The match of a local auction (against the bot or on one screen). Calls onDone(match) at the end. */
-export default function LocalMatch({ data, teams, names, solo, onDone }) {
-  const { user } = useAuth();
-  const [match, setMatch] = useState(() => kickOff(teams, data, Date.now()));
+/**
+ * A match on this device: against the bot (`solo`, the bot is side B) or two players on one
+ * screen. `squads` are the match teams by side ("A", "B"), `board` how MatchBoard shows them.
+ * Calls onDone(match) at the end.
+ */
+export default function LocalMatch({ data, squads, board, solo, onDone, lookup }) {
+  const [match, setMatch] = useState(() => startMatch({ sides: ["A", "B"], teams: squads, now: Date.now() }, Math.random));
   const [picks, setPicks] = useState({});
   const [now, setNow] = useState(() => Date.now());
+  const done = useRef(false);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 120);
+    const id = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(id);
   }, []);
 
-  const play2 = (chosen) => {
-    const score = scoreOf(match.sides, match.events);
-    const tactics = {
-      A: chosen.A ?? "balance",
-      B: solo ? botTactic(score.B - score.A, Math.random) : (chosen.B ?? "balance"),
+  // Half-time: the bot answers the score, a player who did not choose keeps the balance.
+  const tactics = (m) => {
+    const score = scoreOf(m.sides, m.events);
+    return {
+      A: picks.A ?? "balance",
+      B: solo ? botTactic(score.B - score.A, Math.random) : (picks.B ?? "balance"),
     };
-    setMatch(secondHalf(match, tactics, Date.now()));
   };
 
   useEffect(() => {
     if (match.phase === "over") {
-      onDone(match);
+      if (!done.current) {
+        done.current = true;
+        onDone(match);
+      }
       return;
     }
-    if (now < match.endsAt) return;
-    if (match.phase === "break") play2(picks);
-    else setMatch(advance(match, now));
+    let next = runMatch(match, { teams: squads, now, tactics }, Math.random);
+    // The bot chooses its corner or dive as soon as the penalty is given.
+    if (solo && next.spot && !next.spot.result) {
+      const role = spotRole(next, "B");
+      if (role && !next.spot.picks[role]) next = pickSpot(next, "B", botDirection(Math.random), { teams: squads, now }, Math.random);
+    }
+    if (next !== match) setMatch(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [now, match]);
 
@@ -47,22 +58,10 @@ export default function LocalMatch({ data, teams, names, solo, onDone }) {
     if (next.A && (solo || next.B)) setTimeout(() => setMatch((m) => (m.phase === "break" ? { ...m, endsAt: 0 } : m)), 450);
   };
 
-  // Straight to the score: whatever is left is played at once.
-  const skip = () => {
-    const full = match.phase === "first" || match.phase === "break" ? secondHalf(match, { A: picks.A ?? "balance", B: "balance" }, 0) : match;
-    setMatch({ ...full, phase: "over" });
-  };
+  const onSpot = (side, dir) => setMatch((m) => pickSpot(m, side, dir, { teams: squads, now: Date.now() }, Math.random));
 
-  const board = [
-    {
-      key: "A",
-      name: solo && user ? user.displayName || user.username || names.A : names.A,
-      avatar: solo ? user?.avatarUrl : null,
-      controls: true,
-      total: teamStrength(teams.A, data).total,
-    },
-    { key: "B", name: names.B, bot: solo, controls: !solo, total: teamStrength(teams.B, data).total },
-  ];
+  // Straight to the score: whatever is left is played at once.
+  const skip = () => setMatch((m) => ({ ...finishMatch(m, { teams: squads, tactics }, Math.random), phase: "over" }));
 
   return (
     <MatchBoard
@@ -72,6 +71,9 @@ export default function LocalMatch({ data, teams, names, solo, onDone }) {
       teams={board}
       picks={picks}
       onTactic={onTactic}
+      onSpot={onSpot}
+      sameScreen={!solo}
+      lookup={lookup}
       actions={
         <button
           type="button"
@@ -84,4 +86,21 @@ export default function LocalMatch({ data, teams, names, solo, onDone }) {
       }
     />
   );
+}
+
+/** The match after a local auction (against the bot or on one screen). */
+export function AuctionMatch({ data, teams, names, solo, onDone }) {
+  const { user } = useAuth();
+  const squads = useMemo(() => auctionSquads(teams, data), [teams, data]);
+  const board = [
+    {
+      key: "A",
+      name: solo && user ? user.displayName || user.username || names.A : names.A,
+      avatar: solo ? user?.avatarUrl : null,
+      controls: true,
+      total: teamStrength(teams.A, data).total,
+    },
+    { key: "B", name: names.B, bot: solo, controls: !solo, total: teamStrength(teams.B, data).total },
+  ];
+  return <LocalMatch data={data} squads={squads} board={board} solo={solo} onDone={onDone} />;
 }

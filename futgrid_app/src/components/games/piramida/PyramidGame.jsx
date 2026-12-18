@@ -165,6 +165,9 @@ export default function PyramidGame({ data, difficulty, seconds }) {
     return () => clearTimeout(t);
   }, [message]);
 
+  // Before the early return below: a hook must run on every render.
+  useCountdownTicks(left, status === "play" && Boolean(levels));
+
   if (!levels)
     return (
       <p className={`mx-auto max-w-xl text-center ${FONT} text-base text-muted`}>
@@ -217,7 +220,6 @@ export default function PyramidGame({ data, difficulty, seconds }) {
   const missing = status === "lost" ? examples(data, level, answers[current], level.need) : [];
   const pct = Math.max(0, left / seconds) * 100;
   const danger = left <= 10 && status === "play";
-  useCountdownTicks(left, status === "play");
 
   const panel = (
     <div className="flex flex-col gap-4">

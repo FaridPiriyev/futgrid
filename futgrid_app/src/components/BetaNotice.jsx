@@ -7,7 +7,17 @@ import { CONTACT_EMAIL } from "../lib/contact";
 const FONT = "font-display";
 const BODY = "font-sans";
 const STORAGE_KEY = "futgrid:beta-notice";
-const HIDE_FOR_MS = 3 * 24 * 60 * 60 * 1000;
+const HIDE_FOR_MS = 14 * 24 * 60 * 60 * 1000;
+const PLAYED_KEY = "futgrid:beta-played";
+
+/** The card waits until the visitor has opened a game in this visit: the first screen stays clean. */
+function playedThisVisit() {
+  try {
+    return sessionStorage.getItem(PLAYED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
 
 function dismissedRecently() {
   try {
@@ -31,17 +41,28 @@ export default function BetaNotice() {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
 
+  const [shown, setShown] = useState(false);
   useEffect(() => {
+    const inGame = /\/oyunlar\/[^/]+/.test(pathname);
+    if (inGame) {
+      try {
+        sessionStorage.setItem(PLAYED_KEY, "1");
+      } catch {}
+    }
     const timer = setTimeout(() => {
-      // Opens by itself only outside the games: on a game page it covered the board and
-      // buttons. There it stays the small "Beta" tab at the edge.
-      setOpen(!dismissedRecently() && !pathname.includes("/oyunlar/"));
+      // Opens by itself once per visit, back on the home page or the games list after playing
+      // one: on the first visit it covered "İndi oyna", inside a game the board and buttons,
+      // on the account page the sign-in button.
+      const calm = pathname === "/" || pathname === "/oyunlar";
+      if (!shown && calm && playedThisVisit() && !dismissedRecently()) {
+        setOpen(true);
+        setShown(true);
+      }
       setReady(true);
-    }, 1500);
+    }, 1200);
     return () => clearTimeout(timer);
-    // first page of the visit only
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname]);
 
   if (!ready || pathname.startsWith("/admin")) return null;
   // On a phone the edge tab sat on top of game controls (Wordle's "A" key, answer buttons).
@@ -55,7 +76,7 @@ export default function BetaNotice() {
   return (
     <>
       <style>{`
-        @keyframes fgBetaIn { from { opacity: 0; transform: translateX(-110%); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fgBetaIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
         @keyframes fgBetaTab { from { transform: translateX(-100%); } to { transform: translateX(0); } }
         @media (prefers-reduced-motion: reduce) { .fg-beta-anim { animation: none !important; } }
       `}</style>
@@ -64,19 +85,27 @@ export default function BetaNotice() {
         <aside
           role="status"
           aria-label={tr("Test mərhələsi")}
-          className="fg-beta-anim fixed inset-x-3 bottom-[84px] z-40 animate-[fgBetaIn_0.5s_cubic-bezier(0.2,0.8,0.2,1)_both] sm:inset-x-auto md:bottom-5 sm:left-5 sm:w-[22rem]"
+          className="fg-beta-anim fixed inset-x-3 bottom-[80px] z-40 animate-[fgBetaIn_0.5s_cubic-bezier(0.2,0.8,0.2,1)_both] sm:inset-x-auto sm:left-auto sm:right-5 sm:w-[22rem] md:bottom-5"
         >
-          <div className="rounded-2xl border border-yellow/35 bg-surface p-3.5 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.6)] sm:p-4">
-            <div className="flex items-center gap-3">
+          <div className="rounded-2xl border border-yellow/35 bg-surface p-2.5 shadow-[0_16px_40px_-20px_rgba(0,0,0,0.6)] sm:p-4">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <FlaskConical className="h-5 w-5 shrink-0 text-yellow light:text-gold-hi" strokeWidth={1.9} aria-hidden="true" />
-              <p className={`min-w-0 flex-1 ${FONT} text-base font-bold leading-tight text-ink`}>
+              <p className={`min-w-0 flex-1 ${FONT} text-sm font-bold leading-tight text-ink sm:text-base`}>
                 {tr("Sayt hələ test rejimindədir")}
               </p>
+              <Link
+                to="/#contact"
+                onClick={close}
+                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-yellow px-3 ${FONT} text-sm font-bold text-on-yellow sm:hidden`}
+              >
+                <MessageSquareWarning className="h-4 w-4" />
+                {tr("Bildir")}
+              </Link>
               <button
                 type="button"
                 onClick={close}
                 aria-label={tr("Bağla")}
-                className="-mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line/10 hover:text-ink"
+                className="-mr-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted transition-colors hover:bg-line/10 hover:text-ink"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
@@ -87,7 +116,7 @@ export default function BetaNotice() {
                 "Bəzi oyunlarda xəta (bug) və ya yavaşlıq ola bilər. Gördüyün problemi anketdə yazmağı unutma — hər mesajı oxuyuruq.",
               )}
             </p>
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 hidden items-center gap-2 sm:flex">
               <Link
                 to="/#contact"
                 onClick={close}

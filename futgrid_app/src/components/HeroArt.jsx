@@ -82,7 +82,7 @@ function Ring({ box }) {
 /** Juventus has a black mark: shown white on the dark card. */
 const Logo = ({ name, box }) => (
   <img
-    src={`/logos/${name}.png`}
+    src={`/images/hero-logos/${name}.webp`}
     alt=""
     decoding="async"
     className={`absolute object-contain ${name === "juventus" ? "brightness-0 invert" : ""}`}

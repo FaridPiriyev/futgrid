@@ -1,12 +1,13 @@
 import { play } from "../../../lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftRight, Crown, RotateCcw, Settings2, Sparkles, Trophy, TrendingDown } from "lucide-react";
+import { ArrowLeftRight, Crown, RotateCcw, Settings2, Sparkles, Swords, Trophy, TrendingDown } from "lucide-react";
 import {
   ROUNDS,
   buildCombos,
   comboEra,
   isComplete,
   newLineup,
+  nextLegend,
   place,
   spin,
   swapSlots,
@@ -16,6 +17,9 @@ import {
 import { countryOf, POS_SHORT, POS_STYLE } from "../../../lib/games/playerInfo";
 import PlayerAvatar, { Flag } from "../common/PlayerAvatar";
 import { BTN_GHOST, BTN_PRIMARY, FONT, SWEEP_BLUE, SWEEP_WHITE } from "../common/ui";
+import NextGames from "../common/NextGames";
+import { matchResult } from "../../../lib/games/matchView";
+import UltimateMatch from "./UltimateMatch";
 import { tr } from "../../../i18n";
 
 export const ULTIMATE_KEYFRAMES = `
@@ -235,7 +239,55 @@ function OptionCard({ data, player, onPick, index, disabled }) {
   );
 }
 
-function Result({ lineup, onAgain, onSettings }) {
+/** The legendary side to play next, and how the last match went. */
+function MatchCard({ opponent, last, overall, onMatch }) {
+  const result = last ? matchResult(last.match) : null;
+  const won = result?.winner === "A";
+  const club = opponent.combo.club;
+  return (
+    <div className="mt-6 overflow-hidden rounded-2xl border-2 border-accent/50 bg-accent/8 p-4 animate-[u11In_0.45s_ease-out_both] md:p-5">
+      {result ? (
+        <div className="mb-4 border-b border-line/10 pb-4">
+          <p className={`${FONT} text-xs font-bold uppercase tracking-[0.2em] ${won ? "text-good-hi" : "text-bad-hi"}`}>
+            {won ? tr("Qələbə!") : tr("Məğlubiyyət")}
+          </p>
+          <p className={`mt-1 ${FONT} text-lg font-bold text-ink md:text-xl`}>
+            {tr("Sənin 11-in {a} : {b} {team}", {
+              a: result.score.A,
+              b: result.score.B,
+              team: `${last.opponent.combo.club.name} ${last.opponent.combo.eraText ?? ""}`.trim(),
+            })}
+            {result.pens ? <span className="whitespace-nowrap text-gold-hi"> · {tr("penaltilər {a} : {b}", { a: result.pens.A, b: result.pens.B })}</span> : null}
+          </p>
+        </div>
+      ) : null}
+      <p className={`${FONT} text-xs font-bold uppercase tracking-[0.2em] text-accent-hi`}>
+        {result ? (won ? tr("Növbəti əfsanə") : tr("Revanş")) : tr("Əfsanəyə qarşı matç")}
+      </p>
+      <div className="mt-2 flex items-center gap-3">
+        <ClubMark club={club} size={club.nation ? "w-12" : "h-12 w-12"} />
+        <span className="min-w-0 flex-1">
+          <span className={`block truncate ${FONT} text-xl font-black uppercase leading-tight text-ink md:text-2xl`}>{club.name}</span>
+          <span className={`block ${FONT} text-sm text-muted`}>{opponent.combo.eraText}</span>
+        </span>
+        <span className="text-center">
+          <span className={`block ${FONT} text-2xl font-black leading-none text-gold-hi`}>{opponent.rating}</span>
+          <span className={`block ${FONT} text-[10px] font-bold uppercase tracking-wider text-muted`}>{tr("güc")}</span>
+        </span>
+      </div>
+      <p className={`mt-2 ${FONT} text-sm text-muted`}>
+        {tr("Qurduğun 11 meydana çıxır: hadisələr canlı gedir, penaltidə küncü sən seçirsən. Sənin gücün: {n}.", { n: overall })}
+      </p>
+      <button type="button" onClick={onMatch} className={`mt-4 ${BTN_PRIMARY}`}>
+        <span aria-hidden="true" className={SWEEP_WHITE} />
+        <Swords className="h-4 w-4" />
+        {result && !won ? tr("Yenidən matç") : tr("Matça çıx")}
+      </button>
+    </div>
+  );
+}
+
+function Result({ lineup, onAgain, onSettings, opponent, last, onMatch }) {
   const score = useMemo(() => teamScore(lineup), [lineup]);
   const picks = lineup.map((s) => ({ ...s.pick, label: s.label }));
   const best = picks.reduce((b, p) => (!b || p.rating > b.rating ? p : b), null);
@@ -304,11 +356,13 @@ function Result({ lineup, onAgain, onSettings }) {
           ))}
         </ol>
 
+        {opponent ? <MatchCard opponent={opponent} last={last} overall={score.overall} onMatch={onMatch} /> : null}
+
         <div className="mt-6 flex flex-wrap gap-3">
-          <button type="button" onClick={onAgain} className={BTN_PRIMARY}>
-            <span aria-hidden="true" className={SWEEP_WHITE} />
+          <button type="button" onClick={onAgain} className={opponent ? BTN_GHOST : BTN_PRIMARY}>
+            <span aria-hidden="true" className={opponent ? SWEEP_BLUE : SWEEP_WHITE} />
             <RotateCcw className="h-4 w-4" />
-            {tr("Yenidən oyna")}
+            {tr("Yeni komanda")}
           </button>
           <button type="button" onClick={onSettings} className={BTN_GHOST}>
             <span aria-hidden="true" className={SWEEP_BLUE} />
@@ -316,6 +370,7 @@ function Result({ lineup, onAgain, onSettings }) {
             {tr("Parametrlər")}
           </button>
         </div>
+        <NextGames className="mt-6 border-t border-line/10 pt-5" />
       </div>
       <Pitch lineup={lineup} reveal />
     </div>
@@ -366,6 +421,11 @@ export default function UltimateGame({ data, formation, difficulty, onAgain, onS
 
   const filled = lineup.filter((s) => s.pick).length;
   const done = isComplete(lineup);
+  const [beaten, setBeaten] = useState(() => new Set());
+  const [playing, setPlaying] = useState(null);
+  const [last, setLast] = useState(null);
+  const overall = useMemo(() => (done ? teamScore(lineup).overall : 0), [done, lineup]);
+  const opponent = useMemo(() => (done ? nextLegend(data, overall, beaten) : null), [done, data, overall, beaten]);
 
   const pick = (player) => {
     if (!round || spinning) return;
@@ -398,7 +458,34 @@ export default function UltimateGame({ data, formation, difficulty, onAgain, onS
     setSelected(lineup[i].pick ? i : null);
   };
 
-  if (done) return <Result lineup={lineup} onAgain={onAgain} onSettings={onSettings} />;
+  if (done && playing)
+    return (
+      <UltimateMatch
+        data={data}
+        lineup={lineup}
+        opponent={playing}
+        onDone={(match) => {
+          if (matchResult(match).winner === "A") setBeaten((set) => new Set([...set, playing.combo.key]));
+          setLast({ opponent: playing, match });
+          setPlaying(null);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    );
+  if (done)
+    return (
+      <Result
+        lineup={lineup}
+        onAgain={onAgain}
+        onSettings={onSettings}
+        opponent={opponent}
+        last={last}
+        onMatch={() => {
+          setPlaying(opponent);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    );
 
   if (!combos.length) return <p className={`${FONT} text-center text-muted`}>{tr("Bu səviyyə üçün kifayət qədər data yoxdur.")}</p>;
 

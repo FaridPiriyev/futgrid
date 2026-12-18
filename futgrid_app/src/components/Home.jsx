@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { SOCIAL_LINKS, externalProps } from "../lib/socials";
 import { GAME_CATALOG } from "../lib/games/catalog";
-import { prefetchData } from "../lib/data";
+import { prefetchOnIntent } from "../lib/data";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { useSocial } from "../lib/social";
@@ -30,6 +30,7 @@ import HeroArt from "./HeroArt";
 import { tr, langBase } from "../i18n";
 import { CONTACT_EMAIL } from "../lib/contact";
 import { BUILD_ID } from "../lib/buildId";
+import { coverProps } from "../lib/cover";
 import AdSlot from "./AdSlot";
 const FONT = "font-display";
 const BODY = "font-sans";
@@ -440,7 +441,7 @@ function StepCard({ step, index }) {
       >
         <span className="relative block h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-deep sm:aspect-16/10 sm:h-auto sm:w-full sm:rounded-none">
           <img
-            src={step.image}
+            {...coverProps(step.image, "(max-width: 640px) 96px, 400px")}
             alt={step.alt}
             loading="lazy"
             onError={swapToPng}
@@ -599,7 +600,7 @@ function GameCard({ game, badge, index, playing = 0 }) {
       >
         <span className="relative block aspect-16/10 overflow-hidden bg-deep">
           <img
-            src={game.image}
+            {...coverProps(game.image, "(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 400px")}
             alt=""
             loading="lazy"
             className="absolute inset-0 h-full w-full object-cover transition-[scale] duration-700 ease-out group-hover/game:scale-105"
@@ -1326,7 +1327,7 @@ function ContactForm() {
 }
 
 export default function Home() {
-  useEffect(() => prefetchData(), []);
+  useEffect(() => prefetchOnIntent(), []);
   const [period, setPeriod] = useState("all");
   const [rowsIn, setRowsIn] = useState(false);
   const [homeStats, setHomeStats] = useState(null);

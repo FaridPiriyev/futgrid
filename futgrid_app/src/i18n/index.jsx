@@ -1,9 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import en from "./en.json";
-import ru from "./ru.json";
-import trDict from "./tr.json";
 
-const DICTS = { en, ru, tr: trDict };
+// Only the visitor's own language is downloaded (Azerbaijani needs no dictionary at all).
+// main.jsx waits for it before the app's modules run, so every tr() sees it.
+const DICTS = {};
+const LOADERS = {
+  en: () => import("./en.json"),
+  ru: () => import("./ru.json"),
+  tr: () => import("./tr.json"),
+};
 const KEY = "fg-lang";
 
 export const LANGS = [
@@ -61,6 +65,17 @@ const read = () => {
 let current = read();
 
 export const getLang = () => current;
+
+/** Loads the current language's dictionary; resolves at once for Azerbaijani. */
+export async function loadLanguage() {
+  const load = LOADERS[current];
+  if (!load || DICTS[current]) return;
+  try {
+    DICTS[current] = (await load()).default;
+  } catch {
+    // Offline or a stale deploy: the page still works, in Azerbaijani.
+  }
+}
 
 export function tr(text, vars, context) {
   if (text == null || typeof text !== "string") return text;

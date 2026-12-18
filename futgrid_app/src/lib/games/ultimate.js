@@ -2,6 +2,7 @@ import { clubFameTier, playerFame } from "./fame";
 import { playerRating } from "./rating";
 import { countryName } from "./x0xCategories";
 import { LEGEND_SQUADS } from "./legendSquads";
+import { matchPlayer, matchTeam } from "./matchSim";
 import { tr } from "../../i18n";
 
 export const ROUNDS = 11;
@@ -326,4 +327,53 @@ export function verdict(overall) {
   if (overall >= 82) return tr("Çempionlar Liqası səviyyəsi");
   if (overall >= 78) return tr("Güclü komanda");
   return tr("Yaxşı başlanğıc — yenə cəhd et");
+}
+
+/* ---------- The match against a legendary side ---------- */
+
+/** Legendary sides play as one: a little chemistry on top of their ratings. */
+const LEGEND_CHEM = 2;
+const ELEVEN = { GK: 1, DF: 4, MF: 3, FW: 3 };
+
+/** A legendary side's best eleven (4-3-3) for the match. */
+export function legendEleven(combo) {
+  const best = (list) => [...list].sort((a, b) => b._rating - a._rating);
+  const xi = [];
+  for (const [pos, n] of Object.entries(ELEVEN)) xi.push(...best(combo.players.filter((p) => p.position === pos)).slice(0, n));
+  const rest = best(combo.players.filter((p) => !xi.includes(p)));
+  while (xi.length < 11 && rest.length) xi.push(rest.shift());
+  return xi;
+}
+
+export function legendRating(combo) {
+  const xi = legendEleven(combo);
+  return Math.round(xi.reduce((s, p) => s + p._rating, 0) / Math.max(1, xi.length) + LEGEND_CHEM);
+}
+
+/**
+ * The next legendary side to play: the weakest one still a little stronger than your eleven
+ * (a fair fight), the strongest left when you are better than all of them.
+ */
+export function nextLegend(data, overall, beaten = new Set()) {
+  const ladder = buildLegendCombos(data)
+    .map((combo) => ({ combo, rating: legendRating(combo) }))
+    .sort((a, b) => a.rating - b.rating);
+  const open = ladder.filter((x) => !beaten.has(x.combo.key));
+  const list = open.length ? open : ladder;
+  return list.find((x) => x.rating >= overall + 1) ?? list[list.length - 1] ?? null;
+}
+
+/** Both elevens as the match engine sees them. Legend ids get an "L:" so the two sides never share one. */
+export function ultimateSquads(lineup, combo) {
+  const picks = lineup.map((s) => s.pick).filter(Boolean);
+  const overall = teamScore(lineup).overall;
+  const xi = legendEleven(combo);
+  const people = new Map(xi.map((p) => [`L:${p.id}`, { ...p, id: `L:${p.id}` }]));
+  return {
+    people,
+    squads: {
+      A: matchTeam(picks.map((p) => matchPlayer(p.player, p.rating)), overall * picks.length),
+      B: matchTeam([...people.values()].map((p) => matchPlayer(p, p._rating)), legendRating(combo) * xi.length),
+    },
+  };
 }

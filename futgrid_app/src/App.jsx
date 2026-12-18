@@ -134,9 +134,14 @@ function RouteMeta() {
   useEffect(() => {
     const path = pathname.replace(/\/+$/, "") || "/";
     const game = GAME_CATALOG.find((g) => g.href === path);
+    const profile = path.match(/^\/oyuncu\/([^/]+)$/);
     const [title, description] = game
       ? [game.title, game.description]
-      : (PAGES[path] ?? PAGES["/"])();
+      : PAGES[path]
+        ? PAGES[path]()
+        : profile
+          ? [`@${decodeURIComponent(profile[1])}`, tr("FutGrid oyunçu profili: reytinq, nailiyyətlər və nəticələr.")]
+          : [tr("Səhifə tapılmadı"), PAGES["/"]()[1]];
     const full = path === "/" ? title : `${title} | FutGrid`;
     const href = (code) => {
       const p = withLang(path, code);

@@ -5,7 +5,8 @@ import { DISCORD_URL, SOCIAL_LINKS } from "../lib/socials";
 import { FaDiscord } from "react-icons/fa";
 import ThemeToggle from "./ThemeToggle";
 import SoundToggle from "./SoundToggle";
-import logoUrl from "../assets/futgrid-logo.webp";
+import logo480 from "../assets/futgrid-logo-480.webp";
+import logo960 from "../assets/futgrid-logo-960.webp";
 import { LANGS, langBase, useLang } from "../i18n";
 import { initialsOf, useAuth } from "../lib/auth";
 import { useSocial } from "../lib/social";
@@ -182,7 +183,7 @@ function MenuExtras({ open, language, setLanguage }) {
   const tab = open ? 0 : -1;
   return (
     <div className="mt-4 flex items-center justify-between gap-3">
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         {SOCIALS.map(({ Icon, href, label }) => (
           <a
             key={label}
@@ -191,9 +192,9 @@ function MenuExtras({ open, language, setLanguage }) {
             rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
             aria-label={label}
             tabIndex={tab}
-            className="text-nav-soft transition-colors hover:text-nav-ink"
+            className="-m-2 grid h-10 w-10 place-items-center text-nav-soft transition-colors hover:text-nav-ink"
           >
-            <Icon className="h-4.5 w-4.5" />
+            <Icon className="h-5 w-5" />
           </a>
         ))}
       </div>
@@ -542,7 +543,8 @@ export default function Navbar() {
           </div>
         </div>
 
-        <div className="relative z-20 h-11 border-b border-nav-line bg-nav-top lg:h-15 lg:border-0 lg:bg-transparent">
+        {/* Below lg this strip is gone: language and Discord sit in the menu, sound and theme next to it. */}
+        <div className="relative z-20 hidden h-15 lg:block">
           <div className="mx-auto flex h-full max-w-330 items-center justify-between px-4 md:px-6">
             <span className="hidden font-sans text-sm text-nav-soft lg:inline">
               {tr("FutGrid-ə xoş gəldin — futbol biliyini sına")}
@@ -561,11 +563,11 @@ export default function Navbar() {
           </div>
         </div>
 
-        <div className="relative z-10 flex h-18 items-center border-b border-nav-line bg-nav lg:h-20 lg:border-0 lg:bg-transparent">
+        <div className="relative z-10 flex h-16 items-center border-b border-nav-line bg-nav sm:h-18 lg:h-20 lg:border-0 lg:bg-transparent">
           <div className="mx-auto flex w-full max-w-330 items-center justify-between px-4 md:px-6">
             {logoLink(
               "block lg:hidden",
-              "h-12 sm:h-13",
+              "h-11 sm:h-13",
             )}
 
             <nav className="hidden min-w-0 flex-1 items-center justify-start gap-5 lg:flex xl:gap-12 2xl:gap-16">
@@ -595,12 +597,16 @@ export default function Navbar() {
               ))}
             </nav>
 
-            <Burger
-              open={isMobileMenuOpen && !scrolled}
-              onClick={toggleMenu}
-              className="-mr-2"
-              hideAt="lg:hidden"
-            />
+            <div className="flex items-center gap-0.5 lg:hidden">
+              <SoundToggle className="h-10 w-10" mono />
+              <ThemeToggle className="h-10 w-10" mono />
+              <Burger
+                open={isMobileMenuOpen && !scrolled}
+                onClick={toggleMenu}
+                className="-mr-2"
+                hideAt="lg:hidden"
+              />
+            </div>
           </div>
         </div>
 
@@ -617,6 +623,13 @@ export default function Navbar() {
             active={active}
             onGo={go}
             hideAt="lg:hidden"
+            extras={
+              <MenuExtras
+                open={isMobileMenuOpen && !scrolled}
+                language={language}
+                setLanguage={setLanguage}
+              />
+            }
           />
         </div>
       </header>
@@ -627,10 +640,13 @@ export default function Navbar() {
 export function SiteLogo({ className = "" }) {
   return (
     <img
-      src={logoUrl}
+      src={logo480}
+      srcSet={`${logo480} 480w, ${logo960} 960w`}
+      sizes="240px"
       alt="FutGrid"
-      width={800}
-      height={225}
+      width={480}
+      height={135}
+      fetchPriority="high"
       className={`block w-auto object-contain ${className}`}
     />
   );

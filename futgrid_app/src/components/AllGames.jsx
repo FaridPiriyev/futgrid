@@ -21,13 +21,14 @@ import {
   Palette,
 } from "lucide-react";
 import { GAME_CATALOG } from "../lib/games/catalog";
-import { norm, prefetchData } from "../lib/data";
+import { norm, prefetchOnIntent } from "../lib/data";
 import AuctionArt from "./games/common/AuctionArt";
 
 import { tr } from "../i18n";
 import LiveBadge from "./games/common/LiveBadge";
 import { playingNow, useLive } from "../lib/live";
 import { BUILD_ID } from "../lib/buildId";
+import { coverProps } from "../lib/cover";
 import AdSlot from "./AdSlot";
 const FONT = "font-display";
 const BODY = "font-sans";
@@ -74,7 +75,7 @@ function Cover({ game }) {
   }
   return (
     <img
-      src={game.image}
+      {...coverProps(game.image, "(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px")}
       alt=""
       loading="lazy"
       decoding="async"
@@ -257,7 +258,7 @@ function Header({ total }) {
 }
 
 export default function AllGames() {
-  useEffect(() => prefetchData(), []);
+  useEffect(() => prefetchOnIntent(), []);
   const live = useLive();
   const [query, setQuery] = useState("");
   const [params, setParams] = useSearchParams();

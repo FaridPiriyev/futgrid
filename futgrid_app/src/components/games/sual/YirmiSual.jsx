@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Play } from "lucide-react";
+import { ArrowLeft, Bot, Play } from "lucide-react";
 import { loadData } from "../../../lib/data";
 import { Field, Segmented, SETTINGS_CARD, SettingsHeader } from "../common/controls";
 import GameLayout from "../common/GameLayout";
@@ -11,6 +11,7 @@ import SualDuo from "./SualDuo";
 import { SUAL_KEYFRAMES } from "./SualParts";
 import SualSolo from "./SualSolo";
 import SualDuel from "./SualDuel";
+import SualBot from "./SualBot";
 import { ERAS, LEVELS, LIMITS } from "./options";
 import { hasDuelEntry } from "../../../lib/games/useDuelRoom";
 
@@ -68,6 +69,7 @@ export default function YirmiSual() {
   const names = { A: settings.names.A.trim() || tr("Oyunçu 1"), B: settings.names.B.trim() || tr("Oyunçu 2") };
 
   const solo = mode === "solo";
+  const botMode = mode === "bot";
   let body;
   if (error) body = <Notice title={tr("Data yüklənmədi")} text={error} />;
   else if (!data) body = <Loader text={tr("Oyunçular yüklənir...")} />;
@@ -76,6 +78,18 @@ export default function YirmiSual() {
       <div className="mx-auto max-w-5xl">
         <ModeSelect
           friends
+          extra={[
+            {
+              key: "bot",
+              Icon: Bot,
+              get title() {
+                return tr("Bot tapsın");
+              },
+              get text() {
+                return tr("Sən futbolçu fikirləşirsən, bot suallarla tapır");
+              },
+            },
+          ]}
           onPick={(key) => {
             setMode(key);
             if (key === "friend") setGame((g) => g + 1);
@@ -91,17 +105,19 @@ export default function YirmiSual() {
     body = (
       <section className={`mx-auto max-w-5xl ${SETTINGS_CARD}`}>
         <SettingsHeader
-          title={solo ? tr("Tək oyunçu") : tr("Eyni ekran")}
+          title={botMode ? tr("Bot tapsın") : solo ? tr("Tək oyunçu") : tr("Eyni ekran")}
           accent={tr("parametrlər")}
           sub={
-            solo
+            botMode
+              ? tr("Sən bir futbolçu fikirləşirsən, bot “Hücumçudur?”, “Premyer Liqada oynayıb?” kimi suallar verir. Sual limiti bitənə qədər tapa bilməsə, sən qalib gəlirsən.")
+              : solo
               ? tr("Bot gizli bir futbolçu tutur. “Hücumçudur?”, “Premyer Liqada oynayıb?” kimi suallar ver, cavabı dərhal gəlsin. Futbolçunu ən az sualla tap.")
               : tr("Hər oyunçu rəqibi üçün gizli futbolçu seçir. Növbə ilə sual verirsiniz, cavabları sistem verir. Rəqibinin futbolçusunu daha az sualla tapan qalib gəlir.")
           }
-          step={solo ? tr("Tək oyunçu") : tr("2 oyunçu")}
+          step={solo || botMode ? tr("Tək oyunçu") : tr("2 oyunçu")}
         />
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {!solo && (
+          {!solo && !botMode && (
             <Field label={tr("Oyunçular")}>
               <div className="space-y-2">
                 <NameInput side="A" value={settings.names.A} onChange={setName("A")} />
@@ -109,9 +125,11 @@ export default function YirmiSual() {
               </div>
             </Field>
           )}
-          <Field label={tr("Çətinlik")} hint={solo ? null : tr("təsadüfi seçim üçün")}>
-            <Segmented label={tr("Çətinlik")} options={LEVELS} value={settings.difficulty} onChange={set("difficulty")} />
-          </Field>
+          {!botMode && (
+            <Field label={tr("Çətinlik")} hint={solo ? null : tr("təsadüfi seçim üçün")}>
+              <Segmented label={tr("Çətinlik")} options={LEVELS} value={settings.difficulty} onChange={set("difficulty")} />
+            </Field>
+          )}
           <Field label={tr("Dövr")}>
             <Segmented label={tr("Dövr")} options={ERAS} value={settings.era} onChange={set("era")} />
           </Field>
@@ -147,7 +165,13 @@ export default function YirmiSual() {
         ) : null}
         {mode === "friend" ? (
           <SualDuel key={game} data={data} settings={settings} onSettingsChange={save} onSettings={() => setMode(null)} />
-        ) : solo ? <SualSolo key={game} data={data} settings={settings} /> : <SualDuo key={game} data={data} settings={settings} names={names} />}
+        ) : botMode ? (
+          <SualBot key={game} data={data} settings={settings} />
+        ) : solo ? (
+          <SualSolo key={game} data={data} settings={settings} />
+        ) : (
+          <SualDuo key={game} data={data} settings={settings} names={names} />
+        )}
       </>
     );
 

@@ -1,36 +1,55 @@
 import { tr } from "../i18n";
 import { MANUAL_PHOTOS } from "./manualPhotos";
-import { BUILD_ID } from "./buildId";
-import marketValuesCsv from "../data/market-values.csv?raw";
-import badPhotosTxt from "../data/bad-photos.txt?raw";
-const BASE = "/data";
+import DATA from "virtual:fg-data";
+import { bakePlayer, norm } from "./textNorm";
+
+export { norm } from "./textNorm";
 
 let cache = null;
 
-export const norm = (s) =>
-  String(s ?? "")
-    .toLowerCase()
-    .replace(/ø/g, "o")
-    .replace(/ə/g, "e")
-    .replace(/ı/g, "i")
-    .replace(/æ/g, "ae")
-    .replace(/ß/g, "ss")
-    .replace(/đ/g, "d")
-    .replace(/ł/g, "l")
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+// Production files carry a content hash in their name (scripts/data-plugin.mjs), so the
+// browser may keep them; the dev server's raw files are fetched fresh.
+let worker;
+let jobs = 0;
+const waiting = new Map();
 
-const getJson = async (file, optional = false) => {
-  const res = await fetch(`${BASE}/${file}?v=${BUILD_ID}`);
-  const text = res.ok ? await res.text() : "";
+/** fetch() + text() in a worker when the browser has one, else here. */
+function download(url, init) {
+  if (typeof Worker === "undefined") return fetch(url, init).then(async (res) => ({ ok: res.ok, text: res.ok ? await res.text() : "" }));
+  if (!worker) {
+    try {
+      worker = new Worker(new URL("./dataWorker.js", import.meta.url), { type: "module" });
+      worker.onmessage = ({ data }) => {
+        waiting.get(data.id)?.(data);
+        waiting.delete(data.id);
+      };
+    } catch {
+      worker = null;
+      return fetch(url, init).then(async (res) => ({ ok: res.ok, text: res.ok ? await res.text() : "" }));
+    }
+  }
+  const id = ++jobs;
+  return new Promise((resolve) => {
+    waiting.set(id, resolve);
+    worker.postMessage({ id, url: new URL(url, location.href).href, init });
+  });
+}
+
+const getJson = async (url, optional = false) => {
+  const res = await download(url, DATA.baked ? undefined : { cache: "no-cache" });
+  const text = res.ok ? res.text : "";
   if (!res.ok || text.trimStart().startsWith("<")) {
     if (optional) return null;
-    throw new Error(tr("{file} tapılmadı", { file }));
+    throw new Error(tr("{file} tapılmadı", { file: url.split("/").pop() }));
   }
+  // A big file is parsed in its own task, after the browser has had a moment to paint.
+  await breath();
   return JSON.parse(text);
 };
+
+/** Lets the browser handle taps and paint between steps of heavy work (no long freezes). */
+const breath = () =>
+  globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
 
 const manualBySlug = new Map(Object.entries(MANUAL_PHOTOS));
 const manualByName = new Map(
@@ -41,55 +60,32 @@ export function manualPhoto(slug, name) {
   return manualBySlug.get(slug) ?? manualByName.get(norm(name)) ?? null;
 }
 
-export function parseValueFixes(text) {
-  const byId = new Map();
-  const byName = new Map();
-  const lines = String(text ?? "")
-    .replace(/^\uFEFF/, "")
-    .split(/\r?\n/)
-    .filter((l) => l.trim());
-  const header = lines.shift() ?? "";
-  const sep = header.includes(";") ? ";" : ",";
-  const head = header
-    .split(sep)
-    .map((h) => h.trim().replace(/^"|"$/g, "").toLowerCase());
-  const iId = head.indexOf("id");
-  const iName = head.indexOf("name");
-  const iNew = head.indexOf("new_m");
-  if (iNew < 0) return { byId, byName };
-  for (const line of lines) {
-    const cells = line.split(sep).map((c) => c.trim().replace(/^"|"$/g, ""));
-    const raw = (cells[iNew] ?? "").replace(/\s/g, "").replace(",", ".");
-    if (!raw) continue;
-    const millions = Number(raw);
-    if (!Number.isFinite(millions) || millions < 0) continue;
-    const eur = Math.round(millions * 1e6);
-    const id = iId >= 0 ? cells[iId] : "";
-    if (id) byId.set(String(id), eur);
-    else if (iName >= 0 && cells[iName]) byName.set(norm(cells[iName]), eur);
+/** The dev server serves the raw data: it gets the build's per-player work here. */
+async function devBake(players) {
+  const [{ default: csv }, { default: bad }, { parseValueFixes, parseBadPhotos }] = await Promise.all([
+    import("../data/market-values.csv?raw"),
+    import("../data/bad-photos.txt?raw"),
+    import("./textNorm"),
+  ]);
+  const options = { badPhotos: parseBadPhotos(bad), valueFixes: parseValueFixes(csv) };
+  for (const p of players) bakePlayer(p, options);
+}
+
+/** Per player: the manual photo and the search words. Done in slices of ~25 ms. */
+async function prepare(players) {
+  let since = performance.now();
+  for (let i = 0; i < players.length; i++) {
+    const p = players[i];
+    const manual = manualBySlug.get(p.slug) ?? manualByName.get(p._name);
+    if (manual) p.photo_url = manual;
+    p._aka ??= [];
+    p._tokens = [...new Set([p._name, ...p._aka].join(" ").split(" "))];
+    if ((i & 31) === 31 && performance.now() - since > 25) {
+      await breath();
+      since = performance.now();
+    }
   }
-  return { byId, byName };
 }
-
-const VALUE_FIXES = parseValueFixes(marketValuesCsv);
-
-function applyValueFix(p) {
-  const eur =
-    VALUE_FIXES.byId.get(String(p.id)) ?? VALUE_FIXES.byName.get(p._name);
-  if (eur === undefined) return;
-  const mv = { ...(p.market_value ?? {}) };
-  mv.amount_eur = eur;
-  mv.highest_eur = Math.max(mv.highest_eur ?? 0, eur);
-  p.market_value = mv;
-}
-
-const BAD_PHOTOS = new Set(
-  String(badPhotosTxt ?? "")
-    .split(/\r?\n/)
-    .map((l) => l.replace(/#.*/, "").trim())
-    .filter(Boolean)
-    .map(norm),
-);
 
 function buildIndex({ clubs, players, trophies, countries, coaches }) {
   const clubsById = new Map(clubs.map((c) => [c.id, c]));
@@ -97,14 +93,6 @@ function buildIndex({ clubs, players, trophies, countries, coaches }) {
   const playersByClub = new Map();
 
   for (const p of players) {
-    const manual = manualPhoto(p.slug, p.name);
-    if (manual) p.photo_url = manual;
-    else if (BAD_PHOTOS.has(norm(p.slug)) || BAD_PHOTOS.has(norm(p.name)))
-      delete p.photo_url;
-    p._name = norm(p.name);
-    p._aka = (p.aka ?? []).map(norm).filter(Boolean);
-    p._tokens = [...new Set([p._name, ...p._aka].join(" ").split(" "))];
-    applyValueFix(p);
     playersById.set(p.id, p);
     for (const clubId of new Set(p.club_history ?? [])) {
       if (!playersByClub.has(clubId)) playersByClub.set(clubId, new Set());
@@ -130,35 +118,55 @@ function buildIndex({ clubs, players, trophies, countries, coaches }) {
 let clubsCache = null;
 export function loadClubs() {
   if (!clubsCache)
-    clubsCache = getJson("clubs.json").catch((e) => {
+    clubsCache = getJson(DATA.clubs).catch((e) => {
       clubsCache = null;
       throw e;
     });
   return clubsCache;
 }
 
-export function prefetchData() {
-  if (cache || typeof window === "undefined") return;
-  const run = () => loadData().catch(() => {});
-  const idle = () =>
-    "requestIdleCallback" in window
-      ? window.requestIdleCallback(run, { timeout: 3000 })
-      : run();
-  setTimeout(idle, 2500);
+async function loadPlayers() {
+  const parts = await Promise.all(DATA.players.map((url) => getJson(url)));
+  const players = parts.flat();
+  if (!DATA.baked) await devBake(players);
+  await prepare(players);
+  return players;
+}
+
+/**
+ * Starts loading the players when the visitor shows he is about to open a game (points at,
+ * touches or focuses a game link). The home page itself no longer downloads them.
+ */
+export function prefetchOnIntent() {
+  if (typeof window === "undefined" || cache) return () => {};
+  if (navigator.connection?.saveData) return () => {};
+  const onIntent = (event) => {
+    const link = event.target?.closest?.("a[href]");
+    const href = link?.getAttribute("href") ?? "";
+    // Rəngi tap needs only the clubs.
+    if (!/\/oyunlar\/[a-z0-9-]+/.test(href) || /rengi-tap/.test(href)) return;
+    stop();
+    loadData().catch(() => {});
+  };
+  const events = ["pointerover", "touchstart", "focusin"];
+  const stop = () => events.forEach((name) => document.removeEventListener(name, onIntent, true));
+  events.forEach((name) => document.addEventListener(name, onIntent, { capture: true, passive: true }));
+  return stop;
 }
 
 export function loadData() {
   if (!cache) {
     cache = Promise.all([
       loadClubs(),
-      getJson("players.json"),
-      getJson("trophies.json", true),
-      getJson("countries.json", true),
-      getJson("coaches.json", true),
+      loadPlayers(),
+      getJson(DATA.trophies, true),
+      getJson(DATA.countries, true),
+      getJson(DATA.coaches, true),
     ])
-      .then(([clubs, players, trophies, countries, coaches]) =>
-        buildIndex({ clubs, players, trophies, countries, coaches }),
-      )
+      .then(async ([clubs, players, trophies, countries, coaches]) => {
+        await breath();
+        return buildIndex({ clubs, players, trophies, countries, coaches });
+      })
       .catch((e) => {
         cache = null;
         throw e;
@@ -254,7 +262,6 @@ function fullNameIndex(data) {
 // "ronaldo" is both a full name (R9) and a surname (Cristiano), so both lists are kept.
 function surnameIndex(data) {
   if (data._surnames) return data._surnames;
-  const full = fullNameIndex(data);
   const map = new Map();
   const add = (key, p) => {
     if (!key || key.length < 3) return;
