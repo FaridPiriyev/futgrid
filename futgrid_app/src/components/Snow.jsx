@@ -10,6 +10,8 @@ import { useEffect, useRef } from "react";
 // Flakes on a 1920×1080 screen (Snowveil: medium 145, heavy 250), scaled by area: phones get
 // fewer, large screens more.
 const FLAKES = 220;
+// The light theme gets more flakes: on a pale page fewer of them catch the eye.
+const LIGHT_DENSITY = 1.6;
 // Flake size against Snowveil's own.
 const SIZE = 1.3;
 const BASE_AREA = 1920 * 1080;
@@ -24,8 +26,9 @@ const smoothstep = (a, b, v) => {
   return t * t * (3 - 2 * t);
 };
 
-const flakeCount = (w, h) =>
-  Math.round(FLAKES * clamp((w * h) / BASE_AREA, MIN_SCALE, MAX_SCALE));
+const isLight = () => document.documentElement.dataset.theme === "light";
+const flakeCount = (w, h, light) =>
+  Math.round(FLAKES * (light ? LIGHT_DENSITY : 1) * clamp((w * h) / BASE_AREA, MIN_SCALE, MAX_SCALE));
 
 /** depth 0.28 (far: small, faint, slow) … 1 (near: bigger, brighter, faster). */
 function makeFlake(w, h, anywhere) {
@@ -56,9 +59,9 @@ function makeSprites(dpr, light) {
     canvas.height = size;
     const ctx = canvas.getContext("2d");
     const image = ctx.createImageData(size, size);
-    // White snow cannot be seen on the light theme's white cards, so there it is a soft blue.
+    // White snow cannot be seen on the light theme's white cards, so there it is a deeper blue.
     const rgb = light
-      ? [104, 138, 214]
+      ? [58, 92, 178]
       : [255 * (0.84 + 0.13 * depth), 255 * (0.92 + 0.07 * depth), 255];
     for (let y = 0; y < size; y += 1) {
       for (let x = 0; x < size; x += 1) {
@@ -96,7 +99,7 @@ export default function Snow() {
 
     const paintSprites = () => {
       const dpr = canvas.width / (w || 1) || 1;
-      sprites = makeSprites(dpr, document.documentElement.dataset.theme === "light");
+      sprites = makeSprites(dpr, isLight());
     };
 
     const resize = () => {
@@ -106,7 +109,7 @@ export default function Snow() {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = flakeCount(w, h);
+      const count = flakeCount(w, h, isLight());
       flakes.length = Math.min(flakes.length, count);
       while (flakes.length < count) flakes.push(makeFlake(w, h, true));
       paintSprites();
@@ -157,13 +160,14 @@ export default function Snow() {
     observer.observe(canvas);
     document.addEventListener("visibilitychange", sync);
     calm.addEventListener("change", sync);
-    window.addEventListener("fg-theme", paintSprites);
+    // A theme switch changes both the colour and how many flakes fall.
+    window.addEventListener("fg-theme", resize);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
       calm.removeEventListener("change", sync);
-      window.removeEventListener("fg-theme", paintSprites);
+      window.removeEventListener("fg-theme", resize);
     };
   }, []);
 
